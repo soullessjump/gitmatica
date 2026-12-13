@@ -66,6 +66,7 @@
   "gitmatica.gui.button.lvc_project.discard_changes": "放弃改动",
   "gitmatica.gui.button.lvc_project.clear_area": "清除区域",
   "gitmatica.gui.button.lvc_project.export": "导出",
+  "gitmatica.gui.button.lvc_project.more": "更多 ▾",
   "gitmatica.gui.button.lvc_project.update_areas": "更新选区",
   "gitmatica.gui.button.lvc_project.scan_changes": "扫描改动",
   "gitmatica.gui.button.lvc_project.commit": "提交",

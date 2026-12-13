@@ -6,13 +6,14 @@ import me.arnavpmr.lvc.git.LvcGitHistoryOps;
 import me.arnavpmr.lvc.git.LvcGitBranchOps;
 import me.arnavpmr.lvc.git.LvcCommitInfo;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.MouseButtonEvent;
 import me.arnavpmr.lvc.LvcDiagnostics;
-import me.arnavpmr.lvc.gui.widgets.WidgetLvcBranchActionMenu;
+import me.arnavpmr.lvc.gui.widgets.WidgetLvcActionMenu;
 import me.arnavpmr.lvc.gui.widgets.WidgetLvcBranchControls;
 import me.arnavpmr.lvc.gui.widgets.WidgetLvcCommitHistoryEntry;
 import me.arnavpmr.lvc.gui.widgets.WidgetLvcCommitHistoryList;
@@ -35,19 +36,23 @@ public class GuiLvcProjectManager
 {
     private static final GuiLvcProjectButtonType[] TOP_ACTIONS = {
             GuiLvcProjectButtonType.SAVE_VERSION,
-            GuiLvcProjectButtonType.DISCARD_CHANGES,
             GuiLvcProjectButtonType.VIEW_CHANGES,
-            GuiLvcProjectButtonType.CLEAR_AREA
+            GuiLvcProjectButtonType.MORE
+    };
+    private static final GuiLvcProjectButtonType[] MORE_ACTIONS = {
+            GuiLvcProjectButtonType.DISCARD_CHANGES,
+            GuiLvcProjectButtonType.CLEAR_AREA,
+            GuiLvcProjectButtonType.EXPORT
     };
     private static final GuiLvcProjectButtonType[] BOTTOM_ACTIONS = {
             GuiLvcProjectButtonType.CHECKOUT_VERSION,
-            GuiLvcProjectButtonType.EXPORT,
             GuiLvcProjectButtonType.LITEMATICA_MENU
     };
     private static final int PANEL_MARGIN = 10;
     private static final int TOP_BUTTON_Y = 28;
     private static final int REMOTE_LABEL_GAP = 16;
     private static final int REMOTE_LABEL_COLOR = 0xFFA0A0A0;
+    private static final int PRIMARY_OUTLINE_COLOR = 0xFF55CC55;
     private static final int BUTTON_ROW_GAP = 4;
     private static final int CONTENT_BUTTON_GAP = 8;
     private static final int SIDEBAR_METADATA_BUTTON_GAP = 8;
@@ -63,7 +68,10 @@ public class GuiLvcProjectManager
     @Nullable LvcTrackingOverlay trackingOverlay;
     @Nullable String remoteUrl;
     List<String> branchNames = List.of(LvcGitBranchOps.DEFAULT_BRANCH);
-    @Nullable private WidgetLvcBranchActionMenu branchActionMenu;
+    @Nullable private WidgetLvcActionMenu<?> actionMenu;
+    @Nullable private ButtonGeneric actionMenuAnchor;
+    @Nullable private ButtonGeneric saveButton;
+    @Nullable private ButtonGeneric moreButton;
     @Nullable private WidgetLvcBranchControls branchControls;
     @Nullable private WidgetLvcCommitMetadataPanel commitMetadataPanel;
     String trackingStatus = "";
@@ -111,7 +119,9 @@ public class GuiLvcProjectManager
         this.setListPosition(this.getHistoryPanelX(), this.getContentTopY());
         super.initGui();
         this.refreshHistory();
-        this.branchActionMenu = null;
+        this.closeActionMenu();
+        this.saveButton = null;
+        this.moreButton = null;
         this.commitMetadataPanel = this.addWidget(new WidgetLvcCommitMetadataPanel(
                 this.getSidebarX(),
                 this.getContentTopY(),
@@ -176,20 +186,23 @@ public class GuiLvcProjectManager
     @Override
     public boolean onMouseClicked(MouseButtonEvent click, boolean doubleClick)
     {
-        if (this.branchActionMenu != null)
+        if (this.actionMenu != null)
         {
-            if (this.branchActionMenu.isMouseOver((int) click.x(), (int) click.y()))
+            int mouseX = (int) click.x();
+            int mouseY = (int) click.y();
+
+            if (this.actionMenu.isMouseOver(mouseX, mouseY))
             {
-                return this.branchActionMenu.onMouseClicked(click, doubleClick);
+                return this.actionMenu.onMouseClicked(click, doubleClick);
             }
 
-            if (!this.isMouseOverBranchDropdownButton((int) click.x(), (int) click.y()))
+            boolean overBranchDropdown = this.actionMenuAnchor == null && this.isMouseOverBranchDropdownButton(mouseX, mouseY);
+            this.closeActionMenu();
+
+            if (!overBranchDropdown)
             {
-                this.closeBranchActionMenu();
                 return true;
             }
-
-            this.closeBranchActionMenu();
         }
 
         if (this.branchControls != null && this.branchControls.handleModalClick(click, doubleClick))
@@ -203,13 +216,20 @@ public class GuiLvcProjectManager
     @Override
     protected void drawButtons(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
     {
-        if (this.branchActionMenu != null)
+        if (this.actionMenu != null)
         {
             super.drawButtons(ctx, Integer.MIN_VALUE, Integer.MIN_VALUE, partialTicks);
-            return;
+        }
+        else
+        {
+            super.drawButtons(ctx, mouseX, mouseY, partialTicks);
         }
 
-        super.drawButtons(ctx, mouseX, mouseY, partialTicks);
+        if (this.saveButton != null)
+        {
+            RenderUtils.drawOutline(ctx, this.saveButton.getX() - 1, this.saveButton.getY() - 1,
+                    this.saveButton.getWidth() + 2, this.saveButton.getHeight() + 2, PRIMARY_OUTLINE_COLOR);
+        }
     }
 
     @Override
@@ -284,26 +304,67 @@ public class GuiLvcProjectManager
             this.branchControls.renderPopup(ctx, mouseX, mouseY);
         }
 
-        if (this.branchActionMenu != null)
+        if (this.actionMenu != null)
         {
-            this.branchActionMenu.render(ctx, mouseX, mouseY, false);
+            this.actionMenu.render(ctx, mouseX, mouseY, false);
         }
     }
 
     private int createButton(int x, int y, GuiLvcProjectButtonType type)
     {
         ButtonGeneric button = this.createButtonWidget(x, y, -1, type);
-        this.addButton(button, this.controller.buttonListener(type));
+
+        if (type == GuiLvcProjectButtonType.MORE)
+        {
+            this.moreButton = button;
+            this.addButton(button, (b, mouseButton) -> this.toggleMoreMenu());
+        }
+        else
+        {
+            this.addButton(button, this.controller.buttonListener(type));
+        }
+
+        if (type == GuiLvcProjectButtonType.SAVE_VERSION)
+        {
+            this.saveButton = button;
+        }
 
         return button.getWidth() + BUTTON_ROW_GAP;
     }
 
+    private void toggleMoreMenu()
+    {
+        ButtonGeneric anchor = this.moreButton;
+
+        if (anchor == null)
+        {
+            return;
+        }
+
+        this.blurBranchOverlayInputs();
+        this.closeBranchDropdown();
+        this.actionMenu = new WidgetLvcActionMenu<>(
+                anchor.getX(),
+                anchor.getY(),
+                anchor.getWidth(),
+                anchor.getHeight(),
+                this.getScreenWidth(),
+                this.getScreenHeight(),
+                Arrays.stream(MORE_ACTIONS)
+                        .map(type -> new WidgetLvcActionMenu.Entry<>(type, type.getLabel(this.checkoutBranchName),
+                                type != GuiLvcProjectButtonType.EXPORT))
+                        .toList(),
+                type -> {
+                    this.closeActionMenu();
+                    this.controller.handleButton(type);
+                }
+        );
+        this.actionMenuAnchor = anchor;
+    }
+
     private void openBranchActionMenuFromDropdown()
     {
-        if (this.branchActionMenu != null)
-        {
-            this.closeBranchActionMenu();
-        }
+        this.closeActionMenu();
 
         WidgetLvcBranchControls controls = this.branchControls;
 
@@ -313,21 +374,23 @@ public class GuiLvcProjectManager
         }
 
         this.blurBranchOverlayInputs();
-        this.branchActionMenu = new WidgetLvcBranchActionMenu(
+        this.actionMenu = new WidgetLvcActionMenu<>(
                 controls.getDropdownX(),
                 controls.getDropdownY(),
                 controls.getDropdownWidth(),
                 controls.getDropdownHeight(),
                 this.getScreenWidth(),
                 this.getScreenHeight(),
+                LvcBranchMenuAction.menuEntries(),
                 this.controller.branchActions::handleBranchMenuAction
         );
         this.closeBranchDropdown();
     }
 
-    void closeBranchActionMenu()
+    void closeActionMenu()
     {
-        this.branchActionMenu = null;
+        this.actionMenu = null;
+        this.actionMenuAnchor = null;
     }
 
     private void closeBranchDropdown()

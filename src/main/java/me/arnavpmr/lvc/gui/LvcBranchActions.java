@@ -4,7 +4,6 @@ import me.arnavpmr.lvc.git.LvcGitBranchOps;
 import java.util.List;
 import javax.annotation.Nullable;
 import me.arnavpmr.lvc.LvcDiagnostics;
-import me.arnavpmr.lvc.gui.widgets.WidgetLvcBranchActionMenu;
 import me.arnavpmr.lvc.task.LvcTaskRegistry;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.Message.MessageType;
@@ -19,9 +18,9 @@ final class LvcBranchActions
         this.controller = controller;
     }
 
-    void handleBranchMenuAction(WidgetLvcBranchActionMenu.Action action)
+    void handleBranchMenuAction(LvcBranchMenuAction action)
     {
-        this.controller.gui.closeBranchActionMenu();
+        this.controller.gui.closeActionMenu();
 
         if (this.controller.promptPendingInterruptedOperationIfNeeded())
         {

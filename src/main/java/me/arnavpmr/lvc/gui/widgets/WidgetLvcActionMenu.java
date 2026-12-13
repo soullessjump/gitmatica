@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc.gui.widgets;
 
+import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.input.MouseButtonEvent;
 
@@ -8,9 +9,8 @@ import fi.dy.masa.malilib.gui.interfaces.IGuiIcon;
 import fi.dy.masa.malilib.gui.widgets.WidgetBase;
 import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.render.RenderUtils;
-import fi.dy.masa.malilib.util.StringUtils;
 
-public class WidgetLvcBranchActionMenu extends WidgetBase
+public class WidgetLvcActionMenu<T> extends WidgetBase
 {
     private static final int ROW_HEIGHT = 22;
     private static final int ROW_GAP = 4;
@@ -18,14 +18,18 @@ public class WidgetLvcBranchActionMenu extends WidgetBase
     private static final int BUTTON_TOP_GAP = 4;
     private static final int SCREEN_MARGIN = 10;
     private static final int MIN_WIDTH = 132;
+    private static final int WARNING_MARK_WIDTH = 3;
+    private static final int WARNING_COLOR = 0xFFE05050;
 
-    private final Consumer<Action> actionConsumer;
+    private final List<Entry<T>> entries;
+    private final Consumer<T> actionConsumer;
 
-    public WidgetLvcBranchActionMenu(int anchorX, int anchorY, int anchorWidth, int anchorHeight, int screenWidth, int screenHeight,
-                                     Consumer<Action> actionConsumer)
+    public WidgetLvcActionMenu(int anchorX, int anchorY, int anchorWidth, int anchorHeight, int screenWidth, int screenHeight,
+                               List<Entry<T>> entries, Consumer<T> actionConsumer)
     {
-        super(0, 0, MIN_WIDTH, getPanelHeight());
+        super(0, 0, MIN_WIDTH, getPanelHeight(entries.size()));
 
+        this.entries = List.copyOf(entries);
         this.actionConsumer = actionConsumer;
         this.width = Math.max(anchorWidth, this.getRequiredWidth());
         this.x = Math.clamp(anchorX, SCREEN_MARGIN, Math.max(SCREEN_MARGIN, screenWidth - this.width - SCREEN_MARGIN));
@@ -41,11 +45,11 @@ public class WidgetLvcBranchActionMenu extends WidgetBase
     @Override
     protected boolean onMouseClickedImpl(MouseButtonEvent click, boolean doubleClick)
     {
-        Action action = this.getActionAt((int) click.y());
+        Entry<T> entry = this.getEntryAt((int) click.y());
 
-        if (action != null)
+        if (entry != null)
         {
-            this.actionConsumer.accept(action);
+            this.actionConsumer.accept(entry.value());
         }
 
         return true;
@@ -59,28 +63,30 @@ public class WidgetLvcBranchActionMenu extends WidgetBase
 
         int y = this.y + PANEL_PADDING;
 
-        for (Action action : Action.values())
+        for (Entry<T> entry : this.entries)
         {
-            ButtonGeneric button = this.createActionButton(action, y);
+            ButtonGeneric button = new ButtonGeneric(this.x + PANEL_PADDING, y, this.width - PANEL_PADDING * 2, ROW_HEIGHT,
+                    entry.label(), (IGuiIcon) null);
             button.render(ctx, mouseX, mouseY, button.isMouseOver(mouseX, mouseY));
+
+            if (entry.warning())
+            {
+                RenderUtils.drawRect(ctx, this.x + PANEL_PADDING + 1, y + 1, WARNING_MARK_WIDTH, ROW_HEIGHT - 2, WARNING_COLOR);
+            }
+
             y += ROW_HEIGHT + ROW_GAP;
         }
     }
 
-    private ButtonGeneric createActionButton(Action action, int y)
-    {
-        return new ButtonGeneric(this.x + PANEL_PADDING, y, this.width - PANEL_PADDING * 2, ROW_HEIGHT, action.label(), (IGuiIcon) null);
-    }
-
-    private Action getActionAt(int mouseY)
+    private Entry<T> getEntryAt(int mouseY)
     {
         int y = this.y + PANEL_PADDING;
 
-        for (Action action : Action.values())
+        for (Entry<T> entry : this.entries)
         {
             if (mouseY >= y && mouseY < y + ROW_HEIGHT)
             {
-                return action;
+                return entry;
             }
 
             y += ROW_HEIGHT + ROW_GAP;
@@ -93,36 +99,20 @@ public class WidgetLvcBranchActionMenu extends WidgetBase
     {
         int width = MIN_WIDTH;
 
-        for (Action action : Action.values())
+        for (Entry<T> entry : this.entries)
         {
-            width = Math.max(width, this.getStringWidth(action.label()) + PANEL_PADDING * 2 + 12);
+            width = Math.max(width, this.getStringWidth(entry.label()) + PANEL_PADDING * 2 + 12);
         }
 
         return width;
     }
 
-    private static int getPanelHeight()
+    private static int getPanelHeight(int count)
     {
-        return PANEL_PADDING * 2 + Action.values().length * ROW_HEIGHT + (Action.values().length - 1) * ROW_GAP;
+        return PANEL_PADDING * 2 + count * ROW_HEIGHT + Math.max(0, count - 1) * ROW_GAP;
     }
 
-    public enum Action
+    public record Entry<T>(T value, String label, boolean warning)
     {
-        CREATE("gitmatica.gui.button.lvc_project.branch_action_create"),
-        DELETE("gitmatica.gui.button.lvc_project.branch_action_delete"),
-        RENAME("gitmatica.gui.button.lvc_project.branch_action_rename"),
-        MERGE("gitmatica.gui.button.lvc_project.branch_action_merge");
-
-        private final String translationKey;
-
-        Action(String translationKey)
-        {
-            this.translationKey = translationKey;
-        }
-
-        public String label()
-        {
-            return StringUtils.translate(this.translationKey);
-        }
     }
 }

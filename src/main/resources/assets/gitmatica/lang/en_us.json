@@ -66,6 +66,7 @@
   "gitmatica.gui.button.lvc_project.discard_changes": "Discard Changes",
   "gitmatica.gui.button.lvc_project.clear_area": "Clear Area",
   "gitmatica.gui.button.lvc_project.export": "Export",
+  "gitmatica.gui.button.lvc_project.more": "More ▾",
   "gitmatica.gui.button.lvc_project.update_areas": "Update areas",
   "gitmatica.gui.button.lvc_project.scan_changes": "Scan changes",
   "gitmatica.gui.button.lvc_project.commit": "Commit",
