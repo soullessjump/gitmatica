@@ -13,12 +13,14 @@ import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.Status;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.dircache.DirCache;
+import org.eclipse.jgit.lib.ConfigConstants;
 import org.eclipse.jgit.lib.Constants;
 import org.eclipse.jgit.lib.ObjectId;
 import org.eclipse.jgit.lib.ObjectInserter;
 import org.eclipse.jgit.lib.PersonIdent;
 import org.eclipse.jgit.lib.RefUpdate;
 import org.eclipse.jgit.lib.Repository;
+import org.eclipse.jgit.lib.StoredConfig;
 import org.eclipse.jgit.revwalk.RevCommit;
 import org.eclipse.jgit.revwalk.RevWalk;
 import me.arnavpmr.lvc.LvcPlayerIdentity;
@@ -130,12 +132,24 @@ public final class LvcRepository
 
     private static Git openOrCreateGit(Path directory) throws GitAPIException, IOException
     {
-        if (Files.isDirectory(directory.resolve(".git")))
+        Git git = Files.isDirectory(directory.resolve(".git"))
+            ? Git.open(directory.toFile())
+            : Git.init().setDirectory(directory.toFile()).setInitialBranch(LvcGitBranchOps.DEFAULT_BRANCH).call();
+        disableLineEndingConversion(git.getRepository());
+        return git;
+    }
+
+    // A user-level core.autocrlf=true would make checkout and reset rewrite tracked project files with CRLF.
+    public static void disableLineEndingConversion(Repository repository) throws IOException
+    {
+        StoredConfig config = repository.getConfig();
+        if ("false".equals(config.getString(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_AUTOCRLF)))
         {
-            return Git.open(directory.toFile());
+            return;
         }
 
-        return Git.init().setDirectory(directory.toFile()).setInitialBranch(LvcGitBranchOps.DEFAULT_BRANCH).call();
+        config.setBoolean(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_AUTOCRLF, false);
+        config.save();
     }
 
     private static ObjectId createCommit(Repository repository, LvcPlayerIdentity player, List<ObjectId> parents, String message) throws IOException

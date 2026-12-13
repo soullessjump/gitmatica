@@ -438,16 +438,17 @@ public final class LvcSemanticRepository
         return resolved;
     }
 
-    private static void initGitRepository(Path repositoryDirectory) throws GitAPIException
+    private static void initGitRepository(Path repositoryDirectory) throws GitAPIException, IOException
     {
         if (Files.isDirectory(repositoryDirectory.resolve(".git")))
         {
             return;
         }
 
-        try (Git ignored = Git.init().setDirectory(repositoryDirectory.toFile()).setInitialBranch(LvcGitBranchOps.DEFAULT_BRANCH).call())
+        try (Git git = Git.init().setDirectory(repositoryDirectory.toFile()).setInitialBranch(LvcGitBranchOps.DEFAULT_BRANCH).call())
         {
             // Repository intentionally has no initial commit in the manual browser flow.
+            LvcRepository.disableLineEndingConversion(git.getRepository());
         }
     }
 

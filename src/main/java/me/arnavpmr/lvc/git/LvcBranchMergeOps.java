@@ -46,7 +46,7 @@ public final class LvcBranchMergeOps
         Objects.requireNonNull(player, "player");
         String normalizedSourceBranch = LvcGitBranchOps.normalizeLocalBranchName(sourceBranch);
 
-        try (Git git = Git.open(repositoryDirectory.toFile());
+        try (Git git = LvcGitBranchOps.openGit(repositoryDirectory);
              RevWalk revWalk = new RevWalk(git.getRepository()))
         {
             Repository repository = git.getRepository();

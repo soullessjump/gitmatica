@@ -190,7 +190,7 @@ final class LvcSemanticChunkStorageIntegrationTest
         IntegrationTestSupport.assertEquals(firstModified, secondModified, "existing object should not be rewritten");
         IntegrationTestSupport.assertTrue(Arrays.equals(bytes, LvcChunkStore.readObject(repoDir, objectId)), "object bytes should read back unchanged");
         IntegrationTestSupport.assertEquals("minecraft:stone", LvcChunkCodec.decode(LvcChunkStore.readObject(repoDir, objectId)).blockStateAtTrackedOrdinal(0), "stored raw object should decode");
-        IntegrationTestSupport.assertTrue(objectPath.toString().contains("/objects/sha256/"), "object path should use sha256 fanout directory");
+        IntegrationTestSupport.assertTrue(objectPath.toString().replace('\\', '/').contains("/objects/sha256/"), "object path should use sha256 fanout directory");
     }
 
     private static void semanticHashIndexCodecStoresFullAndTrackedHashes() throws Exception

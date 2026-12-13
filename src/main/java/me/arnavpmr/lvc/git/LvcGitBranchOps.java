@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc.git;
 
+import me.arnavpmr.lvc.storage.LvcRepository;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -36,7 +37,7 @@ public final class LvcGitBranchOps
             throw new IllegalArgumentException("Commit id must not be blank");
         }
 
-        try (Git git = Git.open(repositoryDirectory.toFile()))
+        try (Git git = openGit(repositoryDirectory))
         {
             LvcGitBranchMetadata.rememberCurrentBranch(git.getRepository());
             git.checkout().setName(commitId.trim()).call();
@@ -50,7 +51,7 @@ public final class LvcGitBranchOps
 
         String normalizedBranchName = normalizeLocalBranchName(branchName);
 
-        try (Git git = Git.open(repositoryDirectory.toFile()))
+        try (Git git = openGit(repositoryDirectory))
         {
             LvcDiagnostics.debug("LvcGitBranchOps: checking out branch repo='{}' branch='{}'", repositoryDirectory, normalizedBranchName);
             git.checkout().setName(normalizedBranchName).call();
@@ -65,7 +66,7 @@ public final class LvcGitBranchOps
 
         String normalizedBranchName = validateNewBranchName(repositoryDirectory, branchName);
 
-        try (Git git = Git.open(repositoryDirectory.toFile()))
+        try (Git git = openGit(repositoryDirectory))
         {
             Repository repository = git.getRepository();
             ObjectId head = resolveHeadCommitId(repository);
@@ -101,7 +102,7 @@ public final class LvcGitBranchOps
 
         String normalizedBranchName = normalizeLocalBranchName(branchName);
 
-        try (Git git = Git.open(repositoryDirectory.toFile()))
+        try (Git git = openGit(repositoryDirectory))
         {
             Repository repository = git.getRepository();
             String fullBranch = Constants.R_HEADS + normalizedBranchName;
@@ -148,7 +149,7 @@ public final class LvcGitBranchOps
             throw new IllegalArgumentException("New branch name must be different");
         }
 
-        try (Git git = Git.open(repositoryDirectory.toFile()))
+        try (Git git = openGit(repositoryDirectory))
         {
             Repository repository = git.getRepository();
             String normalizedNewName = validateNewBranchName(repository, newName);
@@ -186,7 +187,7 @@ public final class LvcGitBranchOps
 
         String normalizedBranchName = normalizeLocalBranchName(branchName);
 
-        try (Git git = Git.open(repositoryDirectory.toFile()))
+        try (Git git = openGit(repositoryDirectory))
         {
             Repository repository = git.getRepository();
             String fullBranch = Constants.R_HEADS + normalizedBranchName;
@@ -214,7 +215,7 @@ public final class LvcGitBranchOps
     {
         Objects.requireNonNull(repositoryDirectory, "repositoryDirectory");
 
-        try (Git git = Git.open(repositoryDirectory.toFile());
+        try (Git git = openGit(repositoryDirectory);
              RevWalk revWalk = new RevWalk(git.getRepository()))
         {
             Repository repository = git.getRepository();
@@ -231,7 +232,7 @@ public final class LvcGitBranchOps
 
         String shortBranchName = normalizeLocalBranchName(branchName);
 
-        try (Git git = Git.open(repositoryDirectory.toFile()))
+        try (Git git = openGit(repositoryDirectory))
         {
             Repository repository = git.getRepository();
             String fullBranch = Constants.R_HEADS + shortBranchName;
@@ -253,7 +254,7 @@ public final class LvcGitBranchOps
     {
         Objects.requireNonNull(repositoryDirectory, "repositoryDirectory");
 
-        try (Git git = Git.open(repositoryDirectory.toFile()))
+        try (Git git = openGit(repositoryDirectory))
         {
             Repository repository = git.getRepository();
             String fullBranch = repository.getFullBranch();
@@ -279,7 +280,7 @@ public final class LvcGitBranchOps
     {
         Objects.requireNonNull(repositoryDirectory, "repositoryDirectory");
 
-        try (Git git = Git.open(repositoryDirectory.toFile()))
+        try (Git git = openGit(repositoryDirectory))
         {
             String fullBranch = git.getRepository().getFullBranch();
             return fullBranch == null || !fullBranch.startsWith(Constants.R_HEADS);
@@ -290,7 +291,7 @@ public final class LvcGitBranchOps
     {
         Objects.requireNonNull(repositoryDirectory, "repositoryDirectory");
 
-        try (Git git = Git.open(repositoryDirectory.toFile()))
+        try (Git git = openGit(repositoryDirectory))
         {
             String branch = LvcGitBranchMetadata.historyBranchRef(git.getRepository());
 
@@ -307,7 +308,7 @@ public final class LvcGitBranchOps
     {
         Objects.requireNonNull(repositoryDirectory, "repositoryDirectory");
 
-        try (Git git = Git.open(repositoryDirectory.toFile()))
+        try (Git git = openGit(repositoryDirectory))
         {
             Repository repository = git.getRepository();
             List<String> branches = new ArrayList<>();
@@ -330,7 +331,7 @@ public final class LvcGitBranchOps
     {
         Objects.requireNonNull(repositoryDirectory, "repositoryDirectory");
 
-        try (Git git = Git.open(repositoryDirectory.toFile()))
+        try (Git git = openGit(repositoryDirectory))
         {
             return validateNewBranchName(git.getRepository(), branchName);
         }
@@ -340,7 +341,7 @@ public final class LvcGitBranchOps
     {
         Objects.requireNonNull(repositoryDirectory, "repositoryDirectory");
 
-        try (Git git = Git.open(repositoryDirectory.toFile()))
+        try (Git git = openGit(repositoryDirectory))
         {
             Status status = git.status().call();
             return !status.getAdded().isEmpty() ||
@@ -356,7 +357,7 @@ public final class LvcGitBranchOps
     {
         Objects.requireNonNull(repositoryDirectory, "repositoryDirectory");
 
-        try (Git git = Git.open(repositoryDirectory.toFile()))
+        try (Git git = openGit(repositoryDirectory))
         {
             git.reset().setMode(ResetCommand.ResetType.HARD).call();
         }
@@ -375,7 +376,7 @@ public final class LvcGitBranchOps
 
         String normalizedBranchName = normalizeLocalBranchName(branchName);
 
-        try (Git git = Git.open(repositoryDirectory.toFile()))
+        try (Git git = openGit(repositoryDirectory))
         {
             LvcDiagnostics.debug("LvcGitBranchOps: resetting branch repo='{}' branch='{}' commit='{}'",
                     repositoryDirectory, normalizedBranchName, commitId);
@@ -495,4 +496,18 @@ public final class LvcGitBranchOps
         return false;
     }
 
+    static Git openGit(Path repositoryDirectory) throws IOException
+    {
+        Git git = Git.open(repositoryDirectory.toFile());
+        try
+        {
+            LvcRepository.disableLineEndingConversion(git.getRepository());
+        }
+        catch (IOException | RuntimeException e)
+        {
+            git.close();
+            throw e;
+        }
+        return git;
+    }
 }
