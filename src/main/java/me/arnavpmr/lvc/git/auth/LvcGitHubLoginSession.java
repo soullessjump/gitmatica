@@ -138,15 +138,15 @@ public final class LvcGitHubLoginSession
 
     private void finishAuthorized(LvcGitHubDeviceFlow.DeviceCode code, String token) throws IOException, InterruptedException
     {
-        String login = this.flow.fetchLogin(token);
+        LvcGitHubDeviceFlow.GitHubUser user = this.flow.fetchUser(token);
 
         if (this.cancelled)
         {
             return;
         }
 
-        this.store.save(new LvcGitHubTokenStore.StoredLogin(token, login));
-        this.publish(new Snapshot(Phase.AUTHORIZED, code, login, null));
+        this.store.save(new LvcGitHubTokenStore.StoredLogin(token, user.login(), user.id()));
+        this.publish(new Snapshot(Phase.AUTHORIZED, code, user.login(), null));
     }
 
     private synchronized void publish(Snapshot next)

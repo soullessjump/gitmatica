@@ -53,7 +53,11 @@ public final class LvcGitHubTokenStore
             }
 
             JsonElement login = json.get("login");
-            return Optional.of(new StoredLogin(token.getAsString(), login != null && login.isJsonPrimitive() ? login.getAsString() : ""));
+            JsonElement id = json.get("id");
+            return Optional.of(new StoredLogin(
+                    token.getAsString(),
+                    login != null && login.isJsonPrimitive() ? login.getAsString() : "",
+                    id != null && id.isJsonPrimitive() && id.getAsJsonPrimitive().isNumber() ? id.getAsLong() : 0L));
         }
         catch (IOException | JsonParseException | IllegalStateException e)
         {
@@ -73,6 +77,7 @@ public final class LvcGitHubTokenStore
         JsonObject json = new JsonObject();
         json.addProperty("token", login.token());
         json.addProperty("login", login.login());
+        json.addProperty("id", login.id());
         Path temp = this.file.resolveSibling(this.file.getFileName() + ".tmp");
         Files.writeString(temp, json.toString(), StandardCharsets.UTF_8);
         restrictToOwner(temp);
@@ -103,8 +108,13 @@ public final class LvcGitHubTokenStore
         }
     }
 
-    public record StoredLogin(String token, String login)
+    public record StoredLogin(String token, String login, long id)
     {
+        public String noreplyEmail()
+        {
+            return this.id > 0 ? this.id + "+" + this.login + "@users.noreply.github.com" : this.login + "@users.noreply.github.com";
+        }
+
         @Override
         public String toString()
         {

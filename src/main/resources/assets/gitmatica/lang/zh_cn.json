@@ -363,6 +363,7 @@
   "gitmatica.gui.button.github.copy_code": "复制代码",
   "gitmatica.gui.button.github.close": "关闭",
   "gitmatica.gui.title.github_login": "登录 GitHub",
+  "gitmatica.gui.title.github_token_file": "GitHub 登录：令牌保存到哪个文件",
   "gitmatica.gui.label.github_login.requesting": "正在连接 GitHub……",
   "gitmatica.gui.label.github_login.waiting": "浏览器会打开 github.com/login/device。把下面的代码粘贴进去（已复制到剪贴板），然后点 Authorize：",
   "gitmatica.gui.label.github_login.authorized": "已登录为 %s，现在可以推送到你的 GitHub 仓库了。",
@@ -370,6 +371,7 @@
   "gitmatica.gui.label.github_login.denied": "你在 GitHub 上拒绝了授权。",
   "gitmatica.gui.label.github_login.failed": "登录失败：%s",
   "gitmatica.message.github.signed_out": "已退出 GitHub。要彻底撤销授权，请在 GitHub 设置 > Applications 中移除 Gitmatica。",
+  "gitmatica.message.github.token_file_hint": "登录后会把 GitHub 令牌保存在这个文件里。可以改成别的路径（相对路径从 config 文件夹算起），按确定开始登录。",
   "gitmatica.error.github.sign_out_failed": "无法删除 GitHub 令牌文件：%s",
   "modmenu.descriptionTranslation.gitmatica": "Gitmatica 为 Litematica 项目提供 Git 版本控制。"
 }

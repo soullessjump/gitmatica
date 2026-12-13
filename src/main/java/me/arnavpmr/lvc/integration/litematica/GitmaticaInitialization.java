@@ -14,6 +14,7 @@ import me.arnavpmr.lvc.config.LvcKeyCallbacks;
 import me.arnavpmr.lvc.git.LvcGitRemoteOps;
 import me.arnavpmr.lvc.git.auth.LvcGitHubAuth;
 import me.arnavpmr.lvc.gui.GuiLvcConfigs;
+import me.arnavpmr.lvc.storage.LvcRepository;
 
 /**
  * Owns Gitmatica's public registrations. Litematica internals are integrated
@@ -26,6 +27,7 @@ public final class GitmaticaInitialization implements IInitializationHandler
     {
         LvcConfigs.init();
         LvcGitRemoteOps.setCredentialsSource(remoteUrl -> LvcGitHubAuth.credentialsFor(remoteUrl, LvcConfigs.gitHubTokenStore()));
+        LvcRepository.setAuthorSource(player -> LvcGitHubAuth.commitAuthor(player, LvcConfigs.gitHubTokenStore()));
         ConfigManager.getInstance().registerConfigHandler(LvcReference.MOD_ID, new LvcConfigs());
         Registry.CONFIG_SCREEN.registerConfigScreenFactory(
                 new ModInfo(LvcReference.MOD_ID, LvcReference.MOD_NAME, GuiLvcConfigs::new));

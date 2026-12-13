@@ -5,6 +5,8 @@ import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Optional;
 import javax.annotation.Nullable;
+import me.arnavpmr.lvc.LvcPlayerIdentity;
+import org.eclipse.jgit.lib.PersonIdent;
 import org.eclipse.jgit.transport.CredentialsProvider;
 import org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider;
 
@@ -54,5 +56,13 @@ public final class LvcGitHubAuth
 
         Optional<LvcGitHubTokenStore.StoredLogin> login = store.load();
         return login.map(stored -> new UsernamePasswordCredentialsProvider(TOKEN_USERNAME, stored.token())).orElse(null);
+    }
+
+    public static PersonIdent commitAuthor(LvcPlayerIdentity player, LvcGitHubTokenStore store)
+    {
+        return store.load()
+                .filter(stored -> !stored.login().isBlank())
+                .map(stored -> new PersonIdent(stored.login(), stored.noreplyEmail()))
+                .orElseGet(player::toPersonIdent);
     }
 }

@@ -61,9 +61,21 @@ public class GuiLvcConfigs extends GuiConfigsBase implements IConfigGuiAllTab
             }
             else
             {
-                GuiBase.openGui(new GuiLvcGitHubLoginDialog(this));
+                this.promptTokenFile(store);
             }
         });
+    }
+
+    private void promptTokenFile(LvcGitHubTokenStore store)
+    {
+        GuiBase.openGui(new GuiLvcTextInputDialog(1024, "gitmatica.gui.title.github_token_file",
+                store.file().toAbsolutePath().toString(), this, value -> null, value ->
+        {
+            LvcConfigs.Generic.GITHUB_TOKEN_FILE.setValueFromString(value.trim());
+            LvcConfigs.saveToFile();
+            GuiBase.openGui(new GuiLvcGitHubLoginDialog(this));
+        }));
+        LvcGuiMessages.show(MessageType.INFO, "gitmatica.message.github.token_file_hint");
     }
 
     private void signOut(LvcGitHubTokenStore store)

@@ -363,6 +363,7 @@
   "gitmatica.gui.button.github.copy_code": "複製代碼",
   "gitmatica.gui.button.github.close": "關閉",
   "gitmatica.gui.title.github_login": "登入 GitHub",
+  "gitmatica.gui.title.github_token_file": "GitHub 登入：權杖儲存到哪個檔案",
   "gitmatica.gui.label.github_login.requesting": "正在連線 GitHub……",
   "gitmatica.gui.label.github_login.waiting": "瀏覽器會開啟 github.com/login/device。把下面的代碼貼上去（已複製到剪貼簿），然後點 Authorize：",
   "gitmatica.gui.label.github_login.authorized": "已登入為 %s，現在可以推送到你的 GitHub 儲存庫了。",
@@ -370,6 +371,7 @@
   "gitmatica.gui.label.github_login.denied": "你在 GitHub 上拒絕了授權。",
   "gitmatica.gui.label.github_login.failed": "登入失敗：%s",
   "gitmatica.message.github.signed_out": "已登出 GitHub。要徹底撤銷授權，請在 GitHub 設定 > Applications 中移除 Gitmatica。",
+  "gitmatica.message.github.token_file_hint": "登入後會把 GitHub 權杖儲存在這個檔案裡。可以改成別的路徑（相對路徑從 config 資料夾算起），按確定開始登入。",
   "gitmatica.error.github.sign_out_failed": "無法刪除 GitHub 權杖檔案：%s",
   "modmenu.descriptionTranslation.gitmatica": "Gitmatica 为 Litematica 项目提供 Git 版本控制。"
 }

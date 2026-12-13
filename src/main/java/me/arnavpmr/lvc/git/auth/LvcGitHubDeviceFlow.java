@@ -72,7 +72,7 @@ public final class LvcGitHubDeviceFlow
         return interpretTokenResponse(this.postForm(this.loginBase.resolve("login/oauth/access_token"), form), currentIntervalSeconds);
     }
 
-    public String fetchLogin(String token) throws IOException, InterruptedException
+    public GitHubUser fetchUser(String token) throws IOException, InterruptedException
     {
         HttpRequest request = HttpRequest.newBuilder(this.apiBase.resolve("user"))
                 .timeout(TIMEOUT)
@@ -87,7 +87,19 @@ public final class LvcGitHubDeviceFlow
             throw new IOException("GitHub rejected the token (HTTP " + response.statusCode() + ")");
         }
 
-        return required(parseObject(response.body()), "login");
+        JsonObject json = parseObject(response.body());
+        String id = string(json, "id");
+        long numericId = 0L;
+
+        try
+        {
+            numericId = id != null ? Long.parseLong(id) : 0L;
+        }
+        catch (NumberFormatException ignored)
+        {
+        }
+
+        return new GitHubUser(required(json, "login"), numericId);
     }
 
     static PollResult interpretTokenResponse(JsonObject json, int currentIntervalSeconds)
@@ -182,6 +194,10 @@ public final class LvcGitHubDeviceFlow
         }
 
         return value;
+    }
+
+    public record GitHubUser(String login, long id)
+    {
     }
 
     public record DeviceCode(String deviceCode, String userCode, String verificationUri, int expiresInSeconds, int intervalSeconds)

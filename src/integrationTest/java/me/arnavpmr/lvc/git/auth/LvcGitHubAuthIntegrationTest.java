@@ -9,12 +9,18 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
+import me.arnavpmr.lvc.LvcPlayerIdentity;
+import me.arnavpmr.lvc.storage.LvcRepository;
+import org.eclipse.jgit.lib.PersonIdent;
+import org.eclipse.jgit.revwalk.RevCommit;
 
 public final class LvcGitHubAuthIntegrationTest
 {
@@ -30,6 +36,7 @@ public final class LvcGitHubAuthIntegrationTest
         run("github token file path resolves against the config folder", LvcGitHubAuthIntegrationTest::tokenFileResolves);
         run("github login session saves the token after authorization", LvcGitHubAuthIntegrationTest::loginSessionSavesToken);
         run("github login session reports a disabled device flow", LvcGitHubAuthIntegrationTest::loginSessionReportsDisabledDeviceFlow);
+        run("github sign-in makes the GitHub account the commit author", LvcGitHubAuthIntegrationTest::gitHubAccountIsCommitAuthor);
     }
 
     private static void tokenResponsesMapToPollStates()
@@ -55,10 +62,11 @@ public final class LvcGitHubAuthIntegrationTest
         LvcGitHubTokenStore store = new LvcGitHubTokenStore(dir.resolve("nested/token.json"));
         assertTrue(store.load().isEmpty(), "missing file has no login");
 
-        store.save(new LvcGitHubTokenStore.StoredLogin("gho_secret", "octocat"));
+        store.save(new LvcGitHubTokenStore.StoredLogin("gho_secret", "octocat", 583231L));
         LvcGitHubTokenStore.StoredLogin loaded = store.load().orElseThrow();
         assertEquals("gho_secret", loaded.token(), "token round-trips");
         assertEquals("octocat", loaded.login(), "login round-trips");
+        assertEquals(583231L, loaded.id(), "id round-trips");
         assertTrue(!loaded.toString().contains("gho_secret"), "toString must not reveal the token");
         assertTrue(!Files.exists(dir.resolve("nested/token.json.tmp")), "temp file is moved away");
 
@@ -83,9 +91,40 @@ public final class LvcGitHubAuthIntegrationTest
         Path dir = Files.createTempDirectory("gitmatica-creds");
         LvcGitHubTokenStore store = new LvcGitHubTokenStore(dir.resolve("token.json"));
         assertTrue(LvcGitHubAuth.credentialsFor("https://github.com/o/r", store) == null, "no token, no credentials");
-        store.save(new LvcGitHubTokenStore.StoredLogin("gho_x", "me"));
+        store.save(new LvcGitHubTokenStore.StoredLogin("gho_x", "me", 1L));
         assertTrue(LvcGitHubAuth.credentialsFor("https://github.com/o/r", store) != null, "token gives credentials");
         assertTrue(LvcGitHubAuth.credentialsFor("https://gitlab.com/o/r", store) == null, "token is not sent to other hosts");
+    }
+
+    private static void gitHubAccountIsCommitAuthor() throws Exception
+    {
+        LvcPlayerIdentity player = new LvcPlayerIdentity("Steve", UUID.fromString("00000000-0000-0000-0000-000000000001"));
+        Path dir = Files.createTempDirectory("gitmatica-author");
+        LvcGitHubTokenStore store = new LvcGitHubTokenStore(dir.resolve("token.json"));
+        assertEquals("Steve", LvcGitHubAuth.commitAuthor(player, store).getName(), "signed out uses the player name");
+
+        Files.writeString(store.file(), "{\"token\":\"gho_old\",\"login\":\"octocat\"}", StandardCharsets.UTF_8);
+        assertEquals("octocat@users.noreply.github.com", LvcGitHubAuth.commitAuthor(player, store).getEmailAddress(), "token file without id still gives a noreply email");
+
+        store.save(new LvcGitHubTokenStore.StoredLogin("gho_x", "octocat", 583231L));
+        PersonIdent author = LvcGitHubAuth.commitAuthor(player, store);
+        assertEquals("octocat", author.getName(), "signed in uses the GitHub login");
+        assertEquals("583231+octocat@users.noreply.github.com", author.getEmailAddress(), "signed in uses the GitHub noreply email");
+
+        Path repoDir = Files.createTempDirectory("gitmatica-author-repo");
+        Files.writeString(repoDir.resolve("a.txt"), "a", StandardCharsets.UTF_8);
+        LvcRepository.setAuthorSource(identity -> LvcGitHubAuth.commitAuthor(identity, store));
+
+        try
+        {
+            RevCommit commit = LvcRepository.commitFilePatternsWithParents(repoDir, player, "first", List.of("a.txt"), List.of(), false);
+            assertEquals("octocat", commit.getAuthorIdent().getName(), "commit author is the GitHub login");
+            assertEquals("583231+octocat@users.noreply.github.com", commit.getAuthorIdent().getEmailAddress(), "commit email is the GitHub noreply email");
+        }
+        finally
+        {
+            LvcRepository.setAuthorSource(LvcPlayerIdentity::toPersonIdent);
+        }
     }
 
     private static void tokenFileResolves()
@@ -127,7 +166,7 @@ public final class LvcGitHubAuthIntegrationTest
 
             try (OutputStream out = exchange.getResponseBody())
             {
-                out.write((authorized ? "{\"login\":\"octocat\"}" : "{}").getBytes(StandardCharsets.UTF_8));
+                out.write((authorized ? "{\"login\":\"octocat\",\"id\":583231}" : "{}").getBytes(StandardCharsets.UTF_8));
             }
         });
         server.start();
@@ -147,6 +186,7 @@ public final class LvcGitHubAuthIntegrationTest
             assertEquals("ABCD-1234", Objects.requireNonNull(shown.get()).userCode(), "code is handed to the screen");
             assertTrue(codeRequestBody.get().contains("client_id=client-1") && codeRequestBody.get().contains("scope=repo"), "code request carries client id and scope");
             assertEquals("gho_final", store.load().orElseThrow().token(), "token is saved");
+            assertEquals(583231L, store.load().orElseThrow().id(), "GitHub user id is saved");
         }
         finally
         {

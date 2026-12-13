@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.Status;
@@ -28,9 +29,15 @@ import me.arnavpmr.lvc.LvcPlayerIdentity;
 public final class LvcRepository
 {
     public static final int LVC_VERSION = 1;
+    private static volatile Function<LvcPlayerIdentity, PersonIdent> authorSource = LvcPlayerIdentity::toPersonIdent;
 
     private LvcRepository()
     {
+    }
+
+    public static void setAuthorSource(Function<LvcPlayerIdentity, PersonIdent> source)
+    {
+        authorSource = Objects.requireNonNull(source, "source");
     }
 
     @Nullable
@@ -154,7 +161,7 @@ public final class LvcRepository
 
     private static ObjectId createCommit(Repository repository, LvcPlayerIdentity player, List<ObjectId> parents, String message) throws IOException
     {
-        PersonIdent identity = player.toPersonIdent();
+        PersonIdent identity = authorSource.apply(player);
 
         try (ObjectInserter inserter = repository.newObjectInserter())
         {

@@ -363,6 +363,7 @@
   "gitmatica.gui.button.github.copy_code": "Copy code",
   "gitmatica.gui.button.github.close": "Close",
   "gitmatica.gui.title.github_login": "Sign in to GitHub",
+  "gitmatica.gui.title.github_token_file": "GitHub sign-in: where to save the token file",
   "gitmatica.gui.label.github_login.requesting": "Contacting GitHub...",
   "gitmatica.gui.label.github_login.waiting": "Your browser should open github.com/login/device. Paste this code there (it is already copied) and click Authorize:",
   "gitmatica.gui.label.github_login.authorized": "Signed in as %s. You can now push to your GitHub repositories.",
@@ -370,6 +371,7 @@
   "gitmatica.gui.label.github_login.denied": "Authorization was declined on GitHub.",
   "gitmatica.gui.label.github_login.failed": "Sign-in failed: %s",
   "gitmatica.message.github.signed_out": "Signed out of GitHub. To revoke access completely, remove Gitmatica under GitHub Settings > Applications.",
+  "gitmatica.message.github.token_file_hint": "Signing in saves a GitHub token in this file. Change the path if you like (relative paths start in the config folder), then press OK to sign in.",
   "gitmatica.error.github.sign_out_failed": "Could not delete the GitHub token file: %s",
   "modmenu.descriptionTranslation.gitmatica": "Git-backed version control for Litematica projects."
 }
