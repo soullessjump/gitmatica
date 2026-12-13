@@ -4,7 +4,6 @@ import me.arnavpmr.lvc.overlay.LvcTrackingOverlay;
 import me.arnavpmr.lvc.git.LvcGitRemoteOps;
 import me.arnavpmr.lvc.git.LvcGitHistoryOps;
 import me.arnavpmr.lvc.git.LvcGitBranchOps;
-import me.arnavpmr.lvc.config.LvcConfigs;
 import me.arnavpmr.lvc.git.LvcCommitGraph;
 import me.arnavpmr.lvc.git.LvcCommitInfo;
 import java.nio.file.Path;
@@ -20,7 +19,6 @@ import me.arnavpmr.lvc.gui.widgets.WidgetLvcCommitHistoryEntry;
 import me.arnavpmr.lvc.gui.widgets.WidgetLvcCommitHistoryList;
 import me.arnavpmr.lvc.gui.widgets.WidgetLvcCommitMetadataPanel;
 import me.arnavpmr.lvc.LvcReference;
-import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.GuiListBase;
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
@@ -45,8 +43,6 @@ public class GuiLvcProjectManager
             GuiLvcProjectButtonType.CLOSE_PROJECT
     };
     private static final int BOTTOM_MARGIN = 6;
-    private static final int HINT_HEIGHT = 12;
-    private static final int HINT_COLOR = 0xFF909090;
     private static final int PANEL_MARGIN = 10;
     private static final int TOP_BUTTON_Y = 28;
     private static final int PRIMARY_OUTLINE_COLOR = 0xFF55CC55;
@@ -193,15 +189,6 @@ public class GuiLvcProjectManager
     @Override
     public boolean onMouseClicked(MouseButtonEvent click, boolean doubleClick)
     {
-        if (this.actionMenu == null && this.showHint() &&
-                GuiBase.isMouseOver((int) click.x(), (int) click.y(), this.getHistoryPanelX(), this.getHintY(),
-                        this.getStringWidth(this.hintText()), HINT_HEIGHT))
-        {
-            LvcConfigs.Generic.SHOW_HISTORY_HINT.setBooleanValue(false);
-            LvcConfigs.saveToFile();
-            this.initGui();
-            return true;
-        }
 
         if (this.actionMenu == null && click.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT &&
                 this.openVersionMenuAt((int) click.x(), (int) click.y()))
@@ -261,11 +248,6 @@ public class GuiLvcProjectManager
         super.drawTitle(ctx, mouseX, mouseY, partialTicks);
         this.status.retryIfWaiting();
         this.header().draw(ctx);
-
-        if (this.showHint())
-        {
-            ctx.drawString(ctx.fontRenderer(), this.hintText(), this.getHistoryPanelX(), this.getHintY(), HINT_COLOR, false);
-        }
     }
 
     @Override
@@ -621,22 +603,7 @@ public class GuiLvcProjectManager
 
     int getContentBottomY()
     {
-        return this.getScreenHeight() - BOTTOM_MARGIN - (this.showHint() ? HINT_HEIGHT : 0);
-    }
-
-    private int getHintY()
-    {
-        return this.getScreenHeight() - BOTTOM_MARGIN - HINT_HEIGHT + 3;
-    }
-
-    private boolean showHint()
-    {
-        return LvcConfigs.Generic.SHOW_HISTORY_HINT.getBooleanValue();
-    }
-
-    private String hintText()
-    {
-        return StringUtils.translate("gitmatica.gui.label.history_hint");
+        return this.getScreenHeight() - BOTTOM_MARGIN;
     }
 
     int getContentTopY()

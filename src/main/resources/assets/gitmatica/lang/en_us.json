@@ -425,13 +425,10 @@
   "gitmatica.gui.title.lvc_project.create_branch_at": "New branch from this version",
   "gitmatica.message.lvc_project.branch_created_at": "Created branch %s at %s. Switch to it with the branch dropdown.",
   "gitmatica.message.lvc_project.version_id_copied": "Copied version ID %s",
-  "gitmatica.gui.label.unsaved_changes_row": "Unsaved changes: %s  (right-click for actions)",
+  "gitmatica.gui.label.unsaved_changes_row": "Unsaved changes: %s",
   "gitmatica.gui.button.lvc_change_viewer.menu.toggle": "Expand / collapse",
   "gitmatica.gui.button.lvc_change_viewer.menu.hide": "Hide these changes",
   "gitmatica.gui.button.lvc_change_viewer.menu.copy_position": "Copy coordinates",
   "gitmatica.message.lvc_change_viewer.position_copied": "Copied coordinates %s",
-  "gitmatica.gui.label.history.world": "World",
-  "gitmatica.gui.label.history_hint": "Tip: right-click a version or the unsaved changes row for actions.  (click to hide)",
-  "gitmatica.config.generic.name.showHistoryHint": "Show history right-click tip",
-  "gitmatica.config.generic.comment.showHistoryHint": "Show the tip under the project history that versions and unsaved changes have right-click menus."
+  "gitmatica.gui.label.history.world": "World"
 }

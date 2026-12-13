@@ -425,13 +425,10 @@
   "gitmatica.gui.title.lvc_project.create_branch_at": "从这个版本新建分支",
   "gitmatica.message.lvc_project.branch_created_at": "已在 %2$s 新建分支 %1$s。用分支下拉框切换到它。",
   "gitmatica.message.lvc_project.version_id_copied": "已复制版本号 %s",
-  "gitmatica.gui.label.unsaved_changes_row": "未保存的改动：%s  (右键查看操作)",
+  "gitmatica.gui.label.unsaved_changes_row": "未保存的改动：%s",
   "gitmatica.gui.button.lvc_change_viewer.menu.toggle": "展开 / 折叠",
   "gitmatica.gui.button.lvc_change_viewer.menu.hide": "隐藏这些改动",
   "gitmatica.gui.button.lvc_change_viewer.menu.copy_position": "复制坐标",
   "gitmatica.message.lvc_change_viewer.position_copied": "已复制坐标 %s",
-  "gitmatica.gui.label.history.world": "世界",
-  "gitmatica.gui.label.history_hint": "提示：右键版本或「未保存的改动」查看操作。(点此不再显示)",
-  "gitmatica.config.generic.name.showHistoryHint": "显示历史右键提示",
-  "gitmatica.config.generic.comment.showHistoryHint": "在项目历史下方提示：版本和未保存的改动都可以右键打开操作菜单。"
+  "gitmatica.gui.label.history.world": "世界"
 }

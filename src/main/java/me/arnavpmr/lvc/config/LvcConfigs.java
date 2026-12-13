@@ -41,8 +41,6 @@ public final class LvcConfigs implements IConfigHandler
                 new ConfigBoolean("showClearAreaWarning", true).apply(GENERIC_KEY);
         public static final ConfigBoolean SHOW_DISCARD_CHANGES_WARNING =
                 new ConfigBoolean("showDiscardChangesWarning", true).apply(GENERIC_KEY);
-        public static final ConfigBoolean SHOW_HISTORY_HINT =
-                new ConfigBoolean("showHistoryHint", true).apply(GENERIC_KEY);
         public static final ConfigBoolean CHECK_REMOTE_ON_OPEN =
                 new ConfigBoolean("checkRemoteOnOpen", true).apply(GENERIC_KEY);
         public static final ConfigString GITHUB_TOKEN_FILE =
@@ -54,7 +52,6 @@ public final class LvcConfigs implements IConfigHandler
                 SHOW_CLEAR_AREA_WARNING,
                 SHOW_DISCARD_CHANGES_WARNING,
                 CHECK_REMOTE_ON_OPEN,
-                SHOW_HISTORY_HINT,
                 GITHUB_TOKEN_FILE
         );
 
