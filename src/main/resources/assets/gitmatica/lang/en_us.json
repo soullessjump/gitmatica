@@ -66,7 +66,6 @@
   "gitmatica.gui.button.lvc_project.discard_changes": "Discard Changes",
   "gitmatica.gui.button.lvc_project.clear_area": "Clear Area",
   "gitmatica.gui.button.lvc_project.export": "Export",
-  "gitmatica.gui.button.lvc_project.more": "More ▾",
   "gitmatica.gui.button.lvc_project.update_areas": "Update areas",
   "gitmatica.gui.button.lvc_project.scan_changes": "Scan changes",
   "gitmatica.gui.button.lvc_project.commit": "Commit",
@@ -431,5 +430,8 @@
   "gitmatica.gui.button.lvc_change_viewer.menu.hide": "Hide these changes",
   "gitmatica.gui.button.lvc_change_viewer.menu.copy_position": "Copy coordinates",
   "gitmatica.message.lvc_change_viewer.position_copied": "Copied coordinates %s",
-  "gitmatica.gui.label.history.world": "World"
+  "gitmatica.gui.label.history.world": "World",
+  "gitmatica.gui.label.history_hint": "Tip: right-click a version or the unsaved changes row for actions.  (click to hide)",
+  "gitmatica.config.generic.name.showHistoryHint": "Show history right-click tip",
+  "gitmatica.config.generic.comment.showHistoryHint": "Show the tip under the project history that versions and unsaved changes have right-click menus."
 }

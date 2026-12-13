@@ -4,15 +4,14 @@ import me.arnavpmr.lvc.overlay.LvcTrackingOverlay;
 import me.arnavpmr.lvc.git.LvcGitRemoteOps;
 import me.arnavpmr.lvc.git.LvcGitHistoryOps;
 import me.arnavpmr.lvc.git.LvcGitBranchOps;
+import me.arnavpmr.lvc.config.LvcConfigs;
 import me.arnavpmr.lvc.git.LvcCommitGraph;
 import me.arnavpmr.lvc.git.LvcCommitInfo;
 import java.nio.file.Path;
 import org.lwjgl.glfw.GLFW;
-import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.MouseButtonEvent;
 import me.arnavpmr.lvc.LvcDiagnostics;
 import me.arnavpmr.lvc.gui.widgets.WidgetLvcActionMenu;
@@ -38,18 +37,16 @@ public class GuiLvcProjectManager
 {
     private static final GuiLvcProjectButtonType[] TOP_ACTIONS = {
             GuiLvcProjectButtonType.SAVE_VERSION,
-            GuiLvcProjectButtonType.VIEW_CHANGES,
-            GuiLvcProjectButtonType.MORE
+            GuiLvcProjectButtonType.VIEW_CHANGES
     };
-    private static final GuiLvcProjectButtonType[] MORE_ACTIONS = {
-            GuiLvcProjectButtonType.DISCARD_CHANGES,
-            GuiLvcProjectButtonType.CLEAR_AREA,
-            GuiLvcProjectButtonType.EXPORT
+    private static final GuiLvcProjectButtonType[] SIDEBAR_ACTIONS = {
+            GuiLvcProjectButtonType.PROJECT_EDITOR,
+            GuiLvcProjectButtonType.LITEMATICA_MENU,
+            GuiLvcProjectButtonType.CLOSE_PROJECT
     };
-    private static final GuiLvcProjectButtonType[] BOTTOM_ACTIONS = {
-            GuiLvcProjectButtonType.CHECKOUT_VERSION,
-            GuiLvcProjectButtonType.LITEMATICA_MENU
-    };
+    private static final int BOTTOM_MARGIN = 6;
+    private static final int HINT_HEIGHT = 12;
+    private static final int HINT_COLOR = 0xFF909090;
     private static final int PANEL_MARGIN = 10;
     private static final int TOP_BUTTON_Y = 28;
     private static final int PRIMARY_OUTLINE_COLOR = 0xFF55CC55;
@@ -74,11 +71,9 @@ public class GuiLvcProjectManager
     @Nullable String remoteUrl;
     List<String> branchNames = List.of(LvcGitBranchOps.DEFAULT_BRANCH);
     @Nullable private WidgetLvcActionMenu<?> actionMenu;
-    @Nullable private ButtonGeneric actionMenuAnchor;
     private boolean contextMenuOpen;
     private boolean unsavedChangesSelected;
     @Nullable private ButtonGeneric saveButton;
-    @Nullable private ButtonGeneric moreButton;
     @Nullable private WidgetLvcBranchControls branchControls;
     @Nullable private WidgetLvcCommitMetadataPanel commitMetadataPanel;
     String trackingStatus = "";
@@ -87,7 +82,6 @@ public class GuiLvcProjectManager
     String checkoutBranchName = LvcGitBranchOps.DEFAULT_BRANCH;
     String headPointerName = LvcGitBranchOps.DEFAULT_BRANCH;
     private int topActionRows = 1;
-    private int bottomActionRows = 1;
     private final GuiLvcProjectController controller = new GuiLvcProjectController(this);
     final LvcProjectStatus status = new LvcProjectStatus(this);
 
@@ -123,13 +117,11 @@ public class GuiLvcProjectManager
         this.controller.refreshRepositoryState();
         this.branchControls = this.createBranchControls();
         this.topActionRows = this.calculateButtonRows(TOP_ACTIONS, true);
-        this.bottomActionRows = this.calculateButtonRows(BOTTOM_ACTIONS, false);
         this.setListPosition(this.getHistoryPanelX(), this.getContentTopY() + WidgetLvcUnsavedChangesRow.HEIGHT);
         super.initGui();
         this.refreshHistory();
         this.closeActionMenu();
         this.saveButton = null;
-        this.moreButton = null;
         this.commitMetadataPanel = this.addWidget(new WidgetLvcCommitMetadataPanel(
                 this.getSidebarX(),
                 this.getContentTopY(),
@@ -140,7 +132,6 @@ public class GuiLvcProjectManager
         ));
         this.addWidget(new WidgetLvcUnsavedChangesRow(this.getHistoryPanelX(), this.getContentTopY(), this.getBrowserWidth(), this));
         this.createWrappedButtonRow(TOP_BUTTON_Y, TOP_ACTIONS, true);
-        this.createWrappedButtonRow(this.getBottomButtonY(), BOTTOM_ACTIONS, false);
 
         this.createSidebarButtons();
         this.controller.loadInitialTrackingOverlay();
@@ -202,6 +193,16 @@ public class GuiLvcProjectManager
     @Override
     public boolean onMouseClicked(MouseButtonEvent click, boolean doubleClick)
     {
+        if (this.actionMenu == null && this.showHint() &&
+                GuiBase.isMouseOver((int) click.x(), (int) click.y(), this.getHistoryPanelX(), this.getHintY(),
+                        this.getStringWidth(this.hintText()), HINT_HEIGHT))
+        {
+            LvcConfigs.Generic.SHOW_HISTORY_HINT.setBooleanValue(false);
+            LvcConfigs.saveToFile();
+            this.initGui();
+            return true;
+        }
+
         if (this.actionMenu == null && click.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT &&
                 this.openVersionMenuAt((int) click.x(), (int) click.y()))
         {
@@ -218,8 +219,7 @@ public class GuiLvcProjectManager
                 return this.actionMenu.onMouseClicked(click, doubleClick);
             }
 
-            boolean overBranchDropdown = this.actionMenuAnchor == null && !this.contextMenuOpen &&
-                this.isMouseOverBranchDropdownButton(mouseX, mouseY);
+            boolean overBranchDropdown = !this.contextMenuOpen && this.isMouseOverBranchDropdownButton(mouseX, mouseY);
             this.closeActionMenu();
 
             if (!overBranchDropdown)
@@ -261,6 +261,11 @@ public class GuiLvcProjectManager
         super.drawTitle(ctx, mouseX, mouseY, partialTicks);
         this.status.retryIfWaiting();
         this.header().draw(ctx);
+
+        if (this.showHint())
+        {
+            ctx.drawString(ctx.fontRenderer(), this.hintText(), this.getHistoryPanelX(), this.getHintY(), HINT_COLOR, false);
+        }
     }
 
     @Override
@@ -297,15 +302,7 @@ public class GuiLvcProjectManager
     {
         ButtonGeneric button = this.createButtonWidget(x, y, -1, type);
 
-        if (type == GuiLvcProjectButtonType.MORE)
-        {
-            this.moreButton = button;
-            this.addButton(button, (b, mouseButton) -> this.toggleMoreMenu());
-        }
-        else
-        {
-            this.addButton(button, this.controller.buttonListener(type));
-        }
+        this.addButton(button, this.controller.buttonListener(type));
 
         if (type == GuiLvcProjectButtonType.SAVE_VERSION)
         {
@@ -358,38 +355,7 @@ public class GuiLvcProjectManager
                     this.closeActionMenu();
                     handler.accept(value);
                 });
-        this.actionMenuAnchor = null;
         this.contextMenuOpen = true;
-    }
-
-    private void toggleMoreMenu()
-    {
-        ButtonGeneric anchor = this.moreButton;
-
-        if (anchor == null)
-        {
-            return;
-        }
-
-        this.blurBranchOverlayInputs();
-        this.closeBranchDropdown();
-        this.actionMenu = new WidgetLvcActionMenu<>(
-                anchor.getX(),
-                anchor.getY(),
-                anchor.getWidth(),
-                anchor.getHeight(),
-                this.getScreenWidth(),
-                this.getScreenHeight(),
-                Arrays.stream(MORE_ACTIONS)
-                        .map(type -> new WidgetLvcActionMenu.Entry<>(type, type.getLabel(this.checkoutBranchName),
-                                type != GuiLvcProjectButtonType.EXPORT))
-                        .toList(),
-                type -> {
-                    this.closeActionMenu();
-                    this.controller.handleButton(type);
-                }
-        );
-        this.actionMenuAnchor = anchor;
     }
 
     private void openBranchActionMenuFromDropdown()
@@ -421,7 +387,6 @@ public class GuiLvcProjectManager
     {
         this.actionMenu = null;
         this.contextMenuOpen = false;
-        this.actionMenuAnchor = null;
     }
 
     private void closeBranchDropdown()
@@ -639,22 +604,39 @@ public class GuiLvcProjectManager
     private void createSidebarButtons()
     {
         int y = this.getSidebarActionsY();
-        int width = Math.max(this.getButtonWidth(GuiLvcProjectButtonType.PROJECT_EDITOR), this.getButtonWidth(GuiLvcProjectButtonType.CLOSE_PROJECT));
+        int width = 0;
         int x = this.getSidebarX() - 1;
 
-        this.addButton(this.createButtonWidget(x, y, width, GuiLvcProjectButtonType.PROJECT_EDITOR), this.controller.buttonListener(GuiLvcProjectButtonType.PROJECT_EDITOR));
-        y += SIDEBAR_BUTTON_STEP;
-        this.addButton(this.createButtonWidget(x, y, width, GuiLvcProjectButtonType.CLOSE_PROJECT), this.controller.buttonListener(GuiLvcProjectButtonType.CLOSE_PROJECT));
-    }
+        for (GuiLvcProjectButtonType type : SIDEBAR_ACTIONS)
+        {
+            width = Math.max(width, this.getButtonWidth(type));
+        }
 
-    private int getBottomButtonY()
-    {
-        return this.getScreenHeight() - CONTENT_BUTTON_GAP / 2 - this.getButtonRowsHeight(this.bottomActionRows);
+        for (GuiLvcProjectButtonType type : SIDEBAR_ACTIONS)
+        {
+            this.addButton(this.createButtonWidget(x, y, width, type), this.controller.buttonListener(type));
+            y += SIDEBAR_BUTTON_STEP;
+        }
     }
 
     int getContentBottomY()
     {
-        return this.getBottomButtonY() - 8;
+        return this.getScreenHeight() - BOTTOM_MARGIN - (this.showHint() ? HINT_HEIGHT : 0);
+    }
+
+    private int getHintY()
+    {
+        return this.getScreenHeight() - BOTTOM_MARGIN - HINT_HEIGHT + 3;
+    }
+
+    private boolean showHint()
+    {
+        return LvcConfigs.Generic.SHOW_HISTORY_HINT.getBooleanValue();
+    }
+
+    private String hintText()
+    {
+        return StringUtils.translate("gitmatica.gui.label.history_hint");
     }
 
     int getContentTopY()
@@ -706,7 +688,7 @@ public class GuiLvcProjectManager
 
     private int getSidebarActionsY()
     {
-        int actionY = this.getContentBottomY() - SIDEBAR_BUTTON_HEIGHT - SIDEBAR_BUTTON_STEP + 1;
+        int actionY = this.getContentBottomY() - SIDEBAR_BUTTON_HEIGHT - SIDEBAR_BUTTON_STEP * (SIDEBAR_ACTIONS.length - 1) + 1;
         return Math.max(this.getContentTopY(), actionY);
     }
 

@@ -66,7 +66,6 @@
   "gitmatica.gui.button.lvc_project.discard_changes": "放棄變更",
   "gitmatica.gui.button.lvc_project.clear_area": "清除區域",
   "gitmatica.gui.button.lvc_project.export": "匯出",
-  "gitmatica.gui.button.lvc_project.more": "更多 ▾",
   "gitmatica.gui.button.lvc_project.update_areas": "更新選區",
   "gitmatica.gui.button.lvc_project.scan_changes": "掃描變更",
   "gitmatica.gui.button.lvc_project.commit": "提交",
@@ -431,5 +430,8 @@
   "gitmatica.gui.button.lvc_change_viewer.menu.hide": "隱藏這些變更",
   "gitmatica.gui.button.lvc_change_viewer.menu.copy_position": "複製座標",
   "gitmatica.message.lvc_change_viewer.position_copied": "已複製座標 %s",
-  "gitmatica.gui.label.history.world": "世界"
+  "gitmatica.gui.label.history.world": "世界",
+  "gitmatica.gui.label.history_hint": "提示：右鍵版本或「未儲存的變更」查看操作。(點此不再顯示)",
+  "gitmatica.config.generic.name.showHistoryHint": "顯示歷史右鍵提示",
+  "gitmatica.config.generic.comment.showHistoryHint": "在專案歷史下方提示：版本和未儲存的變更都可以右鍵開啟操作選單。"
 }

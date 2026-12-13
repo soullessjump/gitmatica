@@ -17,7 +17,6 @@ enum GuiLvcProjectButtonType
     BRANCH_SELECTOR("gitmatica.gui.button.lvc_project.branch", ButtonIcons.SCHEMATIC_PROJECTS),
     CHECKOUT_VERSION("gitmatica.gui.button.lvc_project.load", null),
     VIEW_CHANGES("gitmatica.gui.button.lvc_project.view_changes", null),
-    MORE("gitmatica.gui.button.lvc_project.more", null),
     VIEW_DIFFS("gitmatica.gui.button.lvc_project.view_diffs", null),
     REVERT_CHANGES("gitmatica.gui.button.lvc_project.revert_changes", null),
     PROJECT_EDITOR("gitmatica.gui.button.lvc_project.project_editor", ButtonIcons.AREA_EDITOR),
