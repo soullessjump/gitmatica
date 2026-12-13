@@ -7,8 +7,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
 import org.eclipse.jgit.api.Git;
-import org.eclipse.jgit.api.PullResult;
 import org.eclipse.jgit.api.errors.GitAPIException;
+import org.eclipse.jgit.lib.Constants;
+import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.lib.StoredConfig;
 import org.eclipse.jgit.transport.CredentialsProvider;
 import org.eclipse.jgit.transport.PushResult;
@@ -89,13 +90,21 @@ public final class LvcGitRemoteOps
         return List.copyOf(statuses);
     }
 
-    public static String pull(Path repositoryDirectory) throws GitAPIException, IOException
+    public static String fetchCurrentBranch(Path repositoryDirectory) throws GitAPIException, IOException
     {
         try (Git git = Git.open(repositoryDirectory.toFile()))
         {
-            LvcGitBranchOps.currentBranch(git.getRepository());
-            PullResult result = git.pull().setRemote("origin").setCredentialsProvider(credentialsFor(git)).call();
-            return result.isSuccessful() ? "OK" : "FAILED";
+            Repository repository = git.getRepository();
+            String branch = Repository.shortenRefName(LvcGitBranchOps.currentBranch(repository));
+            git.fetch().setRemote("origin").setCredentialsProvider(credentialsFor(git)).call();
+            String trackingBranch = "origin/" + branch;
+
+            if (repository.exactRef(Constants.R_REMOTES + trackingBranch) == null)
+            {
+                throw new IOException("The remote has no branch '" + branch + "' to pull");
+            }
+
+            return trackingBranch;
         }
     }
 

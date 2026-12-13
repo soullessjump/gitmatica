@@ -11,7 +11,6 @@ import org.eclipse.jgit.api.ResetCommand;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.lib.Constants;
 import org.eclipse.jgit.lib.ObjectId;
-import org.eclipse.jgit.lib.Ref;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
 import org.eclipse.jgit.revwalk.RevWalk;
@@ -64,12 +63,7 @@ public final class LvcBranchMergeOps
                 throw new IllegalArgumentException("Cannot merge a branch into itself");
             }
 
-            Ref sourceRef = repository.exactRef(Constants.R_HEADS + normalizedSourceBranch);
-
-            if (sourceRef == null)
-            {
-                throw new IllegalArgumentException("Branch does not exist: " + normalizedSourceBranch);
-            }
+            String sourceRefName = sourceRefName(repository, normalizedSourceBranch);
 
             if (LvcGitBranchOps.hasUncommittedChanges(repositoryDirectory))
             {
@@ -77,7 +71,7 @@ public final class LvcBranchMergeOps
             }
 
             ObjectId headId = repository.resolve(Constants.HEAD + "^{commit}");
-            ObjectId sourceId = repository.resolve(Constants.R_HEADS + normalizedSourceBranch + "^{commit}");
+            ObjectId sourceId = repository.resolve(sourceRefName + "^{commit}");
 
             if (headId == null)
             {
@@ -188,6 +182,21 @@ public final class LvcBranchMergeOps
                 targetCommit, targetBranch, sourceBranch, previousHead, phase);
         LvcDiagnostics.debug("LvcBranchMergeOps: wrote merge journal repo='{}' phase='{}' target='{}' source='{}' previousHead='{}'",
                 repositoryDirectory, phase, targetCommit, sourceBranch, previousHead);
+    }
+
+    private static String sourceRefName(Repository repository, String sourceBranch) throws IOException
+    {
+        if (repository.exactRef(Constants.R_HEADS + sourceBranch) != null)
+        {
+            return Constants.R_HEADS + sourceBranch;
+        }
+
+        if (repository.exactRef(Constants.R_REMOTES + sourceBranch) != null)
+        {
+            return Constants.R_REMOTES + sourceBranch;
+        }
+
+        throw new IllegalArgumentException("Branch does not exist: " + sourceBranch);
     }
 
     @Nullable

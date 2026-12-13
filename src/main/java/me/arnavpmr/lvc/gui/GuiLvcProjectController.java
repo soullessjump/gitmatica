@@ -47,7 +47,6 @@ final class GuiLvcProjectController
     private static final int COMMIT_DESCRIPTION_MAX_LINES = 8;
     private static final String LOAD_OVERLAY_OPERATION = "LVC Load Overlay";
     private static final String SEMANTIC_CHECKOUT_UNSUPPORTED_KEY = "gitmatica.error.lvc_project.semantic_checkout_restore_unimplemented";
-    private static final String SEMANTIC_PULL_UNSUPPORTED_KEY = "gitmatica.error.lvc_project.semantic_pull_restore_unimplemented";
 
     final GuiLvcProjectManager gui;
     private boolean recoveryAttempted;
@@ -305,7 +304,7 @@ final class GuiLvcProjectController
             return;
         }
 
-        this.reportUnsupported("gitmatica.error.lvc_project.pull_failed", SEMANTIC_PULL_UNSUPPORTED_KEY);
+        LvcMergeWorkflow.pull(this);
     }
 
     void updateAreas()

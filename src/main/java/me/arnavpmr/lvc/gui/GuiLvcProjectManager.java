@@ -446,15 +446,13 @@ public class GuiLvcProjectManager
                 this::openBranchActionMenuFromDropdown
         );
         controls.setPushHover("gitmatica.gui.button.hover.lvc_project.push_edit_remote");
-        controls.setPullEnabled(false);
         controls.setDetachedHead(this.detachedHead, this.headPointerName);
         return controls;
     }
 
     private boolean isDulledAction(GuiLvcProjectButtonType type)
     {
-        return type == GuiLvcProjectButtonType.PULL ||
-                type == GuiLvcProjectButtonType.VIEW_DIFFS ||
+        return type == GuiLvcProjectButtonType.VIEW_DIFFS ||
                 type == GuiLvcProjectButtonType.REVERT_CHANGES;
     }
 

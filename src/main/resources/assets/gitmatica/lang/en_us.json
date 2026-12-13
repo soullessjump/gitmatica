@@ -231,6 +231,7 @@
   "gitmatica.error.lvc_project.detached_head_save_version": "Cannot save version while head is detached. Please checkout to latest version in order to save a new version.",
   "gitmatica.error.lvc_project.push_failed": "Push failed: %s",
   "gitmatica.error.lvc_project.pull_failed": "Pull failed: %s",
+  "gitmatica.error.lvc_project.pull_no_remote": "no remote URL is set yet. Shift-click Push to set one.",
   "gitmatica.error.lvc_project.remote_failed": "Remote update failed: %s",
   "gitmatica.error.lvc_project.checkout_failed": "Checkout failed: %s",
   "gitmatica.error.lvc_project.delete_version_failed": "Delete version failed: %s",

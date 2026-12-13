@@ -231,6 +231,7 @@
   "gitmatica.error.lvc_project.detached_head_save_version": "HEAD 处于 detached 状态时无法保存版本。请先检出到最新版本，再保存新版本。",
   "gitmatica.error.lvc_project.push_failed": "Gitmatica推送失败：%s",
   "gitmatica.error.lvc_project.pull_failed": "Gitmatica拉取失败：%s",
+  "gitmatica.error.lvc_project.pull_no_remote": "还没有设置远程地址。按住 Shift 点「推送」可以设置。",
   "gitmatica.error.lvc_project.remote_failed": "Gitmatica远程更新失败：%s",
   "gitmatica.error.lvc_project.checkout_failed": "Gitmatica检出失败：%s",
   "gitmatica.error.lvc_project.delete_version_failed": "Gitmatica 删除版本失败：%s",

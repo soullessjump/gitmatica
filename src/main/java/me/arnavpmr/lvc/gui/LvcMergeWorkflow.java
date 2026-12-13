@@ -2,6 +2,7 @@ package me.arnavpmr.lvc.gui;
 
 import me.arnavpmr.lvc.git.LvcBranchMergeOps;
 import me.arnavpmr.lvc.git.LvcGitBranchOps;
+import me.arnavpmr.lvc.git.LvcGitRemoteOps;
 import me.arnavpmr.lvc.git.LvcBranchMergeResult;
 import me.arnavpmr.lvc.git.LvcBranchMergeConflictResolution;
 import me.arnavpmr.lvc.git.LvcBranchMergeStatus;
@@ -27,11 +28,32 @@ import me.arnavpmr.lvc.world.LvcWorldAccess;
 import me.arnavpmr.lvc.world.LvcWorldBackend;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.Message.MessageType;
+import fi.dy.masa.malilib.util.StringUtils;
 
 final class LvcMergeWorkflow
 {
     private LvcMergeWorkflow()
     {
+    }
+
+    static void pull(GuiLvcProjectController controller)
+    {
+        try
+        {
+            if (!LvcGitRemoteOps.hasRemote(controller.gui.repositoryDirectory))
+            {
+                LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.pull_failed",
+                        StringUtils.translate("gitmatica.error.lvc_project.pull_no_remote"));
+                return;
+            }
+
+            mergeBranch(controller, LvcGitRemoteOps.fetchCurrentBranch(controller.gui.repositoryDirectory));
+        }
+        catch (Exception e)
+        {
+            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.pull_failed",
+                    LvcGitRemoteOps.describeRemoteFailure(e));
+        }
     }
 
     static void mergeBranch(GuiLvcProjectController controller, String sourceBranch)
