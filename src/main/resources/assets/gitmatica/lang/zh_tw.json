@@ -426,5 +426,9 @@
   "gitmatica.gui.title.lvc_project.create_branch_at": "從這個版本新建分支",
   "gitmatica.message.lvc_project.branch_created_at": "已在 %2$s 新建分支 %1$s。用分支下拉選單切換到它。",
   "gitmatica.message.lvc_project.version_id_copied": "已複製版本號 %s",
-  "gitmatica.gui.label.unsaved_changes_row": "未儲存的變更：%s  (右鍵查看操作)"
+  "gitmatica.gui.label.unsaved_changes_row": "未儲存的變更：%s  (右鍵查看操作)",
+  "gitmatica.gui.button.lvc_change_viewer.menu.toggle": "展開 / 摺疊",
+  "gitmatica.gui.button.lvc_change_viewer.menu.hide": "隱藏這些變更",
+  "gitmatica.gui.button.lvc_change_viewer.menu.copy_position": "複製座標",
+  "gitmatica.message.lvc_change_viewer.position_copied": "已複製座標 %s"
 }

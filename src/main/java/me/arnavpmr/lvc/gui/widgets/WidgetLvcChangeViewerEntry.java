@@ -21,9 +21,6 @@ import fi.dy.masa.litematica.schematic.verifier.SchematicVerifier.SortCriteria;
 import me.arnavpmr.lvc.integration.litematica.verifier.VerifierInventoryPreview;
 import fi.dy.masa.litematica.util.ItemUtils;
 import fi.dy.masa.malilib.gui.GuiBase;
-import fi.dy.masa.malilib.gui.button.ButtonBase;
-import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
 import fi.dy.masa.malilib.gui.widgets.WidgetListEntrySortable;
 import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.render.RenderUtils;
@@ -55,7 +52,6 @@ public class WidgetLvcChangeViewerEntry extends WidgetListEntrySortable<LvcChang
     private final LvcChangeEntry entry;
     private final boolean isOdd;
     @Nullable private final WidgetLvcBlockStateDiffTooltip mismatchTooltip;
-    @Nullable private final ButtonGeneric buttonHide;
 
     public WidgetLvcChangeViewerEntry(int x, int y, int width, int height, boolean isOdd,
                                       WidgetListLvcChangeViewerEntries listWidget,
@@ -73,12 +69,10 @@ public class WidgetLvcChangeViewerEntry extends WidgetListEntrySortable<LvcChang
         {
             this.mismatchTooltip = new WidgetLvcBlockStateDiffTooltip(
                     entry.mismatch().stateExpected(), entry.mismatch().stateFound());
-            this.buttonHide = this.createButton(this.x + this.width, y + 1);
         }
         else
         {
             this.mismatchTooltip = null;
-            this.buttonHide = null;
         }
     }
 
@@ -143,6 +137,12 @@ public class WidgetLvcChangeViewerEntry extends WidgetListEntrySortable<LvcChang
     @Override
     protected boolean onMouseClickedImpl(MouseButtonEvent click, boolean doubleClick)
     {
+        if (click.input() == 1 && this.entry.type() != LvcChangeEntry.Type.HEADER && this.entry.type() != LvcChangeEntry.Type.EMPTY)
+        {
+            this.view.openEntryMenu(this.entry, (int) click.x(), (int) click.y());
+            return true;
+        }
+
         if (click.input() == 0 && this.isOverExpansionArrow(click))
         {
             this.view.toggleExpanded(this.entry);
@@ -187,7 +187,7 @@ public class WidgetLvcChangeViewerEntry extends WidgetListEntrySortable<LvcChang
             return false;
         }
 
-        return (this.buttonHide == null || click.x() < this.buttonHide.getX()) && super.canSelectAt(click);
+        return super.canSelectAt(click);
     }
 
     @Override
@@ -243,12 +243,12 @@ public class WidgetLvcChangeViewerEntry extends WidgetListEntrySortable<LvcChang
     @Override
     public void postRenderHovered(GuiContext ctx, int mouseX, int mouseY, boolean selected)
     {
-        if (this.canShowInventoryPreview() && (this.buttonHide == null || mouseX < this.buttonHide.getX()))
+        if (this.canShowInventoryPreview())
         {
             return;
         }
 
-        if (this.mismatchTooltip != null && this.buttonHide != null && mouseX < this.buttonHide.getX())
+        if (this.mismatchTooltip != null)
         {
             int x = mouseX + 10;
             int y = mouseY;
@@ -273,20 +273,12 @@ public class WidgetLvcChangeViewerEntry extends WidgetListEntrySortable<LvcChang
     @Nullable
     VerifierInventoryPreview hoveredInventoryPreview(int mouseX, int mouseY)
     {
-        if (!this.isMouseOver(mouseX, mouseY) ||
-                (this.buttonHide != null && mouseX >= this.buttonHide.getX()))
+        if (!this.isMouseOver(mouseX, mouseY))
         {
             return null;
         }
 
         return this.entry.inventoryPreview();
-    }
-
-    private ButtonGeneric createButton(int x, int y)
-    {
-        ButtonGeneric button = new ButtonGeneric(x, y, -1, true,
-                StringUtils.translate("gitmatica.gui.button.lvc_change_viewer.hide"));
-        return this.addButton(button, new HideButtonListener(this.entry, this.view));
     }
 
     private boolean isExpanded()
@@ -375,18 +367,5 @@ public class WidgetLvcChangeViewerEntry extends WidgetListEntrySortable<LvcChang
     private boolean canShowInventoryPreview()
     {
         return this.entry.inventoryPreview() != null;
-    }
-
-    private record HideButtonListener(LvcChangeEntry entry,
-                                      LvcChangeViewerView view) implements IButtonActionListener
-    {
-        @Override
-        public void actionPerformedWithButton(ButtonBase button, int mouseButton)
-        {
-            if (this.entry.mismatch() != null)
-            {
-                this.view.hideMismatch(this.entry.mismatch());
-            }
-        }
     }
 }

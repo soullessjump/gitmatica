@@ -30,6 +30,8 @@ public interface LvcChangeViewerView
 
     void hideMismatch(BlockMismatch mismatch);
 
+    void openEntryMenu(LvcChangeEntry entry, int mouseX, int mouseY);
+
     @Nullable
     VerifierInventoryPreview lockedInventoryPreview();
 }

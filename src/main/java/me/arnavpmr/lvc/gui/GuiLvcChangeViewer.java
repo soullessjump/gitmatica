@@ -37,6 +37,7 @@ import fi.dy.masa.malilib.gui.button.ButtonGeneric;
 import fi.dy.masa.malilib.gui.button.IButtonActionListener;
 import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
 import fi.dy.masa.malilib.interfaces.ICompletionListener;
+import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.util.GuiUtils;
 import fi.dy.masa.malilib.util.InfoUtils;
 import fi.dy.masa.malilib.util.StringUtils;
@@ -62,7 +63,7 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
         implements ISelectionListener<LvcChangeEntry>, ICompletionListener, LvcChangeViewerView
 {
     private static final String SWITCH_OVERLAY_OPERATION = "LVC Switch Change Overlay";
-    private static final LvcChangeViewerStateStore<SchematicVerifier, LvcChangeEntry, GroupKindKey, ChangeFilter>
+    private static final LvcChangeViewerStateStore<SchematicVerifier, LvcChangeEntry, GroupKindKey, LvcChangeFilter>
             SAVED_STATE = new LvcChangeViewerStateStore<>();
 
     private final Path repositoryDirectory;
@@ -70,11 +71,12 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
     private SchematicVerifier verifier;
     private final Map<BlockPos, Boolean> groupExpanded = new HashMap<>();
     private final Map<GroupKindKey, Boolean> kindExpanded = new HashMap<>();
-    private ChangeFilter filter;
+    private LvcChangeFilter filter;
     private LvcTrackingOverlayRevision overlayRevision;
     private boolean overlaySwitchInProgress;
     private List<Group<Entry>> spatialGroups = List.of();
     private final List<LvcChangeEntry> inventoryPreviewSelections = new ArrayList<>();
+    private final LvcPopupMenuHost popup = new LvcPopupMenuHost();
 
     public GuiLvcChangeViewer(SchematicPlacement placement)
     {
@@ -85,7 +87,7 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
                 LvcTrackingOverlayService.semanticTrackingRepositoryDirectory(placement.getSchematicFile()),
                 "Gitmatica tracking overlay repository");
         this.overlayRevision = LvcTrackingOverlayService.trackingOverlayRevision(this.repositoryDirectory, placement);
-        this.filter = SAVED_STATE.filter(this.verifier, ChangeFilter.ALL);
+        this.filter = SAVED_STATE.filter(this.verifier, LvcChangeFilter.ALL);
         this.inventoryPreviewSelections.addAll(SAVED_STATE.inventoryPreviewSelections(this.verifier));
         this.updateTitle();
         GitmaticaVerifiers.extension(this.verifier).gitmatica$setChangeInfoHud(true);
@@ -220,23 +222,23 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
                 break;
             case FILTER_ALL:
                 label = StringUtils.translate("gitmatica.gui.button.lvc_change_viewer.filter_all");
-                enabled = this.filter != ChangeFilter.ALL;
+                enabled = this.filter != LvcChangeFilter.ALL;
                 break;
             case FILTER_ADDED:
                 label = StringUtils.translate("gitmatica.gui.button.lvc_change_viewer.filter_added");
-                enabled = this.filter != ChangeFilter.ADDED;
+                enabled = this.filter != LvcChangeFilter.ADDED;
                 break;
             case FILTER_CHANGED:
                 label = StringUtils.translate("gitmatica.gui.button.lvc_change_viewer.filter_changed");
-                enabled = this.filter != ChangeFilter.CHANGED;
+                enabled = this.filter != LvcChangeFilter.CHANGED;
                 break;
             case FILTER_REMOVED:
                 label = StringUtils.translate("gitmatica.gui.button.lvc_change_viewer.filter_removed");
-                enabled = this.filter != ChangeFilter.REMOVED;
+                enabled = this.filter != LvcChangeFilter.REMOVED;
                 break;
             case FILTER_INVENTORY:
                 label = StringUtils.translate("gitmatica.gui.button.lvc_change_viewer.filter_inventory");
-                enabled = this.filter != ChangeFilter.INVENTORY;
+                enabled = this.filter != LvcChangeFilter.INVENTORY;
                 break;
             case TOGGLE_OVERLAY_REVISION:
                 String revision = StringUtils.translate(this.overlayRevision == LvcTrackingOverlayRevision.CURRENT ?
@@ -412,7 +414,7 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
         return false;
     }
 
-    private void setFilter(ChangeFilter filter)
+    private void setFilter(LvcChangeFilter filter)
     {
         this.filter = filter;
         SAVED_STATE.saveFilter(this.verifier, filter);
@@ -516,8 +518,33 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
     @Override
     public void hideMismatch(BlockMismatch mismatch)
     {
-        GitmaticaVerifiers.extension(this.verifier).gitmatica$hideMismatch(mismatch);
+        this.hideMismatches(List.of(mismatch));
+    }
+
+    void hideMismatches(List<BlockMismatch> mismatches)
+    {
+        mismatches.forEach(GitmaticaVerifiers.extension(this.verifier)::gitmatica$hideMismatch);
         this.initGui();
+    }
+
+    @Override
+    public void openEntryMenu(LvcChangeEntry entry, int mouseX, int mouseY)
+    {
+        this.popup.open(mouseX, mouseY, this.getScreenWidth(), this.getScreenHeight(),
+                LvcChangeEntryMenu.entries(entry), action -> action.run(this, entry));
+    }
+
+    @Override
+    public boolean onMouseClicked(MouseButtonEvent click, boolean doubleClick)
+    {
+        return this.popup.handleClick(click, doubleClick) || super.onMouseClicked(click, doubleClick);
+    }
+
+    @Override
+    protected void drawTextFields(GuiContext ctx, int mouseX, int mouseY)
+    {
+        super.drawTextFields(ctx, mouseX, mouseY);
+        this.popup.render(ctx, mouseX, mouseY);
     }
 
     @Override
@@ -778,7 +805,7 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
 
     private void syncRenderThroughMismatchFilter()
     {
-        if (this.filter == ChangeFilter.ALL)
+        if (this.filter == LvcChangeFilter.ALL)
         {
             GitmaticaVerifiers.extension(this.verifier).gitmatica$clearRenderThroughMismatchFilter();
             return;
@@ -867,27 +894,6 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
     {
     }
 
-    private enum ChangeFilter
-    {
-        ALL,
-        ADDED,
-        CHANGED,
-        REMOVED,
-        INVENTORY;
-
-        private boolean includes(Kind kind)
-        {
-            return switch (this)
-            {
-                case ALL -> true;
-                case ADDED -> kind == Kind.BLOCKS_ADDED;
-                case CHANGED -> kind == Kind.BLOCKS_CHANGED || kind == Kind.BLOCKSTATE_CHANGED;
-                case REMOVED -> kind == Kind.BLOCKS_REMOVED;
-                case INVENTORY -> kind == Kind.INVENTORIES_CHANGED;
-            };
-        }
-    }
-
     private record ButtonListener(Type type, GuiLvcChangeViewer parent) implements IButtonActionListener
     {
         @Override
@@ -935,19 +941,19 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
                     }
                     break;
                 case FILTER_ALL:
-                    this.parent.setFilter(ChangeFilter.ALL);
+                    this.parent.setFilter(LvcChangeFilter.ALL);
                     break;
                 case FILTER_ADDED:
-                    this.parent.setFilter(ChangeFilter.ADDED);
+                    this.parent.setFilter(LvcChangeFilter.ADDED);
                     break;
                 case FILTER_CHANGED:
-                    this.parent.setFilter(ChangeFilter.CHANGED);
+                    this.parent.setFilter(LvcChangeFilter.CHANGED);
                     break;
                 case FILTER_REMOVED:
-                    this.parent.setFilter(ChangeFilter.REMOVED);
+                    this.parent.setFilter(LvcChangeFilter.REMOVED);
                     break;
                 case FILTER_INVENTORY:
-                    this.parent.setFilter(ChangeFilter.INVENTORY);
+                    this.parent.setFilter(LvcChangeFilter.INVENTORY);
                     break;
                 case TOGGLE_OVERLAY_REVISION:
                     this.parent.switchOverlayRevision();
