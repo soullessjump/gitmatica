@@ -4,6 +4,7 @@ import me.arnavpmr.lvc.overlay.LvcTrackingOverlay;
 import me.arnavpmr.lvc.git.LvcGitRemoteOps;
 import me.arnavpmr.lvc.git.LvcGitHistoryOps;
 import me.arnavpmr.lvc.git.LvcGitBranchOps;
+import me.arnavpmr.lvc.git.LvcCommitGraph;
 import me.arnavpmr.lvc.git.LvcCommitInfo;
 import java.nio.file.Path;
 import org.lwjgl.glfw.GLFW;
@@ -66,6 +67,8 @@ public class GuiLvcProjectManager
     final Path repositoryDirectory;
     final String projectName;
     List<LvcCommitInfo> history = List.of();
+    private List<LvcCommitInfo> graphHistory = List.of();
+    private LvcCommitGraph graph = LvcCommitGraph.empty();
     @Nullable LvcCommitInfo selectedCommit;
     @Nullable LvcTrackingOverlay trackingOverlay;
     @Nullable String remoteUrl;
@@ -152,7 +155,7 @@ public class GuiLvcProjectManager
                 listY,
                 this.getBrowserWidth(),
                 this.getBrowserHeight(),
-                () -> this.history,
+                () -> this.graphHistory,
                 () -> this.selectedCommit,
                 this::onSelectionChange,
                 this::canUndoCommit,
@@ -862,11 +865,16 @@ public class GuiLvcProjectManager
         try
         {
             this.history = LvcGitHistoryOps.listCommits(this.repositoryDirectory);
+            this.graphHistory = LvcGitHistoryOps.listGraph(this.repositoryDirectory);
+            this.graph = LvcCommitGraph.layout(this.graphHistory);
+            historyList.setGraph(() -> this.graph, this.status::headId);
             historyList.refreshHistory();
         }
         catch (Exception e)
         {
             this.history = List.of();
+            this.graphHistory = List.of();
+            this.graph = LvcCommitGraph.empty();
             this.selectedCommit = null;
             historyList.refreshHistory();
 
@@ -882,6 +890,11 @@ public class GuiLvcProjectManager
     void focusHistoryCommitAfterNextRefresh(String commitId)
     {
         this.getListWidget().focusCommitAfterNextRefresh(commitId);
+    }
+
+    List<LvcCommitInfo> historyForLookup()
+    {
+        return this.graphHistory.isEmpty() ? this.history : this.graphHistory;
     }
 
     boolean hasHistory()

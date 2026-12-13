@@ -3,6 +3,7 @@ package me.arnavpmr.lvc.gui.widgets;
 import javax.annotation.Nullable;
 import net.minecraft.client.input.MouseButtonEvent;
 
+import me.arnavpmr.lvc.git.LvcCommitGraph;
 import me.arnavpmr.lvc.git.LvcCommitInfo;
 import me.arnavpmr.lvc.gui.LvcGuiText;
 
@@ -21,6 +22,12 @@ public class WidgetLvcCommitHistoryEntry extends WidgetListEntryBase<LvcCommitIn
     private static final int UNDO_ICON_SIZE = 12;
     private static final int HASH_SCROLLBAR_GUTTER = 9;
     private static final int UNDO_SCROLLBAR_INSET = 20;
+    private static final int GRAPH_LEFT = 2;
+    private static final int LANE_WIDTH = 8;
+    private static final int TAG_MAX_WIDTH = 70;
+    private static final int BRANCH_TAG_COLOR = 0xFF66DD66;
+    private static final int REMOTE_TAG_COLOR = 0xFF66AAFF;
+    private static final int[] LANE_COLORS = {0xFF55CC55, 0xFF55AAFF, 0xFFFFAA33, 0xFFDD66DD, 0xFF55DDDD, 0xFFFF6666};
 
     private final WidgetLvcCommitHistoryList list;
     private final boolean isOdd;
@@ -81,9 +88,92 @@ public class WidgetLvcCommitHistoryEntry extends WidgetListEntryBase<LvcCommitIn
         }
     }
 
+    private int drawGraph(GuiContext ctx)
+    {
+        LvcCommitGraph graph = this.list.graph();
+        int lanes = graph.laneCount();
+
+        if (lanes == 0)
+        {
+            return this.x + 4;
+        }
+
+        LvcCommitGraph.Row row = graph.row(this.entry.id());
+        int top = this.y;
+        int mid = this.y + this.height / 2;
+        int bottom = this.y + this.height;
+
+        for (LvcCommitGraph.Edge edge : row.top())
+        {
+            drawLine(ctx, this.laneX(edge.from()), top, this.laneX(edge.to()), mid, laneColor(edge.from() == row.lane() ? row.lane() : edge.from()));
+        }
+
+        for (LvcCommitGraph.Edge edge : row.bottom())
+        {
+            drawLine(ctx, this.laneX(edge.from()), mid, this.laneX(edge.to()), bottom, laneColor(edge.to()));
+        }
+
+        int nodeX = this.laneX(row.lane());
+
+        if (this.list.isHead(this.entry))
+        {
+            RenderUtils.drawRect(ctx, nodeX - 3, mid - 3, 7, 7, 0xFFFFFFFF);
+        }
+
+        RenderUtils.drawRect(ctx, nodeX - 2, mid - 2, 5, 5, laneColor(row.lane()));
+        int x = this.x + GRAPH_LEFT + lanes * LANE_WIDTH + 2;
+
+        if (this.list.isHead(this.entry))
+        {
+            x = this.drawTag(ctx, x, StringUtils.translate("gitmatica.gui.label.history.world"), 0xFFFFFFFF);
+        }
+
+        for (String ref : this.entry.refs())
+        {
+            x = this.drawTag(ctx, x, ref, ref.contains("/") ? REMOTE_TAG_COLOR : BRANCH_TAG_COLOR);
+        }
+
+        return x;
+    }
+
+    private int drawTag(GuiContext ctx, int x, String text, int color)
+    {
+        String clipped = LvcGuiText.ellipsizeToWidth(text, TAG_MAX_WIDTH, this::getStringWidth);
+        int width = this.getStringWidth(clipped) + 4;
+        RenderUtils.drawOutline(ctx, x, this.y + 3, width, this.height - 6, color);
+        this.drawString(ctx, x + 2, this.y + 5, color, clipped);
+        return x + width + 3;
+    }
+
+    private int laneX(int lane)
+    {
+        return this.x + GRAPH_LEFT + lane * LANE_WIDTH + LANE_WIDTH / 2;
+    }
+
+    private static int laneColor(int lane)
+    {
+        return LANE_COLORS[Math.floorMod(lane, LANE_COLORS.length)];
+    }
+
+    private static void drawLine(GuiContext ctx, int x1, int y1, int x2, int y2, int color)
+    {
+        if (x1 == x2)
+        {
+            RenderUtils.drawRect(ctx, x1, Math.min(y1, y2), 1, Math.abs(y2 - y1), color);
+            return;
+        }
+
+        int steps = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1));
+
+        for (int k = 0; k <= steps; k++)
+        {
+            RenderUtils.drawRect(ctx, x1 + (x2 - x1) * k / steps, y1 + (y2 - y1) * k / steps, 1, 1, color);
+        }
+    }
+
     private void drawCommitText(GuiContext ctx)
     {
-        int textX = this.x + 4;
+        int textX = this.drawGraph(ctx);
         int textY = this.y + 5;
         int hashRightX = this.undoButton != null ?
                 this.undoButton.getX() - 4 :

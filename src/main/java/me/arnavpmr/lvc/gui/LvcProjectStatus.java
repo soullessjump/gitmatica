@@ -80,6 +80,12 @@ final class LvcProjectStatus
         }
     }
 
+    @Nullable
+    String headId()
+    {
+        return this.headId;
+    }
+
     int dirtyChunks()
     {
         return this.scanState == ScanState.DONE ? this.dirtyChunks : 0;
@@ -133,7 +139,7 @@ final class LvcProjectStatus
 
         String shortId = this.headId.substring(0, Math.min(7, this.headId.length()));
 
-        for (LvcCommitInfo commit : this.gui.history)
+        for (LvcCommitInfo commit : this.gui.historyForLookup())
         {
             if (commit.id().equals(this.headId))
             {

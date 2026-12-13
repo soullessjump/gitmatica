@@ -22,6 +22,7 @@ import org.eclipse.jgit.lib.ObjectId;
 import org.eclipse.jgit.lib.Ref;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
+import org.eclipse.jgit.revwalk.RevSort;
 import org.eclipse.jgit.revwalk.RevWalk;
 import org.eclipse.jgit.revwalk.filter.RevFilter;
 import me.arnavpmr.lvc.LvcDiagnostics;
@@ -54,19 +55,7 @@ public final class LvcGitHistoryOps
 
             for (RevCommit commit : git.log().add(historyStart).call())
             {
-                String fullMessage = commit.getFullMessage();
-                String shortMessage = commit.getShortMessage();
-
-                commits.add(new LvcCommitInfo(
-                        commit.getName(),
-                        commit.getName().substring(0, Math.min(8, commit.getName().length())),
-                        shortMessage,
-                        commitDescription(fullMessage, shortMessage),
-                        commit.getAuthorIdent().getName(),
-                        formatCommitTime(commit.getAuthorIdent().getWhenAsInstant()),
-                        countSubRegionsAtCommit(repository, commit),
-                        ""
-                ));
+                commits.add(commitInfo(repository, commit, List.of()));
 
                 if (historyFloor != null && commit.getId().equals(historyFloor))
                 {
@@ -84,6 +73,74 @@ public final class LvcGitHistoryOps
         }
 
         return List.copyOf(commits);
+    }
+
+    // Every version reachable from a local or remote-tracking branch, newest first, keeping each branch's run together.
+    public static List<LvcCommitInfo> listGraph(Path repositoryDirectory) throws IOException
+    {
+        Objects.requireNonNull(repositoryDirectory, "repositoryDirectory");
+        List<LvcCommitInfo> commits = new ArrayList<>();
+
+        try (Git git = Git.open(repositoryDirectory.toFile());
+             RevWalk walk = new RevWalk(git.getRepository()))
+        {
+            Repository repository = git.getRepository();
+            Map<String, List<String>> refsByCommit = new java.util.HashMap<>();
+            walk.sort(RevSort.TOPO_KEEP_BRANCH_TOGETHER, true);
+            walk.sort(RevSort.COMMIT_TIME_DESC, true);
+
+            for (Ref ref : repository.getRefDatabase().getRefsByPrefix(Constants.R_HEADS, Constants.R_REMOTES))
+            {
+                ObjectId tip = repository.resolve(ref.getName() + "^{commit}");
+
+                if (tip == null || ref.getName().endsWith("/" + Constants.HEAD))
+                {
+                    continue;
+                }
+
+                walk.markStart(walk.parseCommit(tip));
+                refsByCommit.computeIfAbsent(tip.name(), ignored -> new ArrayList<>()).add(Repository.shortenRefName(ref.getName()));
+            }
+
+            ObjectId head = repository.resolve(Constants.HEAD);
+
+            if (head != null)
+            {
+                walk.markStart(walk.parseCommit(head));
+            }
+
+            for (RevCommit commit : walk)
+            {
+                commits.add(commitInfo(repository, commit, refsByCommit.getOrDefault(commit.getName(), List.of())));
+            }
+        }
+
+        return List.copyOf(commits);
+    }
+
+    private static LvcCommitInfo commitInfo(Repository repository, RevCommit commit, List<String> refs)
+    {
+        String fullMessage = commit.getFullMessage();
+        String shortMessage = commit.getShortMessage();
+        List<String> parents = new ArrayList<>();
+
+        for (RevCommit parent : commit.getParents())
+        {
+            parents.add(parent.getName());
+        }
+
+        return new LvcCommitInfo(
+                commit.getName(),
+                commit.getName().substring(0, Math.min(8, commit.getName().length())),
+                shortMessage,
+                commitDescription(fullMessage, shortMessage),
+                commit.getAuthorIdent().getName(),
+                formatCommitTime(commit.getAuthorIdent().getWhenAsInstant()),
+                countSubRegionsAtCommit(repository, commit),
+                "",
+                parents,
+                refs
+        );
     }
 
     public static String formatCommitTime(Instant instant)

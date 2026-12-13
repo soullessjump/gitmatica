@@ -430,5 +430,6 @@
   "gitmatica.gui.button.lvc_change_viewer.menu.toggle": "展開 / 摺疊",
   "gitmatica.gui.button.lvc_change_viewer.menu.hide": "隱藏這些變更",
   "gitmatica.gui.button.lvc_change_viewer.menu.copy_position": "複製座標",
-  "gitmatica.message.lvc_change_viewer.position_copied": "已複製座標 %s"
+  "gitmatica.message.lvc_change_viewer.position_copied": "已複製座標 %s",
+  "gitmatica.gui.label.history.world": "世界"
 }

@@ -430,5 +430,6 @@
   "gitmatica.gui.button.lvc_change_viewer.menu.toggle": "Expand / collapse",
   "gitmatica.gui.button.lvc_change_viewer.menu.hide": "Hide these changes",
   "gitmatica.gui.button.lvc_change_viewer.menu.copy_position": "Copy coordinates",
-  "gitmatica.message.lvc_change_viewer.position_copied": "Copied coordinates %s"
+  "gitmatica.message.lvc_change_viewer.position_copied": "Copied coordinates %s",
+  "gitmatica.gui.label.history.world": "World"
 }

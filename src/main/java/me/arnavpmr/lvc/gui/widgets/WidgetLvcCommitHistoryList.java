@@ -11,6 +11,7 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 
+import me.arnavpmr.lvc.git.LvcCommitGraph;
 import me.arnavpmr.lvc.git.LvcCommitInfo;
 
 import fi.dy.masa.litematica.gui.Icons;
@@ -38,6 +39,8 @@ public class WidgetLvcCommitHistoryList extends WidgetListBase<LvcCommitInfo, Wi
     private final WidgetLvcCommitSearchBar searchBar;
     private final WidgetLvcVerticalScrollbar historyScrollbar;
     @Nullable private String pendingFocusedCommitId;
+    private Supplier<LvcCommitGraph> graphSupplier = LvcCommitGraph::empty;
+    private Supplier<String> headIdSupplier = () -> null;
 
     public WidgetLvcCommitHistoryList(int x, int y, int width, int height,
                                       Supplier<List<LvcCommitInfo>> historySupplier,
@@ -62,6 +65,22 @@ public class WidgetLvcCommitHistoryList extends WidgetListBase<LvcCommitInfo, Wi
                 y + 4 + SEARCH_OFFSET_Y,
                 SCROLLBAR_TRACK_WIDTH,
                 Math.max(0, height - SEARCH_OFFSET_Y - 4));
+    }
+
+    public void setGraph(Supplier<LvcCommitGraph> graphSupplier, Supplier<String> headIdSupplier)
+    {
+        this.graphSupplier = graphSupplier;
+        this.headIdSupplier = headIdSupplier;
+    }
+
+    LvcCommitGraph graph()
+    {
+        return this.graphSupplier.get();
+    }
+
+    boolean isHead(LvcCommitInfo commit)
+    {
+        return commit.id().equals(this.headIdSupplier.get());
     }
 
     @Override
