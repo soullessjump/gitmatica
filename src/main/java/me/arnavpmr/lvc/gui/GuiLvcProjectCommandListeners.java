@@ -37,8 +37,7 @@ final class GuiLvcProjectCommandListeners
 
                 if (this.pushAfterSave)
                 {
-                    LvcGitRemoteOps.push(this.controller.gui.repositoryDirectory);
-                    LvcGuiMessages.show(MessageType.SUCCESS, "gitmatica.message.lvc_project.pushed");
+                    this.controller.startPush();
                 }
                 else
                 {

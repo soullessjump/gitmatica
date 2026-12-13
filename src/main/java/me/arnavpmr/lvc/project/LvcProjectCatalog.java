@@ -1,5 +1,7 @@
 package me.arnavpmr.lvc.project;
 
+import org.eclipse.jgit.lib.NullProgressMonitor;
+import org.eclipse.jgit.lib.ProgressMonitor;
 import java.io.IOException;
 import java.nio.file.FileSystemException;
 import java.nio.file.NoSuchFileException;
@@ -91,6 +93,11 @@ public final class LvcProjectCatalog
 
     public static Path cloneProject(Path gameRunDirectory, String remoteUrl) throws IOException, GitAPIException
     {
+        return cloneProject(gameRunDirectory, remoteUrl, NullProgressMonitor.INSTANCE);
+    }
+
+    public static Path cloneProject(Path gameRunDirectory, String remoteUrl, ProgressMonitor monitor) throws IOException, GitAPIException
+    {
         Objects.requireNonNull(remoteUrl, "remoteUrl");
         Path reposRoot = LvcProjectPaths.reposDirectory(gameRunDirectory);
         Files.createDirectories(reposRoot);
@@ -104,7 +111,7 @@ public final class LvcProjectCatalog
 
         try
         {
-            LvcGitRemoteOps.cloneInto(target, remoteUrl);
+            LvcGitRemoteOps.cloneInto(target, remoteUrl, monitor);
 
             if (!isProjectRepository(target))
             {

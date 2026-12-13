@@ -19,6 +19,7 @@ import me.arnavpmr.lvc.gui.widgets.WidgetLvcProjectRepositoryBrowser;
 import me.arnavpmr.lvc.LvcReference;
 import fi.dy.masa.litematica.gui.GuiMainMenu;
 import fi.dy.masa.malilib.gui.GuiBase;
+import fi.dy.masa.malilib.util.GuiUtils;
 import fi.dy.masa.malilib.gui.GuiListBase;
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.gui.button.ButtonBase;
@@ -336,18 +337,22 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
 
     private void cloneProject(String remoteUrl)
     {
-        try
-        {
-            Path repositoryDirectory = LvcProjectCatalog.cloneProject(Minecraft.getInstance().gameDirectory.toPath(), remoteUrl.trim());
-            String projectName = repositoryDirectory.getFileName().toString();
-            LvcGuiMessages.show(MessageType.SUCCESS, "gitmatica.message.lvc_project_manager.project_cloned", projectName);
-            GuiBase.openGui(new GuiLvcProjectManager(repositoryDirectory, projectName));
-        }
-        catch (Exception e)
-        {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project_manager.clone_failed",
-                    LvcGitRemoteOps.describeRemoteFailure(e));
-        }
+        Path gameDirectory = Minecraft.getInstance().gameDirectory.toPath();
+        LvcRemoteJob.start("LVC Clone", "gitmatica.gui.title.remote_progress.clone", LvcProjectPaths.reposDirectory(gameDirectory), this,
+                monitor -> LvcProjectCatalog.cloneProject(gameDirectory, remoteUrl.trim(), monitor),
+                repositoryDirectory ->
+                {
+                    String projectName = repositoryDirectory.getFileName().toString();
+
+                    if (GuiUtils.getCurrentScreen() instanceof GuiLvcProjectBrowser)
+                    {
+                        GuiBase.openGui(new GuiLvcProjectManager(repositoryDirectory, projectName));
+                    }
+
+                    LvcGuiMessages.show(MessageType.SUCCESS, "gitmatica.message.lvc_project_manager.project_cloned", projectName);
+                },
+                e -> LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project_manager.clone_failed",
+                        LvcGitRemoteOps.describeRemoteFailure(e)));
     }
 
     private void showNotImplemented(String key)

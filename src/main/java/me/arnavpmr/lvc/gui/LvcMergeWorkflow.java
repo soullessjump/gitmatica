@@ -47,7 +47,11 @@ final class LvcMergeWorkflow
                 return;
             }
 
-            mergeBranch(controller, LvcGitRemoteOps.fetchCurrentBranch(controller.gui.repositoryDirectory));
+            LvcRemoteJob.start("LVC Pull", "gitmatica.gui.title.remote_progress.pull", controller.gui.repositoryDirectory, controller.gui,
+                    monitor -> LvcGitRemoteOps.fetchCurrentBranch(controller.gui.repositoryDirectory, monitor),
+                    trackingBranch -> mergeBranch(controller, trackingBranch),
+                    e -> LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.pull_failed",
+                            LvcGitRemoteOps.describeRemoteFailure(e)));
         }
         catch (Exception e)
         {

@@ -12,6 +12,8 @@ import org.eclipse.jgit.api.ResetCommand;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.lib.ConfigConstants;
 import org.eclipse.jgit.lib.Constants;
+import org.eclipse.jgit.lib.NullProgressMonitor;
+import org.eclipse.jgit.lib.ProgressMonitor;
 import org.eclipse.jgit.lib.ObjectId;
 import org.eclipse.jgit.lib.Ref;
 import org.eclipse.jgit.lib.RefUpdate;
@@ -82,13 +84,18 @@ public final class LvcGitRemoteOps
 
     public static List<String> push(Path repositoryDirectory) throws GitAPIException, IOException
     {
+        return push(repositoryDirectory, NullProgressMonitor.INSTANCE);
+    }
+
+    public static List<String> push(Path repositoryDirectory, ProgressMonitor monitor) throws GitAPIException, IOException
+    {
         List<String> statuses = new ArrayList<>();
 
         try (Git git = Git.open(repositoryDirectory.toFile()))
         {
             String branch = LvcGitBranchMetadata.pushBranchRef(git.getRepository());
 
-            for (PushResult result : git.push().setRemote("origin").add(branch).setCredentialsProvider(credentialsFor(git)).call())
+            for (PushResult result : git.push().setRemote("origin").add(branch).setProgressMonitor(monitor).setCredentialsProvider(credentialsFor(git)).call())
             {
                 result.getRemoteUpdates().forEach(update ->
                         statuses.add(update.getRemoteName() + ": " + update.getStatus()));
@@ -100,11 +107,16 @@ public final class LvcGitRemoteOps
 
     public static String fetchCurrentBranch(Path repositoryDirectory) throws GitAPIException, IOException
     {
+        return fetchCurrentBranch(repositoryDirectory, NullProgressMonitor.INSTANCE);
+    }
+
+    public static String fetchCurrentBranch(Path repositoryDirectory, ProgressMonitor monitor) throws GitAPIException, IOException
+    {
         try (Git git = Git.open(repositoryDirectory.toFile()))
         {
             Repository repository = git.getRepository();
             String branch = Repository.shortenRefName(LvcGitBranchOps.currentBranch(repository));
-            git.fetch().setRemote("origin").setCredentialsProvider(credentialsFor(git)).call();
+            git.fetch().setRemote("origin").setProgressMonitor(monitor).setCredentialsProvider(credentialsFor(git)).call();
             String trackingBranch = "origin/" + branch;
 
             if (repository.exactRef(Constants.R_REMOTES + trackingBranch) == null)
@@ -118,6 +130,11 @@ public final class LvcGitRemoteOps
 
     public static void cloneInto(Path target, String remoteUrl) throws GitAPIException, IOException
     {
+        cloneInto(target, remoteUrl, NullProgressMonitor.INSTANCE);
+    }
+
+    public static void cloneInto(Path target, String remoteUrl, ProgressMonitor monitor) throws GitAPIException, IOException
+    {
         try (Git git = Git.init().setDirectory(target.toFile()).call())
         {
             Repository repository = git.getRepository();
@@ -127,7 +144,7 @@ public final class LvcGitRemoteOps
             config.setBoolean(ConfigConstants.CONFIG_GC_SECTION, null, ConfigConstants.CONFIG_KEY_AUTODETACH, false);
             config.save();
             setRemote(target, remoteUrl);
-            FetchResult fetch = git.fetch().setRemote("origin").setCredentialsProvider(credentialsFor(git)).call();
+            FetchResult fetch = git.fetch().setRemote("origin").setProgressMonitor(monitor).setCredentialsProvider(credentialsFor(git)).call();
             String branch = defaultBranch(fetch);
             ObjectId tip = repository.resolve(Constants.R_REMOTES + "origin/" + branch);
 

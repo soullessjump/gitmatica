@@ -280,13 +280,20 @@ final class GuiLvcProjectController
                 return;
             }
 
-            LvcGitRemoteOps.push(this.gui.repositoryDirectory);
-            LvcGuiMessages.show(MessageType.SUCCESS, "gitmatica.message.lvc_project.pushed");
+            this.startPush();
         }
         catch (Exception e)
         {
             LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.push_failed", LvcGitRemoteOps.describeRemoteFailure(e));
         }
+    }
+
+    void startPush()
+    {
+        LvcRemoteJob.start("LVC Push", "gitmatica.gui.title.remote_progress.push", this.gui.repositoryDirectory, this.gui,
+                monitor -> LvcGitRemoteOps.push(this.gui.repositoryDirectory, monitor),
+                statuses -> LvcGuiMessages.show(MessageType.SUCCESS, "gitmatica.message.lvc_project.pushed"),
+                e -> LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.push_failed", LvcGitRemoteOps.describeRemoteFailure(e)));
     }
 
     void promptPull()

@@ -390,5 +390,13 @@
   "gitmatica.error.lvc_project_editor.region_required": "Project must have at least one sub-region.",
   "gitmatica.error.lvc_project_editor.region_size_positive": "Sub-region sizes must be greater than zero.",
   "gitmatica.error.lvc_project_editor.select_sub_region": "Select a sub-region before opening its configuration.",
-  "modmenu.descriptionTranslation.gitmatica": "Git-backed version control for Litematica projects."
+  "modmenu.descriptionTranslation.gitmatica": "Git-backed version control for Litematica projects.",
+  "gitmatica.gui.title.remote_progress.push": "Pushing",
+  "gitmatica.gui.title.remote_progress.pull": "Pulling",
+  "gitmatica.gui.title.remote_progress.clone": "Cloning Project",
+  "gitmatica.gui.button.remote_progress.cancel": "Cancel",
+  "gitmatica.gui.label.remote_progress.connecting": "Connecting to the remote...",
+  "gitmatica.gui.label.remote_progress.cancelling": "Cancelling...",
+  "gitmatica.gui.label.remote_progress.background_hint": "Press Esc to keep it running in the background.",
+  "gitmatica.message.remote_progress.cancelled": "Cancelled. Nothing was changed."
 }

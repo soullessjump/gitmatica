@@ -10,6 +10,7 @@ import org.eclipse.jgit.lib.ConfigConstants;
 import org.eclipse.jgit.lib.StoredConfig;
 import me.arnavpmr.lvc.git.LvcGitBranchOps;
 import me.arnavpmr.lvc.git.LvcGitRemoteOps;
+import me.arnavpmr.lvc.git.LvcRemoteProgress;
 import me.arnavpmr.lvc.project.LvcProjectCatalog;
 import me.arnavpmr.lvc.project.LvcProjectPaths;
 import me.arnavpmr.lvc.storage.LvcRepository;
@@ -27,6 +28,9 @@ final class LvcCloneIntegrationTest
         IntegrationTestSupport.run("clone rejects a repository that is not a project", LvcCloneIntegrationTest::cloneRejectsNonProject);
         IntegrationTestSupport.run("clone rejects an empty remote", LvcCloneIntegrationTest::cloneRejectsEmptyRemote);
         IntegrationTestSupport.run("clone derives project names from remote URLs", LvcCloneIntegrationTest::cloneDerivesProjectNames);
+        IntegrationTestSupport.run("clone reports progress", LvcCloneIntegrationTest::cloneReportsProgress);
+        IntegrationTestSupport.run("a cancelled clone leaves no project folder", LvcCloneIntegrationTest::cancelledCloneLeavesNothing);
+        IntegrationTestSupport.run("a cancelled push leaves the remote unchanged", LvcCloneIntegrationTest::cancelledPushLeavesRemote);
     }
 
     private static void cloneCreatesProject() throws Exception
@@ -136,5 +140,68 @@ final class LvcCloneIntegrationTest
         }
 
         return remoteDir;
+    }
+
+    private static void cloneReportsProgress() throws Exception
+    {
+        SemanticRepo source = createTwoCommitRepo("Clone Progress");
+        Path remote = pushToNewRemote(source.path());
+        Path gameDir = Files.createTempDirectory("lvc-clone-game-");
+        LvcRemoteProgress progress = new LvcRemoteProgress();
+
+        LvcProjectCatalog.cloneProject(gameDir, remote.toUri().toString(), progress);
+
+        IntegrationTestSupport.assertTrue(progress.snapshot().task() != null, "clone should report at least one progress step");
+    }
+
+    private static void cancelledCloneLeavesNothing() throws Exception
+    {
+        SemanticRepo source = createTwoCommitRepo("Clone Cancel");
+        Path remote = pushToNewRemote(source.path());
+        Path gameDir = Files.createTempDirectory("lvc-clone-game-");
+        LvcRemoteProgress progress = new LvcRemoteProgress();
+        progress.cancel();
+
+        boolean failed = false;
+
+        try
+        {
+            LvcProjectCatalog.cloneProject(gameDir, remote.toUri().toString(), progress);
+        }
+        catch (Exception e)
+        {
+            failed = true;
+        }
+
+        IntegrationTestSupport.assertTrue(failed, "a cancelled clone should fail");
+        IntegrationTestSupport.assertTrue(!Files.exists(LvcProjectPaths.repositoryDirectory(gameDir, "remote")), "a cancelled clone should remove its folder");
+    }
+
+    private static void cancelledPushLeavesRemote() throws Exception
+    {
+        SemanticRepo source = createTwoCommitRepo("Push Cancel");
+        Path remote = Files.createTempDirectory("lvc-push-cancel-remote-");
+
+        try (Git ignored = Git.init().setBare(true).setDirectory(remote.toFile()).call())
+        {
+        }
+
+        LvcGitRemoteOps.setRemote(source.path(), remote.toUri().toString());
+        LvcRemoteProgress progress = new LvcRemoteProgress();
+        progress.cancel();
+
+        try
+        {
+            LvcGitRemoteOps.push(source.path(), progress);
+        }
+        catch (Exception e)
+        {
+            IntegrationTestSupport.assertTrue(e.getMessage() != null, "a cancelled push should explain itself");
+        }
+
+        try (Git bare = Git.open(remote.toFile()))
+        {
+            IntegrationTestSupport.assertTrue(bare.getRepository().getRefDatabase().getRefs().isEmpty(), "a cancelled push should not create remote branches");
+        }
     }
 }

@@ -390,5 +390,13 @@
   "gitmatica.error.lvc_project_editor.region_required": "项目必须至少保留一个子区域。",
   "gitmatica.error.lvc_project_editor.region_size_positive": "子区域尺寸必须大于零。",
   "gitmatica.error.lvc_project_editor.select_sub_region": "请先选择一个子区域，然后再打开其配置。",
-  "modmenu.descriptionTranslation.gitmatica": "Gitmatica 为 Litematica 项目提供 Git 版本控制。"
+  "modmenu.descriptionTranslation.gitmatica": "Gitmatica 为 Litematica 项目提供 Git 版本控制。",
+  "gitmatica.gui.title.remote_progress.push": "正在推送",
+  "gitmatica.gui.title.remote_progress.pull": "正在拉取",
+  "gitmatica.gui.title.remote_progress.clone": "正在克隆项目",
+  "gitmatica.gui.button.remote_progress.cancel": "取消",
+  "gitmatica.gui.label.remote_progress.connecting": "正在连接远程…",
+  "gitmatica.gui.label.remote_progress.cancelling": "正在取消…",
+  "gitmatica.gui.label.remote_progress.background_hint": "按 Esc 让它在后台继续。",
+  "gitmatica.message.remote_progress.cancelled": "已取消，没有做任何改动。"
 }
