@@ -37,6 +37,7 @@ final class LvcOperationCoordinator
         }
         else
         {
+            controller.gui.status.markStale();
             controller.focusTrackingOverlay();
             LvcDiagnostics.debug("LVC operation acquired name='{}' repo='{}'", name, repositoryDirectory);
         }

@@ -53,6 +53,9 @@ public class GuiLvcProjectManager
     private static final int REMOTE_LABEL_GAP = 16;
     private static final int REMOTE_LABEL_COLOR = 0xFFA0A0A0;
     private static final int PRIMARY_OUTLINE_COLOR = 0xFF55CC55;
+    private static final int STATUS_LINE_HEIGHT = 10;
+    private static final int STATUS_LINE_GAP = 6;
+    private static final int STATUS_LINE_COLOR = 0xFFC0C0C0;
     private static final int BUTTON_ROW_GAP = 4;
     private static final int CONTENT_BUTTON_GAP = 8;
     private static final int SIDEBAR_METADATA_BUTTON_GAP = 8;
@@ -82,6 +85,7 @@ public class GuiLvcProjectManager
     private int topActionRows = 1;
     private int bottomActionRows = 1;
     private final GuiLvcProjectController controller = new GuiLvcProjectController(this);
+    final LvcProjectStatus status = new LvcProjectStatus(this);
 
     public GuiLvcProjectManager(Path repositoryDirectory, String projectName)
     {
@@ -134,6 +138,7 @@ public class GuiLvcProjectManager
 
         this.createSidebarButtons();
         this.controller.loadInitialTrackingOverlay();
+        this.status.refresh();
     }
 
     @Override
@@ -242,6 +247,31 @@ public class GuiLvcProjectManager
         {
             ctx.drawString(ctx.fontRenderer(), label, this.remoteLabelX(label), TOP, REMOTE_LABEL_COLOR, false);
         }
+
+        this.status.retryIfWaiting();
+        ctx.drawString(ctx.fontRenderer(), this.renderedStatusLine(), this.getHistoryPanelVisibleLeftX(), this.getStatusLineY(),
+                STATUS_LINE_COLOR, false);
+    }
+
+    private String renderedStatusLine()
+    {
+        String full = this.status.text();
+        int maxWidth = this.getScreenWidth() - PANEL_MARGIN - this.getHistoryPanelVisibleLeftX();
+
+        if (this.getStringWidth(full) <= maxWidth)
+        {
+            return full;
+        }
+
+        String ellipsis = "...";
+        int end = full.length();
+
+        while (end > 0 && this.getStringWidth(full.substring(0, end) + ellipsis) > maxWidth)
+        {
+            end--;
+        }
+
+        return full.substring(0, end) + ellipsis;
     }
 
     @Override
@@ -254,6 +284,15 @@ public class GuiLvcProjectManager
                 GuiBase.isMouseOver(mouseX, mouseY, this.remoteLabelX(label), TOP, this.getStringWidth(label), this.fontHeight))
         {
             RenderUtils.drawHoverText(ctx, mouseX, mouseY, List.of(this.remoteLabel()));
+        }
+
+        String statusLine = this.renderedStatusLine();
+
+        if (!statusLine.equals(this.status.text()) &&
+                GuiBase.isMouseOver(mouseX, mouseY, this.getHistoryPanelVisibleLeftX(), this.getStatusLineY(),
+                        this.getStringWidth(statusLine), this.fontHeight))
+        {
+            RenderUtils.drawHoverText(ctx, mouseX, mouseY, List.of(this.status.text().split(java.util.regex.Pattern.quote("  |  "))));
         }
     }
 
@@ -424,9 +463,20 @@ public class GuiLvcProjectManager
         return button.getWidth();
     }
 
+    private static String withCount(String label, String prefix, int count)
+    {
+        return count > 0 ? label + " " + prefix + count : label;
+    }
+
     private ButtonGeneric createButtonWidget(int x, int y, int width, GuiLvcProjectButtonType type)
     {
         String label = type.getLabel(this.checkoutBranchName);
+
+        if (type == GuiLvcProjectButtonType.SAVE_VERSION && this.status.dirtyChunks() > 0)
+        {
+            label = label + " (" + this.status.dirtyChunks() + ")";
+        }
+
         IGuiIcon icon = type.icon();
         ButtonGeneric button = icon != null ?
                 new ButtonGeneric(x, y, width, SIDEBAR_BUTTON_HEIGHT, label, icon) :
@@ -562,8 +612,8 @@ public class GuiLvcProjectManager
                 BUTTON_ROW_GAP,
                 BRANCH_DROPDOWN_WIDTH,
                 BRANCH_DROPDOWN_VISIBLE_ROWS,
-                GuiLvcProjectButtonType.PUSH.getLabel(this.checkoutBranchName),
-                GuiLvcProjectButtonType.PULL.getLabel(this.checkoutBranchName),
+                withCount(GuiLvcProjectButtonType.PUSH.getLabel(this.checkoutBranchName), "\u2191", this.status.ahead()),
+                withCount(GuiLvcProjectButtonType.PULL.getLabel(this.checkoutBranchName), "\u2193", this.status.behind()),
                 this.branchNames,
                 this.currentBranchDropdownName(),
                 this.currentCheckedBranchName(),
@@ -617,7 +667,12 @@ public class GuiLvcProjectManager
 
     int getContentTopY()
     {
-        return TOP_BUTTON_Y + this.getButtonRowsHeight(this.topActionRows) + CONTENT_BUTTON_GAP;
+        return this.getStatusLineY() + STATUS_LINE_HEIGHT + CONTENT_BUTTON_GAP;
+    }
+
+    private int getStatusLineY()
+    {
+        return TOP_BUTTON_Y + this.getButtonRowsHeight(this.topActionRows) + STATUS_LINE_GAP;
     }
 
     private int getButtonRowsHeight(int rows)

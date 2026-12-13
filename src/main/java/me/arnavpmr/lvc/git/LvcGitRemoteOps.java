@@ -11,6 +11,8 @@ import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.ResetCommand;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.lib.ConfigConstants;
+import org.eclipse.jgit.revwalk.RevWalk;
+import javax.annotation.Nullable;
 import org.eclipse.jgit.lib.Constants;
 import org.eclipse.jgit.lib.NullProgressMonitor;
 import org.eclipse.jgit.lib.ProgressMonitor;
@@ -126,6 +128,54 @@ public final class LvcGitRemoteOps
 
             return trackingBranch;
         }
+    }
+
+    public static void fetchOrigin(Path repositoryDirectory) throws GitAPIException, IOException
+    {
+        try (Git git = Git.open(repositoryDirectory.toFile()))
+        {
+            git.fetch().setRemote("origin").setCredentialsProvider(credentialsFor(git)).call();
+        }
+    }
+
+    @Nullable
+    public static AheadBehind aheadBehind(Path repositoryDirectory) throws IOException
+    {
+        try (Git git = Git.open(repositoryDirectory.toFile()))
+        {
+            Repository repository = git.getRepository();
+            String branch = Repository.shortenRefName(LvcGitBranchOps.currentBranch(repository));
+            ObjectId local = repository.resolve(Constants.HEAD);
+            ObjectId remote = repository.resolve(Constants.R_REMOTES + "origin/" + branch);
+
+            if (local == null || remote == null)
+            {
+                return null;
+            }
+
+            return new AheadBehind(countOnlyIn(repository, local, remote), countOnlyIn(repository, remote, local));
+        }
+    }
+
+    private static int countOnlyIn(Repository repository, ObjectId include, ObjectId exclude) throws IOException
+    {
+        try (RevWalk walk = new RevWalk(repository))
+        {
+            walk.markStart(walk.parseCommit(include));
+            walk.markUninteresting(walk.parseCommit(exclude));
+            int count = 0;
+
+            while (walk.next() != null)
+            {
+                count++;
+            }
+
+            return count;
+        }
+    }
+
+    public record AheadBehind(int ahead, int behind)
+    {
     }
 
     public static void cloneInto(Path target, String remoteUrl) throws GitAPIException, IOException

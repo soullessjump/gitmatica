@@ -31,6 +31,7 @@ final class LvcCloneIntegrationTest
         IntegrationTestSupport.run("clone reports progress", LvcCloneIntegrationTest::cloneReportsProgress);
         IntegrationTestSupport.run("a cancelled clone leaves no project folder", LvcCloneIntegrationTest::cancelledCloneLeavesNothing);
         IntegrationTestSupport.run("a cancelled push leaves the remote unchanged", LvcCloneIntegrationTest::cancelledPushLeavesRemote);
+        IntegrationTestSupport.run("ahead and behind counts follow the remote", LvcCloneIntegrationTest::aheadBehindFollowsRemote);
     }
 
     private static void cloneCreatesProject() throws Exception
@@ -202,6 +203,33 @@ final class LvcCloneIntegrationTest
         try (Git bare = Git.open(remote.toFile()))
         {
             IntegrationTestSupport.assertTrue(bare.getRepository().getRefDatabase().getRefs().isEmpty(), "a cancelled push should not create remote branches");
+        }
+    }
+
+    private static void aheadBehindFollowsRemote() throws Exception
+    {
+        SemanticRepo source = createTwoCommitRepo("Ahead Behind");
+        Path remote = pushToNewRemote(source.path());
+        Path gameDir = Files.createTempDirectory("lvc-clone-game-");
+        Path first = LvcProjectCatalog.cloneProject(gameDir, remote.toUri().toString());
+        Path second = LvcProjectCatalog.cloneProject(gameDir, remote.toUri().toString());
+
+        IntegrationTestSupport.assertEquals(new LvcGitRemoteOps.AheadBehind(0, 0), LvcGitRemoteOps.aheadBehind(first), "a fresh clone is level with the remote");
+
+        emptyCommit(second, "pushed");
+        LvcGitRemoteOps.push(second);
+        emptyCommit(second, "local only");
+        LvcGitRemoteOps.fetchOrigin(first);
+
+        IntegrationTestSupport.assertEquals(new LvcGitRemoteOps.AheadBehind(0, 1), LvcGitRemoteOps.aheadBehind(first), "the other clone sees one version to pull");
+        IntegrationTestSupport.assertEquals(new LvcGitRemoteOps.AheadBehind(1, 0), LvcGitRemoteOps.aheadBehind(second), "the pushing clone has one version to push");
+    }
+
+    private static void emptyCommit(Path repository, String message) throws Exception
+    {
+        try (Git git = Git.open(repository.toFile()))
+        {
+            git.commit().setAllowEmpty(true).setMessage(message).setAuthor("t", "t@example.com").setCommitter("t", "t@example.com").call();
         }
     }
 }
