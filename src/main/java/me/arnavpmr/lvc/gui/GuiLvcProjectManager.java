@@ -41,8 +41,6 @@ public class GuiLvcProjectManager
     };
     private static final GuiLvcProjectButtonType[] BOTTOM_ACTIONS = {
             GuiLvcProjectButtonType.CHECKOUT_VERSION,
-            GuiLvcProjectButtonType.VIEW_DIFFS,
-            GuiLvcProjectButtonType.REVERT_CHANGES,
             GuiLvcProjectButtonType.EXPORT,
             GuiLvcProjectButtonType.LITEMATICA_MENU
     };
@@ -536,12 +534,10 @@ public class GuiLvcProjectManager
     private void createSidebarButtons()
     {
         int y = this.getSidebarActionsY();
-        int width = this.createButtonWidget(0, 0, -1, GuiLvcProjectButtonType.PROJECT_SETTINGS).getWidth();
+        int width = Math.max(this.getButtonWidth(GuiLvcProjectButtonType.PROJECT_EDITOR), this.getButtonWidth(GuiLvcProjectButtonType.CLOSE_PROJECT));
         int x = this.getSidebarX() - 1;
 
         this.addButton(this.createButtonWidget(x, y, width, GuiLvcProjectButtonType.PROJECT_EDITOR), this.controller.buttonListener(GuiLvcProjectButtonType.PROJECT_EDITOR));
-        y += SIDEBAR_BUTTON_STEP;
-        this.addButton(this.createButtonWidget(x, y, width, GuiLvcProjectButtonType.PROJECT_SETTINGS), this.controller.buttonListener(GuiLvcProjectButtonType.PROJECT_SETTINGS));
         y += SIDEBAR_BUTTON_STEP;
         this.addButton(this.createButtonWidget(x, y, width, GuiLvcProjectButtonType.CLOSE_PROJECT), this.controller.buttonListener(GuiLvcProjectButtonType.CLOSE_PROJECT));
     }
@@ -600,7 +596,7 @@ public class GuiLvcProjectManager
 
     private int getSidebarActionsY()
     {
-        int actionY = this.getContentBottomY() - SIDEBAR_BUTTON_HEIGHT - SIDEBAR_BUTTON_STEP * 2 + 1;
+        int actionY = this.getContentBottomY() - SIDEBAR_BUTTON_HEIGHT - SIDEBAR_BUTTON_STEP + 1;
         return Math.max(this.getContentTopY(), actionY);
     }
 

@@ -79,7 +79,6 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
         if (selected != null)
         {
             return new ButtonListener.Type[] {
-                    ButtonListener.Type.CREATE_PROJECT,
                     ButtonListener.Type.CLONE_PROJECT,
                     ButtonListener.Type.OPEN_PROJECT,
                     ButtonListener.Type.DELETE_PROJECT,
@@ -88,7 +87,6 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
         }
 
         return new ButtonListener.Type[] {
-                ButtonListener.Type.CREATE_PROJECT,
                 ButtonListener.Type.CLONE_PROJECT,
                 ButtonListener.Type.LITEMATICA_MENU
         };
