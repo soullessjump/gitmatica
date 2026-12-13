@@ -1,8 +1,8 @@
 package me.arnavpmr.lvc.project;
 
 import java.io.IOException;
-import java.nio.file.AccessDeniedException;
-import java.nio.file.DirectoryNotEmptyException;
+import java.nio.file.FileSystemException;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -23,6 +23,7 @@ import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.storage.file.WindowCacheConfig;
 import me.arnavpmr.lvc.LvcDiagnostics;
 import me.arnavpmr.lvc.git.LvcGitHistoryOps;
+import me.arnavpmr.lvc.git.LvcGitRemoteOps;
 import me.arnavpmr.lvc.model.LvcManifest;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
 import me.arnavpmr.lvc.storage.LvcSemanticRepository;
@@ -86,6 +87,56 @@ public final class LvcProjectCatalog
         flushJGitFileCache(target);
         deleteRecursively(target);
         LvcDiagnostics.info("LvcProjectCatalog: deleted LVC project repository '{}'", target);
+    }
+
+    public static Path cloneProject(Path gameRunDirectory, String remoteUrl) throws IOException, GitAPIException
+    {
+        Objects.requireNonNull(remoteUrl, "remoteUrl");
+        Path reposRoot = LvcProjectPaths.reposDirectory(gameRunDirectory);
+        Files.createDirectories(reposRoot);
+        String baseName = LvcGitRemoteOps.projectNameFromUrl(remoteUrl);
+        Path target = LvcProjectPaths.repositoryDirectory(gameRunDirectory, baseName);
+
+        for (int suffix = 2; Files.exists(target); suffix++)
+        {
+            target = LvcProjectPaths.repositoryDirectory(gameRunDirectory, baseName + "-" + suffix);
+        }
+
+        try
+        {
+            LvcGitRemoteOps.cloneInto(target, remoteUrl);
+
+            if (!isProjectRepository(target))
+            {
+                throw new IOException("The repository is not a Gitmatica project");
+            }
+
+            LvcDiagnostics.info("LvcProjectCatalog: cloned LVC project repository '{}'", target);
+            return target;
+        }
+        catch (IOException | GitAPIException | RuntimeException e)
+        {
+            discardFailedClone(target, e);
+            throw e;
+        }
+    }
+
+    private static void discardFailedClone(Path target, Exception cause)
+    {
+        if (!Files.exists(target))
+        {
+            return;
+        }
+
+        try
+        {
+            flushJGitFileCache(target);
+            deleteRecursively(target);
+        }
+        catch (IOException e)
+        {
+            cause.addSuppressed(e);
+        }
     }
 
     public static LvcProjectSummary summarize(LvcProject project) throws IOException, GitAPIException
@@ -201,7 +252,11 @@ public final class LvcProjectCatalog
 
                 return;
             }
-            catch (AccessDeniedException | DirectoryNotEmptyException e)
+            catch (NoSuchFileException e)
+            {
+                return;
+            }
+            catch (FileSystemException e)
             {
                 failure = e;
                 LvcDiagnostics.debug("LvcProjectCatalog: delete retry needed attempt={} max={} path='{}' reason='{}'",

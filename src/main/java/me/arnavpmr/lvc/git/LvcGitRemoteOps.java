@@ -4,15 +4,23 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.function.Function;
 import org.eclipse.jgit.api.Git;
+import org.eclipse.jgit.api.ResetCommand;
 import org.eclipse.jgit.api.errors.GitAPIException;
+import org.eclipse.jgit.lib.ConfigConstants;
 import org.eclipse.jgit.lib.Constants;
+import org.eclipse.jgit.lib.ObjectId;
+import org.eclipse.jgit.lib.Ref;
+import org.eclipse.jgit.lib.RefUpdate;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.lib.StoredConfig;
 import org.eclipse.jgit.transport.CredentialsProvider;
+import org.eclipse.jgit.transport.FetchResult;
 import org.eclipse.jgit.transport.PushResult;
+import me.arnavpmr.lvc.storage.LvcRepository;
 
 public final class LvcGitRemoteOps
 {
@@ -106,6 +114,96 @@ public final class LvcGitRemoteOps
 
             return trackingBranch;
         }
+    }
+
+    public static void cloneInto(Path target, String remoteUrl) throws GitAPIException, IOException
+    {
+        try (Git git = Git.init().setDirectory(target.toFile()).call())
+        {
+            Repository repository = git.getRepository();
+            LvcRepository.disableLineEndingConversion(repository);
+            StoredConfig config = repository.getConfig();
+            // JGit's detached auto-gc keeps writing into .git after fetch returns, which blocks cleanup on failure.
+            config.setBoolean(ConfigConstants.CONFIG_GC_SECTION, null, ConfigConstants.CONFIG_KEY_AUTODETACH, false);
+            config.save();
+            setRemote(target, remoteUrl);
+            FetchResult fetch = git.fetch().setRemote("origin").setCredentialsProvider(credentialsFor(git)).call();
+            String branch = defaultBranch(fetch);
+            ObjectId tip = repository.resolve(Constants.R_REMOTES + "origin/" + branch);
+
+            if (tip == null)
+            {
+                throw new IOException("The remote branch '" + branch + "' was not fetched");
+            }
+
+            RefUpdate branchUpdate = repository.updateRef(Constants.R_HEADS + branch);
+            branchUpdate.setNewObjectId(tip);
+            branchUpdate.update();
+            repository.updateRef(Constants.HEAD).link(Constants.R_HEADS + branch);
+            git.reset().setMode(ResetCommand.ResetType.HARD).call();
+            setRemote(target, remoteUrl);
+            LvcGitBranchMetadata.rememberCurrentBranch(repository);
+        }
+    }
+
+    public static String projectNameFromUrl(String remoteUrl)
+    {
+        String path = remoteUrl.trim().replaceAll("[/\\\\]+$", "");
+        int separator = Math.max(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')), path.lastIndexOf(':'));
+        String name = path.substring(separator + 1);
+
+        if (name.toLowerCase(Locale.ROOT).endsWith(".git"))
+        {
+            name = name.substring(0, name.length() - 4);
+        }
+
+        return name.isBlank() || name.equals(".") || name.equals("..") ? "cloned-project" : name;
+    }
+
+    private static String defaultBranch(FetchResult fetch) throws IOException
+    {
+        List<String> branches = new ArrayList<>();
+
+        for (Ref ref : fetch.getAdvertisedRefs())
+        {
+            if (ref.getName().startsWith(Constants.R_HEADS))
+            {
+                branches.add(ref.getName().substring(Constants.R_HEADS.length()));
+            }
+        }
+
+        if (branches.isEmpty())
+        {
+            throw new IOException("The remote repository is empty");
+        }
+
+        Ref head = fetch.getAdvertisedRef(Constants.HEAD);
+
+        if (head != null && head.isSymbolic() && head.getTarget().getName().startsWith(Constants.R_HEADS))
+        {
+            return head.getTarget().getName().substring(Constants.R_HEADS.length());
+        }
+
+        for (String preferred : List.of("main", "master"))
+        {
+            if (branches.contains(preferred))
+            {
+                return preferred;
+            }
+        }
+
+        if (head != null && head.getObjectId() != null)
+        {
+            for (Ref ref : fetch.getAdvertisedRefs())
+            {
+                if (ref.getName().startsWith(Constants.R_HEADS) && head.getObjectId().equals(ref.getObjectId()))
+                {
+                    return ref.getName().substring(Constants.R_HEADS.length());
+                }
+            }
+        }
+
+        return branches.get(0);
     }
 
     public static String describeRemoteFailure(Throwable throwable)

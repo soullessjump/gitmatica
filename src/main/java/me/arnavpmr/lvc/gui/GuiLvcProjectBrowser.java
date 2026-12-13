@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc.gui;
 
+import me.arnavpmr.lvc.git.LvcGitRemoteOps;
 import me.arnavpmr.lvc.semantic.LvcSemanticProjectOperations;
 import me.arnavpmr.lvc.semantic.LvcEmptyProjectResult;
 import me.arnavpmr.lvc.project.LvcProjectSelectionStorage;
@@ -323,6 +324,34 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
         ));
     }
 
+    private void promptCloneProject()
+    {
+        GuiBase.openGui(new GuiLvcTextInputDialog(
+                512,
+                "gitmatica.gui.title.lvc_project_manager.clone_project",
+                "",
+                this,
+                value -> value.isBlank() ? StringUtils.translate("gitmatica.error.lvc_project_manager.clone_url_required") : null,
+                (java.util.function.Consumer<String>) this::cloneProject
+        ));
+    }
+
+    private void cloneProject(String remoteUrl)
+    {
+        try
+        {
+            Path repositoryDirectory = LvcProjectCatalog.cloneProject(Minecraft.getInstance().gameDirectory.toPath(), remoteUrl.trim());
+            String projectName = repositoryDirectory.getFileName().toString();
+            LvcGuiMessages.show(MessageType.SUCCESS, "gitmatica.message.lvc_project_manager.project_cloned", projectName);
+            GuiBase.openGui(new GuiLvcProjectManager(repositoryDirectory, projectName));
+        }
+        catch (Exception e)
+        {
+            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project_manager.clone_failed",
+                    LvcGitRemoteOps.describeRemoteFailure(e));
+        }
+    }
+
     private void showNotImplemented(String key)
     {
         this.addMessage(MessageType.INFO, key);
@@ -452,7 +481,7 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
             switch (this.type)
             {
                 case CREATE_PROJECT -> this.gui.showNotImplemented("gitmatica.message.lvc_project_manager.create_project_not_implemented");
-                case CLONE_PROJECT -> this.gui.showNotImplemented("gitmatica.message.lvc_project_manager.clone_project_not_implemented");
+                case CLONE_PROJECT -> this.gui.promptCloneProject();
                 case OPEN_PROJECT -> this.gui.openSelectedProject();
                 case DELETE_PROJECT -> this.gui.confirmDeleteSelectedProject();
                 case LITEMATICA_MENU -> GuiBase.openGui(new GuiMainMenu());
