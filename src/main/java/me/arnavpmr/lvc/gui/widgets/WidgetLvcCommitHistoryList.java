@@ -152,6 +152,12 @@ public class WidgetLvcCommitHistoryList extends WidgetListBase<LvcCommitInfo, Wi
         return null;
     }
 
+    public void clearCommitSelection()
+    {
+        this.clearSelection();
+        this.selectionConsumer.accept(null);
+    }
+
     public void selectCommit(LvcCommitInfo commit)
     {
         int index = this.listContents.indexOf(commit);

@@ -26,14 +26,17 @@ public class WidgetLvcCommitMetadataPanel extends WidgetBase
     private static final int VALUE_COLOR = 0xFFFFFFFF;
 
     private final Supplier<LvcCommitInfo> selectedCommitSupplier;
+    private final Supplier<List<String>> summarySupplier;
     private final WidgetLvcVerticalScrollbar scrollbar;
     private int contentHeight;
 
     public WidgetLvcCommitMetadataPanel(int x, int y, int width, int height,
-                                        Supplier<LvcCommitInfo> selectedCommitSupplier)
+                                        Supplier<LvcCommitInfo> selectedCommitSupplier,
+                                        Supplier<List<String>> summarySupplier)
     {
         super(x, y, width, height);
         this.selectedCommitSupplier = selectedCommitSupplier;
+        this.summarySupplier = summarySupplier;
         this.scrollbar = new WidgetLvcVerticalScrollbar(
                 x + width - SCROLLBAR_TRACK_RIGHT_OFFSET,
                 y + TEXT_PADDING,
@@ -95,8 +98,21 @@ public class WidgetLvcCommitMetadataPanel extends WidgetBase
         {
             this.contentHeight = 0;
             this.scrollbar.setRange(0, this.getViewportHeight());
-            this.drawString(ctx, textX, textY, 0xFFAAAAAA,
-                    StringUtils.translate("gitmatica.gui.label.lvc_project.no_commit_selected"));
+            List<String> summary = this.summarySupplier.get();
+
+            if (summary.isEmpty())
+            {
+                this.drawString(ctx, textX, textY, 0xFFAAAAAA,
+                        StringUtils.translate("gitmatica.gui.label.lvc_project.no_commit_selected"));
+                return;
+            }
+
+            for (String line : summary)
+            {
+                this.drawString(ctx, textX, textY, TEXT_COLOR, line);
+                textY += SCROLL_STEP;
+            }
+
             return;
         }
 

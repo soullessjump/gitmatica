@@ -51,13 +51,10 @@ public class GuiLvcProjectManager
     };
     private static final int PANEL_MARGIN = 10;
     private static final int TOP_BUTTON_Y = 28;
-    private static final int REMOTE_LABEL_GAP = 16;
-    private static final int REMOTE_LABEL_COLOR = 0xFFA0A0A0;
     private static final int PRIMARY_OUTLINE_COLOR = 0xFF55CC55;
     private static final int STATUS_LINE_HEIGHT = 10;
     private static final int CONTEXT_MENU_ANCHOR_OFFSET = 4;
     private static final int STATUS_LINE_GAP = 6;
-    private static final int STATUS_LINE_COLOR = 0xFFC0C0C0;
     private static final int BUTTON_ROW_GAP = 4;
     private static final int CONTENT_BUTTON_GAP = 8;
     private static final int SIDEBAR_METADATA_BUTTON_GAP = 8;
@@ -76,6 +73,7 @@ public class GuiLvcProjectManager
     @Nullable private WidgetLvcActionMenu<?> actionMenu;
     @Nullable private ButtonGeneric actionMenuAnchor;
     private boolean contextMenuOpen;
+    private boolean unsavedChangesSelected;
     @Nullable private ButtonGeneric saveButton;
     @Nullable private ButtonGeneric moreButton;
     @Nullable private WidgetLvcBranchControls branchControls;
@@ -123,7 +121,7 @@ public class GuiLvcProjectManager
         this.branchControls = this.createBranchControls();
         this.topActionRows = this.calculateButtonRows(TOP_ACTIONS, true);
         this.bottomActionRows = this.calculateButtonRows(BOTTOM_ACTIONS, false);
-        this.setListPosition(this.getHistoryPanelX(), this.getContentTopY());
+        this.setListPosition(this.getHistoryPanelX(), this.getContentTopY() + WidgetLvcUnsavedChangesRow.HEIGHT);
         super.initGui();
         this.refreshHistory();
         this.closeActionMenu();
@@ -134,8 +132,10 @@ public class GuiLvcProjectManager
                 this.getContentTopY(),
                 this.getSidebarWidth(),
                 this.getInfoPanelHeight(),
-                () -> this.selectedCommit
+                () -> this.selectedCommit,
+                () -> this.unsavedChangesSelected ? this.status.summaryLines() : List.of()
         ));
+        this.addWidget(new WidgetLvcUnsavedChangesRow(this.getHistoryPanelX(), this.getContentTopY(), this.getBrowserWidth(), this));
         this.createWrappedButtonRow(TOP_BUTTON_Y, TOP_ACTIONS, true);
         this.createWrappedButtonRow(this.getBottomButtonY(), BOTTOM_ACTIONS, false);
 
@@ -169,7 +169,7 @@ public class GuiLvcProjectManager
     @Override
     protected int getBrowserHeight()
     {
-        return Math.max(0, this.getContentBottomY() - this.getContentTopY());
+        return Math.max(0, this.getContentBottomY() - this.getContentTopY() - WidgetLvcUnsavedChangesRow.HEIGHT);
     }
 
     @Override
@@ -184,6 +184,11 @@ public class GuiLvcProjectManager
         boolean changed = this.selectedCommit == null || commit == null ||
                 !this.selectedCommit.id().equals(commit.id());
         this.selectedCommit = commit;
+
+        if (commit != null)
+        {
+            this.unsavedChangesSelected = false;
+        }
 
         if (changed && this.commitMetadataPanel != null)
         {
@@ -251,96 +256,22 @@ public class GuiLvcProjectManager
     protected void drawTitle(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
     {
         super.drawTitle(ctx, mouseX, mouseY, partialTicks);
-        String label = this.renderedRemoteLabel();
-
-        if (!label.isEmpty())
-        {
-            ctx.drawString(ctx.fontRenderer(), label, this.remoteLabelX(label), TOP, REMOTE_LABEL_COLOR, false);
-        }
-
         this.status.retryIfWaiting();
-        ctx.drawString(ctx.fontRenderer(), this.renderedStatusLine(), this.getHistoryPanelVisibleLeftX(), this.getStatusLineY(),
-                STATUS_LINE_COLOR, false);
-    }
-
-    private String renderedStatusLine()
-    {
-        String full = this.status.text();
-        int maxWidth = this.getScreenWidth() - PANEL_MARGIN - this.getHistoryPanelVisibleLeftX();
-
-        if (this.getStringWidth(full) <= maxWidth)
-        {
-            return full;
-        }
-
-        String ellipsis = "...";
-        int end = full.length();
-
-        while (end > 0 && this.getStringWidth(full.substring(0, end) + ellipsis) > maxWidth)
-        {
-            end--;
-        }
-
-        return full.substring(0, end) + ellipsis;
+        this.header().draw(ctx);
     }
 
     @Override
     protected void drawHoveredWidget(GuiContext ctx, int mouseX, int mouseY)
     {
         super.drawHoveredWidget(ctx, mouseX, mouseY);
-        String label = this.renderedRemoteLabel();
-
-        if (!label.isEmpty() && !label.equals(this.remoteLabel()) &&
-                GuiBase.isMouseOver(mouseX, mouseY, this.remoteLabelX(label), TOP, this.getStringWidth(label), this.fontHeight))
-        {
-            RenderUtils.drawHoverText(ctx, mouseX, mouseY, List.of(this.remoteLabel()));
-        }
-
-        String statusLine = this.renderedStatusLine();
-
-        if (!statusLine.equals(this.status.text()) &&
-                GuiBase.isMouseOver(mouseX, mouseY, this.getHistoryPanelVisibleLeftX(), this.getStatusLineY(),
-                        this.getStringWidth(statusLine), this.fontHeight))
-        {
-            RenderUtils.drawHoverText(ctx, mouseX, mouseY, List.of(this.status.text().split(java.util.regex.Pattern.quote("  |  "))));
-        }
+        this.header().drawHover(ctx, mouseX, mouseY);
     }
 
-    private String remoteLabel()
+    private LvcManagerHeader header()
     {
-        String value = this.remoteUrl == null || this.remoteUrl.isBlank()
-                ? StringUtils.translate("gitmatica.gui.label.lvc_project.remote_not_set")
-                : this.remoteUrl;
-        return StringUtils.translate("gitmatica.gui.label.lvc_project.remote", value);
-    }
-
-    private String renderedRemoteLabel()
-    {
-        String full = this.remoteLabel();
-        int available = this.getScreenWidth() - PANEL_MARGIN - LEFT - this.getStringWidth(this.getTitleString()) - REMOTE_LABEL_GAP;
-
-        if (this.getStringWidth(full) <= available)
-        {
-            return full;
-        }
-
-        for (int keep = full.length() - 1; keep > 0; keep--)
-        {
-            int head = keep / 2;
-            String candidate = full.substring(0, head) + "..." + full.substring(full.length() - (keep - head));
-
-            if (this.getStringWidth(candidate) <= available)
-            {
-                return candidate;
-            }
-        }
-
-        return "";
-    }
-
-    private int remoteLabelX(String label)
-    {
-        return this.getScreenWidth() - PANEL_MARGIN - this.getStringWidth(label);
+        return new LvcManagerHeader(this.remoteUrl, this.status.text(), this::getStringWidth, this.fontHeight,
+                LEFT + this.getStringWidth(this.getTitleString()), TOP, this.getScreenWidth() - PANEL_MARGIN,
+                this.getHistoryPanelVisibleLeftX(), this.getStatusLineY());
     }
 
     @Override
@@ -379,6 +310,22 @@ public class GuiLvcProjectManager
         }
 
         return button.getWidth() + BUTTON_ROW_GAP;
+    }
+
+    void selectUnsavedChanges()
+    {
+        this.unsavedChangesSelected = true;
+        this.getListWidget().clearCommitSelection();
+    }
+
+    boolean isUnsavedChangesSelected()
+    {
+        return this.unsavedChangesSelected;
+    }
+
+    void runProjectAction(GuiLvcProjectButtonType type)
+    {
+        this.controller.handleButton(type);
     }
 
     private boolean openVersionMenuAt(int mouseX, int mouseY)

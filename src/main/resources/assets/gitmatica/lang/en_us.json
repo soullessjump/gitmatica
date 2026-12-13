@@ -425,5 +425,6 @@
   "gitmatica.gui.button.lvc_project.version_menu.delete_latest": "Delete latest version",
   "gitmatica.gui.title.lvc_project.create_branch_at": "New branch from this version",
   "gitmatica.message.lvc_project.branch_created_at": "Created branch %s at %s. Switch to it with the branch dropdown.",
-  "gitmatica.message.lvc_project.version_id_copied": "Copied version ID %s"
+  "gitmatica.message.lvc_project.version_id_copied": "Copied version ID %s",
+  "gitmatica.gui.label.unsaved_changes_row": "Unsaved changes: %s  (right-click for actions)"
 }

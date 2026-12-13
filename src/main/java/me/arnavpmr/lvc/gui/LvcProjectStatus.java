@@ -30,6 +30,7 @@ final class LvcProjectStatus
 {
     private static final String SCAN_OPERATION = "LVC Status Scan";
     private static final String SEPARATOR = "  |  ";
+    static final String SEPARATOR_PATTERN = java.util.regex.Pattern.quote(SEPARATOR);
     private static final long RETRY_INTERVAL_MILLIS = 1000L;
 
     private final GuiLvcProjectManager gui;
@@ -96,6 +97,11 @@ final class LvcProjectStatus
 
     String text()
     {
+        return String.join(SEPARATOR, this.summaryLines());
+    }
+
+    List<String> summaryLines()
+    {
         List<String> parts = new ArrayList<>();
         parts.add(StringUtils.translate("gitmatica.gui.label.project_status.branch",
                 this.gui.detachedHead ? StringUtils.translate("gitmatica.gui.label.project_status.detached") : this.gui.headPointerName));
@@ -115,7 +121,7 @@ final class LvcProjectStatus
 
         parts.add(login.map(l -> StringUtils.translate("gitmatica.gui.label.project_status.github", l.login()))
                 .orElseGet(() -> StringUtils.translate("gitmatica.gui.label.project_status.github_signed_out")));
-        return String.join(SEPARATOR, parts);
+        return parts;
     }
 
     private String versionText()
@@ -138,7 +144,7 @@ final class LvcProjectStatus
         return shortId;
     }
 
-    private String changesText()
+    String changesText()
     {
         return switch (this.scanState)
         {

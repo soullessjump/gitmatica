@@ -425,5 +425,6 @@
   "gitmatica.gui.button.lvc_project.version_menu.delete_latest": "删除最新版本",
   "gitmatica.gui.title.lvc_project.create_branch_at": "从这个版本新建分支",
   "gitmatica.message.lvc_project.branch_created_at": "已在 %2$s 新建分支 %1$s。用分支下拉框切换到它。",
-  "gitmatica.message.lvc_project.version_id_copied": "已复制版本号 %s"
+  "gitmatica.message.lvc_project.version_id_copied": "已复制版本号 %s",
+  "gitmatica.gui.label.unsaved_changes_row": "未保存的改动：%s  (右键查看操作)"
 }
