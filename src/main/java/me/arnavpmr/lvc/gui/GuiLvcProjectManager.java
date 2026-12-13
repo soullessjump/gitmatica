@@ -18,6 +18,7 @@ import me.arnavpmr.lvc.gui.widgets.WidgetLvcCommitHistoryEntry;
 import me.arnavpmr.lvc.gui.widgets.WidgetLvcCommitHistoryList;
 import me.arnavpmr.lvc.gui.widgets.WidgetLvcCommitMetadataPanel;
 import me.arnavpmr.lvc.LvcReference;
+import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.GuiListBase;
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
@@ -25,6 +26,7 @@ import fi.dy.masa.malilib.gui.interfaces.IGuiIcon;
 import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
 import fi.dy.masa.malilib.interfaces.ICompletionListener;
 import fi.dy.masa.malilib.render.GuiContext;
+import fi.dy.masa.malilib.render.RenderUtils;
 import fi.dy.masa.malilib.util.StringUtils;
 
 public class GuiLvcProjectManager
@@ -46,6 +48,8 @@ public class GuiLvcProjectManager
     };
     private static final int PANEL_MARGIN = 10;
     private static final int TOP_BUTTON_Y = 28;
+    private static final int REMOTE_LABEL_GAP = 16;
+    private static final int REMOTE_LABEL_COLOR = 0xFFA0A0A0;
     private static final int BUTTON_ROW_GAP = 4;
     private static final int CONTENT_BUTTON_GAP = 8;
     private static final int SIDEBAR_METADATA_BUTTON_GAP = 8;
@@ -208,6 +212,68 @@ public class GuiLvcProjectManager
         }
 
         super.drawButtons(ctx, mouseX, mouseY, partialTicks);
+    }
+
+    @Override
+    protected void drawTitle(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    {
+        super.drawTitle(ctx, mouseX, mouseY, partialTicks);
+        String label = this.renderedRemoteLabel();
+
+        if (!label.isEmpty())
+        {
+            ctx.drawString(ctx.fontRenderer(), label, this.remoteLabelX(label), TOP, REMOTE_LABEL_COLOR, false);
+        }
+    }
+
+    @Override
+    protected void drawHoveredWidget(GuiContext ctx, int mouseX, int mouseY)
+    {
+        super.drawHoveredWidget(ctx, mouseX, mouseY);
+        String label = this.renderedRemoteLabel();
+
+        if (!label.isEmpty() && !label.equals(this.remoteLabel()) &&
+                GuiBase.isMouseOver(mouseX, mouseY, this.remoteLabelX(label), TOP, this.getStringWidth(label), this.fontHeight))
+        {
+            RenderUtils.drawHoverText(ctx, mouseX, mouseY, List.of(this.remoteLabel()));
+        }
+    }
+
+    private String remoteLabel()
+    {
+        String value = this.remoteUrl == null || this.remoteUrl.isBlank()
+                ? StringUtils.translate("gitmatica.gui.label.lvc_project.remote_not_set")
+                : this.remoteUrl;
+        return StringUtils.translate("gitmatica.gui.label.lvc_project.remote", value);
+    }
+
+    private String renderedRemoteLabel()
+    {
+        String full = this.remoteLabel();
+        int available = this.getScreenWidth() - PANEL_MARGIN - LEFT - this.getStringWidth(this.getTitleString()) - REMOTE_LABEL_GAP;
+
+        if (this.getStringWidth(full) <= available)
+        {
+            return full;
+        }
+
+        for (int keep = full.length() - 1; keep > 0; keep--)
+        {
+            int head = keep / 2;
+            String candidate = full.substring(0, head) + "..." + full.substring(full.length() - (keep - head));
+
+            if (this.getStringWidth(candidate) <= available)
+            {
+                return candidate;
+            }
+        }
+
+        return "";
+    }
+
+    private int remoteLabelX(String label)
+    {
+        return this.getScreenWidth() - PANEL_MARGIN - this.getStringWidth(label);
     }
 
     @Override
