@@ -2,6 +2,7 @@ package me.arnavpmr.lvc.gui;
 
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlay;
+import me.arnavpmr.lvc.overlay.LvcManualOriginMarkerRegistry;
 import me.arnavpmr.lvc.git.LvcGitRemoteOps;
 import me.arnavpmr.lvc.git.LvcGitHistoryOps;
 import me.arnavpmr.lvc.git.LvcGitBranchOps;
@@ -45,7 +46,6 @@ final class GuiLvcProjectController
 {
     private static final int COMMIT_DESCRIPTION_DISPLAY_LINES = 4;
     private static final int COMMIT_DESCRIPTION_MAX_LINES = 8;
-    private static final String LOAD_OVERLAY_OPERATION = "LVC Load Overlay";
     private static final String SEMANTIC_CHECKOUT_UNSUPPORTED_KEY = "gitmatica.error.lvc_project.semantic_checkout_restore_unimplemented";
 
     final GuiLvcProjectManager gui;
@@ -932,11 +932,13 @@ final class GuiLvcProjectController
 
     void loadTrackingOverlay()
     {
+        LvcManualOriginMarkerRegistry.refresh(this.gui.repositoryDirectory);
         this.scheduleSemanticTrackingOverlay(true, true, null);
     }
 
     private void loadTrackingOverlayAfterSoftLoad(String commitId)
     {
+        LvcManualOriginMarkerRegistry.refresh(this.gui.repositoryDirectory);
         this.scheduleSemanticTrackingOverlay(true, true, commitId);
     }
 
@@ -1023,7 +1025,7 @@ final class GuiLvcProjectController
             return;
         }
 
-        Optional<LvcOperationHandle> handle = LvcTaskRegistry.tryAcquireBackground(LOAD_OVERLAY_OPERATION, this.gui.repositoryDirectory);
+        Optional<LvcOperationHandle> handle = LvcTaskRegistry.tryAcquireBackground(LvcSemanticOverlayTask.OPERATION_NAME, this.gui.repositoryDirectory);
 
         if (handle.isEmpty())
         {
@@ -1074,7 +1076,7 @@ final class GuiLvcProjectController
 
     private boolean isOverlayLoadActiveForThisRepo()
     {
-        return LvcTaskRegistry.hasActiveBackgroundOperation(LOAD_OVERLAY_OPERATION, this.gui.repositoryDirectory);
+        return LvcTaskRegistry.hasActiveBackgroundOperation(LvcSemanticOverlayTask.OPERATION_NAME, this.gui.repositoryDirectory);
     }
 
     private void clearRefreshMarkerAfterOverlay()

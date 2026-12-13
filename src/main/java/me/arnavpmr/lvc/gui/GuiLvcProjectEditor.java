@@ -2,6 +2,8 @@ package me.arnavpmr.lvc.gui;
 
 import me.arnavpmr.lvc.semantic.LvcSemanticProjectEditor;
 import me.arnavpmr.lvc.semantic.LvcProjectEditorState;
+import me.arnavpmr.lvc.config.LvcConfigs;
+import me.arnavpmr.lvc.integration.litematica.selection.LvcSubRegionEditSession;
 import java.nio.file.Path;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -15,6 +17,8 @@ import me.arnavpmr.lvc.gui.widgets.WidgetLvcBlockPosEditor;
 import me.arnavpmr.lvc.gui.widgets.WidgetLvcProjectSubRegion;
 import me.arnavpmr.lvc.gui.widgets.WidgetLvcProjectSubRegionList;
 import me.arnavpmr.lvc.model.LvcManifest;
+import me.arnavpmr.lvc.overlay.LvcTrackingSubRegionSelection;
+import me.arnavpmr.lvc.overlay.LvcManualOriginMarkerRegistry;
 import me.arnavpmr.lvc.LvcReference;
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.gui.GuiMainMenu;
@@ -44,8 +48,9 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
     private static final int BUTTON_GROUP_GAP = 4;
     private static final int TEXT_FIELD_HEIGHT = 16;
     private static final int COORDINATE_TOP_Y = TOP - 5;
-    private static final int COORDINATE_GROUP_WIDTH = 168;
+    private static final int COORDINATE_GROUP_WIDTH = 100;
     private static final int COORDINATE_GROUP_LEFT_GAP = 16;
+    private static final int COORDINATE_GROUP_GAP = 10;
     private static final int TITLE_COLUMN_GAP = 8;
     private static final int TITLE_TOOLTIP_MAX_WIDTH = 220;
     private static final int TITLE_TOOLTIP_SCREEN_PADDING = 32;
@@ -54,16 +59,17 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
     private static final int ACTION_BUTTON_TOP_GAP = 4;
     private static final int STATUS_COLOR = 0xFFAAAAAA;
     private static final int ERROR_COLOR = 0xFFFF5555;
-    private static final int SUCCESS_COLOR = 0xFF55FF55;
     private static final int INPUT_FILL_COLOR = 0xE0000000;
     private static final int INPUT_OUTLINE_COLOR = 0xFF808080;
     private static final int READ_ONLY_TEXT_COLOR = 0xFFFFFFFF;
 
     private final Path repositoryDirectory;
+    private final LvcSubRegionEditorWorkflow subRegionWorkflow;
     private String projectName;
     @Nullable private LvcProjectEditorState state;
     @Nullable private WidgetLvcBlockPosEditor originEditor;
-    @Nullable private String selectedRegionId;
+    @Nullable private WidgetLvcBlockPosEditor manualOriginEditor;
+    @Nullable private String selectedRegionName;
     private String statusText = "";
     private int statusColor = STATUS_COLOR;
 
@@ -71,6 +77,7 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
     {
         super(MARGIN, TOP_Y + 128);
         this.repositoryDirectory = repositoryDirectory;
+        this.subRegionWorkflow = new LvcSubRegionEditorWorkflow(this, repositoryDirectory);
         this.projectName = projectName;
         this.title = StringUtils.translate("gitmatica.gui.title.lvc_project_editor", LvcReference.MOD_VERSION, projectName);
     }
@@ -79,6 +86,7 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
     public void initGui()
     {
         this.originEditor = null;
+        this.manualOriginEditor = null;
         this.refreshState();
         this.setListPosition(SUB_REGION_LIST_X, this.getSubRegionListY());
         super.initGui();
@@ -86,7 +94,7 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
         if (this.state != null)
         {
             this.createTopButtons();
-            this.createOriginEditor();
+            this.createOriginEditors();
         }
 
         this.createBottomButtons();
@@ -95,8 +103,8 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
     @Override
     protected WidgetLvcProjectSubRegionList createListWidget(int listX, int listY)
     {
-        List<LvcManifest.Region> regions = this.state != null ? this.state.regions() : List.of();
-        return new WidgetLvcProjectSubRegionList(listX, listY, this.getBrowserWidth(), this.getBrowserHeight(), regions, this, this);
+        return new WidgetLvcProjectSubRegionList(
+                listX, listY, this.getBrowserWidth(), this.getBrowserHeight(), this, this);
     }
 
     @Override
@@ -135,6 +143,11 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
         if (this.originEditor != null)
         {
             this.originEditor.blurIfOutside(click);
+        }
+
+        if (this.manualOriginEditor != null)
+        {
+            this.manualOriginEditor.blurIfOutside(click);
         }
 
         return super.onMouseClicked(click, doubleClick);
@@ -177,9 +190,10 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
     {
         int maxWidth = this.getScreenWidth() - LEFT - MARGIN;
 
-        if (this.state != null && this.worldOriginFitsProjectRow())
+        if (this.state != null && this.coordinateGroupsFitProjectRow())
         {
-            maxWidth = Math.min(maxWidth, this.getOriginGroupX() - LEFT - TITLE_COLUMN_GAP);
+            maxWidth = Math.min(maxWidth,
+                    this.getPlacementOriginGroupX() - LEFT - TITLE_COLUMN_GAP);
         }
 
         return Math.max(0, maxWidth);
@@ -193,8 +207,10 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
             this.projectName = this.state.projectName();
             this.title = StringUtils.translate("gitmatica.gui.title.lvc_project_editor", LvcReference.MOD_VERSION, this.projectName);
             this.ensureSelectedRegionExists();
-            LvcDiagnostics.debug("GuiLvcProjectEditor: ui state loaded repo='{}' project='{}' regions={} placementOrigin='{}'",
-                    this.repositoryDirectory, this.projectName, this.state.regions().size(), this.state.placementOrigin());
+            LvcDiagnostics.debug("GuiLvcProjectEditor: ui state loaded repo='{}' project='{}' regions={} placementOrigin='{}' manualOrigin='{}'",
+                    this.repositoryDirectory, this.projectName,
+                    this.state.regions().size(), this.state.placementOrigin(),
+                    this.state.manualOrigin());
         }
         catch (Exception e)
         {
@@ -209,22 +225,26 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
     {
         if (this.state == null)
         {
-            this.selectedRegionId = null;
+            this.selectRegion(null);
             return;
         }
 
-        if (this.selectedRegionId != null)
+        String selected = this.selectedRegionName != null ? this.selectedRegionName :
+                LvcTrackingSubRegionSelection.get(this.repositoryDirectory);
+
+        if (selected != null)
         {
             for (LvcManifest.Region region : this.state.regions())
             {
-                if (region.id().equals(this.selectedRegionId))
+                if (region.name().equals(selected))
                 {
+                    this.selectRegion(selected);
                     return;
                 }
             }
         }
 
-        this.selectedRegionId = this.state.regions().isEmpty() ? null : this.state.regions().get(0).id();
+        this.selectRegion(null);
     }
 
     private void createTopButtons()
@@ -239,7 +259,6 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
         y = this.getActionButtonY();
         x = TOP_BUTTON_X;
         x = this.createWrappedButton(x, y, TOP_BUTTON_X, this.getScreenWidth() - MARGIN, ButtonType.NEW_SUB_REGION);
-        x = this.createWrappedButton(x + BUTTON_GROUP_GAP, y, TOP_BUTTON_X, this.getScreenWidth() - MARGIN, ButtonType.SAVE_VERSION);
         this.createManualOriginButton(x + BUTTON_GROUP_GAP, y);
     }
 
@@ -259,16 +278,20 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
 
     private void createManualOriginButton(int x, int y)
     {
-        ButtonOnOff button = new ButtonOnOff(x, y, -1, false, "gitmatica.gui.button.lvc_project_editor.manual_origin", false);
-        button.setEnabled(false);
+        boolean visible = LvcConfigs.isManualOriginVisible(
+                this.repositoryDirectory);
+        ButtonOnOff button = new ButtonOnOff(
+                x, y, -1, false,
+                "gitmatica.gui.button.lvc_project_editor.manual_origin",
+                visible);
         this.addButton(button, new ButtonListener(this, ButtonType.MANUAL_ORIGIN));
     }
 
-    private void createOriginEditor()
+    private void createOriginEditors()
     {
         this.originEditor = this.addWidget(new WidgetLvcBlockPosEditor(
-                this.getOriginGroupX(),
-                this.getCoordinateGroupY(),
+                this.getPlacementOriginGroupX(),
+                this.getPlacementOriginGroupY(),
                 COORDINATE_GROUP_WIDTH,
                 StringUtils.translate("gitmatica.gui.label.lvc_project_editor.placement_origin"),
                 ButtonType.SET_ORIGIN_TO_PLAYER.getDisplayName(),
@@ -277,6 +300,22 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
                 () -> this.setErrorStatus(StringUtils.translate("gitmatica.error.lvc_project_editor.invalid_integer")),
                 this::setOriginToPlayer
         ));
+
+        this.manualOriginEditor = this.addWidget(new WidgetLvcBlockPosEditor(
+                this.getManualOriginGroupX(),
+                this.getManualOriginGroupY(),
+                COORDINATE_GROUP_WIDTH,
+                StringUtils.translate(
+                        "gitmatica.gui.label.lvc_project_editor.manual_origin"),
+                ButtonType.SET_ORIGIN_TO_PLAYER.getDisplayName(),
+                this.state.manualOrigin(),
+                this::updateManualOrigin,
+                () -> this.setErrorStatus(StringUtils.translate(
+                        "gitmatica.error.lvc_project_editor.invalid_integer")),
+                this::setManualOriginToPlayer
+        ));
+        this.manualOriginEditor.setEnabled(
+                LvcConfigs.isManualOriginVisible(this.repositoryDirectory));
     }
 
     private void createBottomButtons()
@@ -418,10 +457,65 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
         }
     }
 
-    private void setSavedStatus(String key)
+    private boolean updateManualOrigin(BlockPos origin)
     {
-        this.statusText = StringUtils.translate(key);
-        this.statusColor = SUCCESS_COLOR;
+        try
+        {
+            LvcSubRegionEditSession.discardManualOriginDraft(
+                    this.repositoryDirectory);
+            LvcSemanticProjectEditor.updateManualOriginFromWorld(
+                    this.repositoryDirectory, origin);
+            LvcManualOriginMarkerRegistry.refresh(this.repositoryDirectory);
+            this.refreshState();
+            this.clearStatus();
+            LvcDiagnostics.debug(
+                    "GuiLvcProjectEditor: manual origin saved repo='{}' origin='{}'",
+                    this.repositoryDirectory, origin);
+            return true;
+        }
+        catch (Exception e)
+        {
+            this.setErrorStatus(e.getMessage());
+            return false;
+        }
+    }
+
+    private void setManualOriginToPlayer()
+    {
+        Minecraft minecraft = Minecraft.getInstance();
+        Player player = minecraft.player;
+
+        if (player == null)
+        {
+            this.addMessage(MessageType.ERROR,
+                    "gitmatica.error.lvc_project.no_player");
+            return;
+        }
+
+        BlockPos origin = fi.dy.masa.malilib.util.position.PositionUtils
+                .getEntityBlockPos(player);
+
+        if (this.updateManualOrigin(origin) &&
+                this.manualOriginEditor != null)
+        {
+            this.manualOriginEditor.setValue(origin);
+        }
+    }
+
+    private void toggleManualOriginVisibility()
+    {
+        boolean visible = !LvcConfigs.isManualOriginVisible(
+                this.repositoryDirectory);
+        LvcConfigs.setManualOriginVisible(this.repositoryDirectory, visible);
+
+        if (!visible)
+        {
+            LvcSubRegionEditSession.discardManualOriginDraft(
+                    this.repositoryDirectory);
+        }
+
+        LvcManualOriginMarkerRegistry.refresh(this.repositoryDirectory);
+        this.initGui();
     }
 
     private void clearStatus()
@@ -446,24 +540,29 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
         return this.getScreenWidth() - MARGIN;
     }
 
-    private boolean worldOriginFitsProjectRow()
+    private boolean coordinateGroupsFitProjectRow()
     {
-        return this.getLeftControlsRightForOrigin(this.getProjectNameFieldBaseWidth()) + COORDINATE_GROUP_LEFT_GAP + COORDINATE_GROUP_WIDTH + MARGIN <= this.getScreenWidth();
+        return this.getLeftControlsRightForOrigin(
+                this.getProjectNameFieldBaseWidth()) +
+                COORDINATE_GROUP_LEFT_GAP +
+                this.getCoordinateGroupsWidth() + MARGIN <=
+                this.getScreenWidth();
     }
 
-    private int getCoordinateGroupY()
+    private boolean coordinateGroupsFitSideBySide()
     {
-        if (this.worldOriginFitsProjectRow())
-        {
-            return COORDINATE_TOP_Y;
-        }
-
-        return this.getActionButtonY() + BUTTON_HEIGHT + 8;
+        return FORM_X + this.getCoordinateGroupsWidth() + MARGIN <=
+                this.getScreenWidth();
     }
 
-    private int getOriginGroupX()
+    private int getCoordinateGroupsWidth()
     {
-        if (!this.worldOriginFitsProjectRow())
+        return COORDINATE_GROUP_WIDTH * 2 + COORDINATE_GROUP_GAP;
+    }
+
+    private int getPlacementOriginGroupX()
+    {
+        if (!this.coordinateGroupsFitProjectRow())
         {
             return FORM_X;
         }
@@ -471,9 +570,41 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
         return this.getLeftControlsRightForOrigin(this.getProjectNameFieldWidth()) + COORDINATE_GROUP_LEFT_GAP;
     }
 
+    private int getPlacementOriginGroupY()
+    {
+        return this.coordinateGroupsFitProjectRow()
+                ? COORDINATE_TOP_Y
+                : this.getActionButtonY() + BUTTON_HEIGHT + 8;
+    }
+
+    private int getManualOriginGroupX()
+    {
+        if (this.coordinateGroupsFitProjectRow() ||
+                this.coordinateGroupsFitSideBySide())
+        {
+            return this.getPlacementOriginGroupX() +
+                    COORDINATE_GROUP_WIDTH + COORDINATE_GROUP_GAP;
+        }
+
+        return FORM_X;
+    }
+
+    private int getManualOriginGroupY()
+    {
+        if (this.coordinateGroupsFitProjectRow() ||
+                this.coordinateGroupsFitSideBySide())
+        {
+            return this.getPlacementOriginGroupY();
+        }
+
+        return this.getPlacementOriginGroupY() +
+                WidgetLvcBlockPosEditor.DEFAULT_HEIGHT + 4;
+    }
+
     private int getCoordinateGroupsBottomY()
     {
-        return this.getCoordinateGroupY() + WidgetLvcBlockPosEditor.DEFAULT_HEIGHT;
+        return this.getManualOriginGroupY() +
+                WidgetLvcBlockPosEditor.DEFAULT_HEIGHT;
     }
 
     private int getSubRegionLabelY()
@@ -501,12 +632,13 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
     {
         int maxWidth = this.getProjectNameFieldBaseWidth();
 
-        if (!this.worldOriginFitsProjectRow())
+        if (!this.coordinateGroupsFitProjectRow())
         {
             return maxWidth;
         }
 
-        int availableRight = this.getScreenWidth() - MARGIN - COORDINATE_GROUP_LEFT_GAP - COORDINATE_GROUP_WIDTH;
+        int availableRight = this.getScreenWidth() - MARGIN -
+                COORDINATE_GROUP_LEFT_GAP - this.getCoordinateGroupsWidth();
         return Math.max(140, Math.min(maxWidth, availableRight - FORM_X));
     }
 
@@ -522,8 +654,6 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
         return TOP_BUTTON_X +
                 this.getButtonWidth(ButtonType.NEW_SUB_REGION) +
                 BUTTON_GROUP_GAP +
-                this.getButtonWidth(ButtonType.SAVE_VERSION) +
-                BUTTON_GROUP_GAP +
                 this.getButtonWidth(ButtonType.MANUAL_ORIGIN) / 2;
     }
 
@@ -538,7 +668,8 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
 
     private int getActionButtonGroupWidth()
     {
-        return this.getButtonWidth(ButtonType.NEW_SUB_REGION) + BUTTON_GROUP_GAP + this.getButtonWidth(ButtonType.SAVE_VERSION) + BUTTON_GROUP_GAP + this.getButtonWidth(ButtonType.MANUAL_ORIGIN);
+        return this.getButtonWidth(ButtonType.NEW_SUB_REGION) + BUTTON_GROUP_GAP +
+                this.getButtonWidth(ButtonType.MANUAL_ORIGIN);
     }
 
     private int getSelectionButtonGroupWidth()
@@ -567,15 +698,53 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
     }
 
     @Nullable
-    public String getSelectedRegionId()
+    public String getSelectedRegionName()
     {
-        return this.selectedRegionId;
+        return this.selectedRegionName;
     }
 
     @Override
     public void onSelectionChange(LvcManifest.Region entry)
     {
-        this.selectedRegionId = entry.id();
+        this.selectRegion(entry != null && !entry.name().equals(this.selectedRegionName) ? entry.name() : null);
+    }
+
+    @Nullable
+    LvcProjectEditorState getEditorState()
+    {
+        return this.state;
+    }
+
+    String getProjectName()
+    {
+        return this.projectName;
+    }
+
+    public List<LvcManifest.Region> getRegions()
+    {
+        return this.state != null ? this.state.regions() : List.of();
+    }
+
+    void selectRegion(@Nullable String regionName)
+    {
+        if (regionName != null)
+        {
+            LvcSubRegionEditSession.discardManualOriginDraft(
+                    this.repositoryDirectory);
+        }
+
+        this.selectedRegionName = regionName;
+        LvcTrackingSubRegionSelection.set(this.repositoryDirectory, regionName);
+    }
+
+    public void openRegionEditor(LvcManifest.Region region)
+    {
+        this.subRegionWorkflow.openRegionEditor(region);
+    }
+
+    public void confirmDeleteRegion(LvcManifest.Region region)
+    {
+        this.subRegionWorkflow.confirmDeleteRegion(region);
     }
 
     private enum ButtonType
@@ -583,7 +752,6 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
         CHANGE_SELECTION_MODE("litematica.gui.button.area_editor.change_selection_mode"),
         CHANGE_CORNER_MODE("litematica.gui.button.area_editor.change_corner_mode"),
         NEW_SUB_REGION("gitmatica.gui.button.lvc_project_editor.new_sub_region"),
-        SAVE_VERSION("gitmatica.gui.button.lvc_project.save_version"),
         MANUAL_ORIGIN("gitmatica.gui.button.lvc_project_editor.manual_origin"),
         SET_ORIGIN_TO_PLAYER("litematica.gui.button.move_to_player"),
         ANALYZE_AREA("litematica.gui.button.area_editor.analyze_area"),
@@ -611,7 +779,9 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
 
             if (this == MANUAL_ORIGIN)
             {
-                return StringUtils.translate(this.translationKey, StringUtils.translate("malilib.gui.label_colored.off"));
+                return StringUtils.translate(
+                        this.translationKey,
+                        StringUtils.translate("malilib.gui.label_colored.off"));
             }
 
             return StringUtils.translate(this.translationKey);
@@ -619,11 +789,7 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
 
         private boolean isEnabled()
         {
-            return this != CHANGE_SELECTION_MODE &&
-                    this != CHANGE_CORNER_MODE &&
-                    this != NEW_SUB_REGION &&
-                    this != SAVE_VERSION &&
-                    this != ANALYZE_AREA;
+            return this != CHANGE_SELECTION_MODE;
         }
     }
 
@@ -634,8 +800,16 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
         {
             switch (this.type)
             {
+                case NEW_SUB_REGION -> this.gui.subRegionWorkflow.promptNewRegion();
+                case ANALYZE_AREA -> this.gui.subRegionWorkflow.analyzeArea();
                 case SET_ORIGIN_TO_PLAYER -> this.gui.setOriginToPlayer();
-                case MANUAL_ORIGIN -> this.gui.setSavedStatus("gitmatica.message.lvc_project_editor.metadata_locked");
+                case CHANGE_CORNER_MODE ->
+                {
+                    Configs.Generic.SELECTION_CORNERS_MODE.setOptionListValue(
+                            Configs.Generic.SELECTION_CORNERS_MODE.getOptionListValue().cycle(false));
+                    this.gui.initGui();
+                }
+                case MANUAL_ORIGIN -> this.gui.toggleManualOriginVisibility();
                 case PROJECT_MANAGER -> this.gui.openProjectManager();
                 case LITEMATICA_MENU -> this.gui.openLitematicaMenu();
                 default ->

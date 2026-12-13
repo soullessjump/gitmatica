@@ -5,10 +5,8 @@ import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 import net.minecraft.core.BlockPos;
 import me.arnavpmr.lvc.LvcUserActionException;
 import me.arnavpmr.lvc.model.LvcManifest;
@@ -23,9 +21,14 @@ public final class LvcSemanticProjectEditor
     public static LvcProjectEditorState readState(Path repositoryDirectory) throws IOException
     {
         ActiveSemanticProject project = readActiveProject(repositoryDirectory);
+        BlockPos placementOrigin = blockPosFromList(project.placement().origin());
+        BlockPos manualOrigin = addExact(
+                placementOrigin,
+                blockPosFromList(project.site().manualOrigin()));
         return new LvcProjectEditorState(
                 project.manifest().name(),
-                blockPosFromList(project.placement().origin()),
+                placementOrigin,
+                manualOrigin,
                 project.site().regions()
         );
     }
@@ -61,9 +64,49 @@ public final class LvcSemanticProjectEditor
         return true;
     }
 
-    public static void updateRegion(Path repositoryDirectory, String regionId, String name, BlockPos min, BlockPos size) throws IOException
+    public static boolean updateManualOrigin(
+            Path repositoryDirectory,
+            BlockPos relativeOrigin) throws IOException
     {
-        Objects.requireNonNull(regionId, "regionId");
+        Objects.requireNonNull(relativeOrigin, "relativeOrigin");
+        ActiveSemanticProject project = readActiveProject(repositoryDirectory);
+        return updateManualOrigin(repositoryDirectory, project, relativeOrigin);
+    }
+
+    public static boolean updateManualOriginFromWorld(
+            Path repositoryDirectory,
+            BlockPos worldOrigin) throws IOException
+    {
+        Objects.requireNonNull(worldOrigin, "worldOrigin");
+        ActiveSemanticProject project = readActiveProject(repositoryDirectory);
+        BlockPos placementOrigin = blockPosFromList(project.placement().origin());
+        BlockPos relativeOrigin = subtractExact(worldOrigin, placementOrigin);
+        return updateManualOrigin(repositoryDirectory, project, relativeOrigin);
+    }
+
+    private static boolean updateManualOrigin(
+            Path repositoryDirectory,
+            ActiveSemanticProject project,
+            BlockPos relativeOrigin) throws IOException
+    {
+        List<Integer> coordinates = blockPosToList(relativeOrigin);
+
+        if (project.site().manualOrigin().equals(coordinates))
+        {
+            return false;
+        }
+
+        LvcManifest updatedManifest = project.manifest().withSiteManualOrigin(
+                project.siteId(), coordinates);
+        LvcSemanticRepository.writeVersionedProjectFiles(
+                repositoryDirectory, updatedManifest);
+        return true;
+    }
+
+    public static void updateRegionDefinition(Path repositoryDirectory, String currentName,
+                                              String name, BlockPos min, BlockPos size) throws IOException
+    {
+        Objects.requireNonNull(currentName, "currentName");
         Objects.requireNonNull(name, "name");
         Objects.requireNonNull(min, "min");
         Objects.requireNonNull(size, "size");
@@ -74,14 +117,16 @@ public final class LvcSemanticProjectEditor
         }
 
         ActiveSemanticProject project = readActiveProject(repositoryDirectory);
+        String normalizedName = name.trim();
+        validateUniqueRegionName(project.site().regions(), currentName, normalizedName);
         List<LvcManifest.Region> regions = new ArrayList<>(project.site().regions().size());
         boolean replaced = false;
 
         for (LvcManifest.Region region : project.site().regions())
         {
-            if (region.id().equals(regionId))
+            if (region.name().equals(currentName))
             {
-                regions.add(new LvcManifest.Region(region.id(), name.trim(), blockPosToList(min), blockPosToList(size)));
+                regions.add(new LvcManifest.Region(normalizedName, blockPosToList(min), blockPosToList(size)));
                 replaced = true;
             }
             else
@@ -92,7 +137,7 @@ public final class LvcSemanticProjectEditor
 
         if (!replaced)
         {
-            throw new IOException("Unknown LVC region id: " + regionId);
+            throw new IOException("Unknown LVC sub-region name: " + currentName);
         }
 
         writeRegions(repositoryDirectory, project, regions);
@@ -110,15 +155,8 @@ public final class LvcSemanticProjectEditor
         }
 
         ActiveSemanticProject project = readActiveProject(repositoryDirectory);
-        Set<String> usedRegionIds = new HashSet<>();
-
-        for (LvcManifest.Region region : project.site().regions())
-        {
-            usedRegionIds.add(region.id());
-        }
-
+        validateUniqueRegionName(project.site().regions(), null, name);
         LvcManifest.Region region = new LvcManifest.Region(
-                uniqueRegionId(name, usedRegionIds),
                 name.trim(),
                 blockPosToList(min),
                 blockPosToList(size)
@@ -129,9 +167,9 @@ public final class LvcSemanticProjectEditor
         return region;
     }
 
-    public static void deleteRegion(Path repositoryDirectory, String regionId) throws IOException
+    public static void deleteRegion(Path repositoryDirectory, String name) throws IOException
     {
-        Objects.requireNonNull(regionId, "regionId");
+        Objects.requireNonNull(name, "name");
 
         ActiveSemanticProject project = readActiveProject(repositoryDirectory);
 
@@ -145,7 +183,7 @@ public final class LvcSemanticProjectEditor
 
         for (LvcManifest.Region region : project.site().regions())
         {
-            if (region.id().equals(regionId))
+            if (region.name().equals(name))
             {
                 removed = true;
             }
@@ -157,7 +195,7 @@ public final class LvcSemanticProjectEditor
 
         if (!removed)
         {
-            throw new IOException("Unknown LVC region id: " + regionId);
+            throw new IOException("Unknown LVC sub-region name: " + name);
         }
 
         writeRegions(repositoryDirectory, project, regions);
@@ -195,6 +233,20 @@ public final class LvcSemanticProjectEditor
         }
     }
 
+    private static void validateUniqueRegionName(List<LvcManifest.Region> regions,
+                                                 String editedRegionName, String name)
+    {
+        String normalizedName = name.trim();
+
+        for (LvcManifest.Region region : regions)
+        {
+            if (!region.name().equals(editedRegionName) && region.name().equals(normalizedName))
+            {
+                throw new IllegalArgumentException("LVC sub-region names must be unique: " + normalizedName);
+            }
+        }
+    }
+
     private static List<Integer> blockPosToList(BlockPos pos)
     {
         return List.of(pos.getX(), pos.getY(), pos.getZ());
@@ -210,25 +262,35 @@ public final class LvcSemanticProjectEditor
         return new BlockPos(values.get(0), values.get(1), values.get(2));
     }
 
-    private static String uniqueRegionId(String name, Set<String> usedIds)
+    private static BlockPos addExact(BlockPos left, BlockPos right)
     {
-        String base = name == null ? "" : name.trim().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9_-]+", "_");
-
-        if (base.isBlank())
+        try
         {
-            base = "region";
+            return new BlockPos(
+                    Math.addExact(left.getX(), right.getX()),
+                    Math.addExact(left.getY(), right.getY()),
+                    Math.addExact(left.getZ(), right.getZ()));
         }
-
-        String candidate = base;
-        int index = 2;
-
-        while (!usedIds.add(candidate))
+        catch (ArithmeticException e)
         {
-            candidate = base + "_" + index;
-            index++;
+            throw new IllegalArgumentException("LVC manual origin exceeds the supported coordinate range", e);
         }
+    }
 
-        return candidate;
+    private static BlockPos subtractExact(BlockPos left, BlockPos right)
+    {
+        try
+        {
+            return new BlockPos(
+                    Math.subtractExact(left.getX(), right.getX()),
+                    Math.subtractExact(left.getY(), right.getY()),
+                    Math.subtractExact(left.getZ(), right.getZ()));
+        }
+        catch (ArithmeticException e)
+        {
+            throw new IllegalArgumentException(
+                    "LVC manual origin exceeds the supported coordinate range", e);
+        }
     }
 
     private record ActiveSemanticProject(LvcManifest manifest, String siteId,

@@ -3,6 +3,7 @@ package me.arnavpmr.lvc.integration.litematica;
 import fi.dy.masa.malilib.config.ConfigManager;
 import fi.dy.masa.malilib.event.InputEventHandler;
 import fi.dy.masa.malilib.event.RenderEventHandler;
+import fi.dy.masa.malilib.event.TickHandler;
 import fi.dy.masa.malilib.event.WorldLoadHandler;
 import fi.dy.masa.malilib.interfaces.IInitializationHandler;
 import fi.dy.masa.malilib.registry.Registry;
@@ -14,6 +15,8 @@ import me.arnavpmr.lvc.config.LvcKeyCallbacks;
 import me.arnavpmr.lvc.git.LvcGitRemoteOps;
 import me.arnavpmr.lvc.git.auth.LvcGitHubAuth;
 import me.arnavpmr.lvc.gui.GuiLvcConfigs;
+import me.arnavpmr.lvc.overlay.LvcPersistedStructuralDiffRestorer;
+import me.arnavpmr.lvc.overlay.LvcSubRegionStructuralDiffRegistry;
 import me.arnavpmr.lvc.storage.LvcRepository;
 
 /**
@@ -36,7 +39,10 @@ public final class GitmaticaInitialization implements IInitializationHandler
         LvcKeyCallbacks.init();
 
         RenderEventHandler.getInstance().registerInGameGuiRenderer(new GitmaticaHudRenderer());
-
+        TickHandler.getInstance().registerClientTickHandler(
+                LvcSubRegionStructuralDiffRegistry::onClientTick);
+        TickHandler.getInstance().registerClientTickHandler(
+                LvcPersistedStructuralDiffRestorer::onClientTick);
         GitmaticaWorldLoadListener worldLoadListener = new GitmaticaWorldLoadListener();
         WorldLoadHandler.getInstance().registerWorldLoadPreHandler(worldLoadListener);
         WorldLoadHandler.getInstance().registerWorldLoadPostHandler(worldLoadListener);

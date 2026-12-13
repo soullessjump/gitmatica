@@ -5,6 +5,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.Level;
 import me.arnavpmr.lvc.LvcDiagnostics;
 import me.arnavpmr.lvc.LvcFriendlyErrors.Operation;
+import me.arnavpmr.lvc.integration.litematica.selection.LvcSubRegionEditSession;
+import me.arnavpmr.lvc.overlay.LvcManualOriginMarkerRegistry;
 import me.arnavpmr.lvc.task.LvcOperationHandle;
 import me.arnavpmr.lvc.task.LvcRemoteServerApplyTask;
 import me.arnavpmr.lvc.task.LvcSemanticClearTask;
@@ -167,7 +169,8 @@ final class LvcAreaWorkflow
                 LvcTaskCallbacks.of(
                         result ->
                         {
-                            controller.refreshTrackingOverlayAfterWorldMutation();
+                            refreshTrackingOverlayAfterDiscard(
+                                    controller, result.regionDefinitionsChanged());
 
                             if (!result.discarded())
                             {
@@ -211,7 +214,8 @@ final class LvcAreaWorkflow
                 LvcTaskCallbacks.of(
                         result ->
                         {
-                            controller.refreshTrackingOverlayAfterWorldMutation();
+                            refreshTrackingOverlayAfterDiscard(
+                                    controller, result.regionDefinitionsChanged());
                             controller.gui.initGui();
                             LvcGuiMessages.show(MessageType.SUCCESS, "gitmatica.message.lvc_project.discarded_changes",
                                     LvcOperationCoordinator.regionCountText(result.regionCount()));
@@ -222,6 +226,24 @@ final class LvcAreaWorkflow
                 )
         );
         LvcTaskScheduling.scheduleClient(task);
+    }
+
+    private static void refreshTrackingOverlayAfterDiscard(
+            GuiLvcProjectController controller, boolean regionDefinitionsChanged)
+    {
+        LvcSubRegionEditSession.discardManualOriginDraft(
+                controller.gui.repositoryDirectory);
+
+        if (regionDefinitionsChanged)
+        {
+            controller.loadTrackingOverlay();
+        }
+        else
+        {
+            controller.refreshTrackingOverlayAfterWorldMutation();
+            LvcManualOriginMarkerRegistry.refresh(
+                    controller.gui.repositoryDirectory);
+        }
     }
 
     private static void openDiscardConfirm(GuiLvcProjectController controller, Runnable confirmed)

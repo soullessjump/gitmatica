@@ -13,17 +13,41 @@ import fi.dy.masa.malilib.hotkeys.IKeybind;
 import fi.dy.masa.malilib.hotkeys.KeyAction;
 import me.arnavpmr.lvc.LvcDiagnostics;
 import me.arnavpmr.lvc.gui.GuiLvcChangeViewer;
+import me.arnavpmr.lvc.gui.GuiLvcProjectEditor;
+import me.arnavpmr.lvc.integration.litematica.selection.LvcSubRegionEditSession;
+import me.arnavpmr.lvc.integration.litematica.tool.LvcToolModes;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
 
 @Mixin(targets = "fi.dy.masa.litematica.event.KeyCallbacks$KeyCallbackHotkeys")
 abstract class MixinKeyCallbackHotkeys
 {
     @Inject(method = "onKeyAction", at = @At("HEAD"), cancellable = true)
-    private void gitmatica$openChangeViewerForTrackingPlacement(
+    private void gitmatica$handleTrackingHotkeys(
             KeyAction action,
             IKeybind key,
             CallbackInfoReturnable<Boolean> callbackInfo)
     {
+        if (LvcToolModes.isEditProjectActive() &&
+                key == Hotkeys.EXECUTE_OPERATION.getKeybind())
+        {
+            if (fi.dy.masa.malilib.util.GuiUtils.getCurrentScreen() instanceof
+                    GuiLvcProjectEditor ||
+                    (LvcSubRegionEditSession.canApplyCurrentEdit() &&
+                     LvcSubRegionEditSession.applyCurrentEdit()))
+            {
+                callbackInfo.setReturnValue(true);
+                return;
+            }
+        }
+
+        if (LvcToolModes.isEditProjectActive() &&
+                key == Hotkeys.TOOL_SELECT_ELEMENTS.getKeybind() &&
+                LvcSubRegionEditSession.selectOtherTargetAtCrosshair(200))
+        {
+            callbackInfo.setReturnValue(true);
+            return;
+        }
+
         if (key != Hotkeys.OPEN_GUI_SCHEMATIC_VERIFIER.getKeybind())
         {
             return;

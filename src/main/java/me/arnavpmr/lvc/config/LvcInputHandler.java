@@ -34,4 +34,5 @@ public final class LvcInputHandler implements IKeybindProvider
         manager.addHotkeysForCategory(LvcReference.MOD_NAME,
                 LvcReference.MOD_ID + ".hotkeys.category.project", LvcHotkeys.HOTKEY_LIST);
     }
+
 }

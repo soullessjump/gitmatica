@@ -1,6 +1,8 @@
 package me.arnavpmr.lvc.mixin.render;
 
+import java.util.List;
 import javax.annotation.Nullable;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -17,6 +19,7 @@ import net.minecraft.world.phys.Vec3;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.render.schematic.BlockModelRendererSchematic;
 import fi.dy.masa.litematica.render.schematic.ChunkMeshDataSchematic;
+import fi.dy.masa.litematica.render.schematic.ChunkCacheSchematic;
 import fi.dy.masa.litematica.render.schematic.ChunkRenderDataSchematic;
 import fi.dy.masa.litematica.render.schematic.ChunkRenderDispatcherBuffers;
 import fi.dy.masa.litematica.render.schematic.ChunkRendererSchematicVbo;
@@ -27,7 +30,9 @@ import fi.dy.masa.litematica.schematic.placement.SchematicPlacementManager.Place
 import fi.dy.masa.litematica.schematic.verifier.SchematicVerifier;
 import fi.dy.masa.litematica.util.OverlayType;
 import fi.dy.masa.malilib.util.data.Color4f;
+import fi.dy.masa.malilib.util.position.IntBoundingBox;
 import me.arnavpmr.lvc.integration.litematica.verifier.GitmaticaVerifiers;
+import me.arnavpmr.lvc.overlay.LvcSubRegionStructuralDiffRegistry;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
 
 /**
@@ -41,6 +46,9 @@ abstract class MixinChunkRendererSchematicVbo
     private static final ThreadLocal<RenderContext> GITMATICA$RENDER_CONTEXT =
             new ThreadLocal<>();
 
+    @Shadow @Final protected List<IntBoundingBox> boxes;
+    @Shadow @Final protected BlockPos.MutableBlockPos position;
+
     @Shadow
     protected abstract OverlayType getOverlayType(
             BlockState schematicState, BlockState clientState);
@@ -50,6 +58,18 @@ abstract class MixinChunkRendererSchematicVbo
     protected static Color4f getOverlayColor(OverlayType overlayType)
     {
         throw new AssertionError();
+    }
+
+    @Inject(method = "rebuildWorldView", at = @At("TAIL"))
+    private void gitmatica$includeRetiredStructuralCoverage(CallbackInfo callbackInfo)
+    {
+        synchronized (this.boxes)
+        {
+            this.boxes.addAll(
+                    LvcSubRegionStructuralDiffRegistry.retiredBoxesInChunk(
+                            this.position.getX() >> 4,
+                            this.position.getZ() >> 4));
+        }
     }
 
     @Inject(method = "renderBlocksAndOverlay", at = @At("HEAD"))
@@ -89,15 +109,43 @@ abstract class MixinChunkRendererSchematicVbo
             at = @At(
                     value = "INVOKE",
                     target = "Lfi/dy/masa/litematica/render/schematic/ChunkRendererSchematicVbo;getOverlayType(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;)Lfi/dy/masa/litematica/util/OverlayType;"))
-    private OverlayType gitmatica$inventoryMismatchOverlay(
+    private OverlayType gitmatica$semanticOverlayType(
             ChunkRendererSchematicVbo renderer,
             BlockState schematicState,
             BlockState clientState)
     {
         RenderContext context = GITMATICA$RENDER_CONTEXT.get();
-        return context != null && context.inventoryMismatch()
-                ? OverlayType.WRONG_STATE
-                : this.getOverlayType(schematicState, clientState);
+
+        if (context != null)
+        {
+            if (context.inventoryMismatch())
+            {
+                return OverlayType.WRONG_STATE;
+            }
+
+            if (context.retiredState() != null)
+            {
+                return OverlayType.MISSING;
+            }
+        }
+
+        return this.getOverlayType(schematicState, clientState);
+    }
+
+    @Redirect(
+            method = "renderBlocksAndOverlay",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lfi/dy/masa/litematica/render/schematic/ChunkCacheSchematic;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;",
+                    ordinal = 0))
+    private BlockState gitmatica$retiredHeadState(
+            ChunkCacheSchematic world,
+            BlockPos position)
+    {
+        RenderContext context = GITMATICA$RENDER_CONTEXT.get();
+        return context != null && context.retiredState() != null
+                ? context.retiredState()
+                : world.getBlockState(position);
     }
 
     @Redirect(
@@ -123,7 +171,9 @@ abstract class MixinChunkRendererSchematicVbo
     @Unique
     private RenderContext gitmatica$contextAt(BlockPos position)
     {
-        boolean tracking = false;
+        BlockState retiredState =
+                LvcSubRegionStructuralDiffRegistry.retiredStateAt(position);
+        boolean tracking = retiredState != null;
         boolean inventoryMismatch = false;
 
         for (PlacementPart part : DataManager.getSchematicPlacementManager()
@@ -145,11 +195,14 @@ abstract class MixinChunkRendererSchematicVbo
             }
         }
 
-        return new RenderContext(tracking, inventoryMismatch);
+        return new RenderContext(tracking, inventoryMismatch, retiredState);
     }
 
     @Unique
-    private record RenderContext(boolean trackingOverlay, boolean inventoryMismatch)
+    private record RenderContext(
+            boolean trackingOverlay,
+            boolean inventoryMismatch,
+            @Nullable BlockState retiredState)
     {
     }
 }
