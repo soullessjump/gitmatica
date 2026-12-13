@@ -6,6 +6,7 @@ import me.arnavpmr.lvc.git.LvcGitHistoryOps;
 import me.arnavpmr.lvc.git.LvcGitBranchOps;
 import me.arnavpmr.lvc.git.LvcCommitInfo;
 import java.nio.file.Path;
+import org.lwjgl.glfw.GLFW;
 import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
@@ -54,6 +55,7 @@ public class GuiLvcProjectManager
     private static final int REMOTE_LABEL_COLOR = 0xFFA0A0A0;
     private static final int PRIMARY_OUTLINE_COLOR = 0xFF55CC55;
     private static final int STATUS_LINE_HEIGHT = 10;
+    private static final int CONTEXT_MENU_ANCHOR_OFFSET = 4;
     private static final int STATUS_LINE_GAP = 6;
     private static final int STATUS_LINE_COLOR = 0xFFC0C0C0;
     private static final int BUTTON_ROW_GAP = 4;
@@ -73,6 +75,7 @@ public class GuiLvcProjectManager
     List<String> branchNames = List.of(LvcGitBranchOps.DEFAULT_BRANCH);
     @Nullable private WidgetLvcActionMenu<?> actionMenu;
     @Nullable private ButtonGeneric actionMenuAnchor;
+    private boolean contextMenuOpen;
     @Nullable private ButtonGeneric saveButton;
     @Nullable private ButtonGeneric moreButton;
     @Nullable private WidgetLvcBranchControls branchControls;
@@ -191,6 +194,12 @@ public class GuiLvcProjectManager
     @Override
     public boolean onMouseClicked(MouseButtonEvent click, boolean doubleClick)
     {
+        if (this.actionMenu == null && click.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT &&
+                this.openVersionMenuAt((int) click.x(), (int) click.y()))
+        {
+            return true;
+        }
+
         if (this.actionMenu != null)
         {
             int mouseX = (int) click.x();
@@ -201,7 +210,8 @@ public class GuiLvcProjectManager
                 return this.actionMenu.onMouseClicked(click, doubleClick);
             }
 
-            boolean overBranchDropdown = this.actionMenuAnchor == null && this.isMouseOverBranchDropdownButton(mouseX, mouseY);
+            boolean overBranchDropdown = this.actionMenuAnchor == null && !this.contextMenuOpen &&
+                this.isMouseOverBranchDropdownButton(mouseX, mouseY);
             this.closeActionMenu();
 
             if (!overBranchDropdown)
@@ -371,6 +381,37 @@ public class GuiLvcProjectManager
         return button.getWidth() + BUTTON_ROW_GAP;
     }
 
+    private boolean openVersionMenuAt(int mouseX, int mouseY)
+    {
+        WidgetLvcCommitHistoryList historyList = this.getListWidget();
+        LvcCommitInfo commit = historyList != null ? historyList.entryAt(mouseX, mouseY) : null;
+
+        if (commit == null)
+        {
+            return false;
+        }
+
+        historyList.selectCommit(commit);
+        this.openContextMenu(mouseX, mouseY, LvcVersionMenuAction.entries(this.canUndoCommit(commit)),
+                action -> action.run(this.controller, commit));
+        return true;
+    }
+
+    <T> void openContextMenu(int mouseX, int mouseY, List<WidgetLvcActionMenu.Entry<T>> entries, java.util.function.Consumer<T> handler)
+    {
+        this.blurBranchOverlayInputs();
+        this.closeBranchDropdown();
+        this.actionMenu = new WidgetLvcActionMenu<>(mouseX, mouseY - CONTEXT_MENU_ANCHOR_OFFSET, 0, 0,
+                this.getScreenWidth(), this.getScreenHeight(), entries,
+                value ->
+                {
+                    this.closeActionMenu();
+                    handler.accept(value);
+                });
+        this.actionMenuAnchor = null;
+        this.contextMenuOpen = true;
+    }
+
     private void toggleMoreMenu()
     {
         ButtonGeneric anchor = this.moreButton;
@@ -429,6 +470,7 @@ public class GuiLvcProjectManager
     void closeActionMenu()
     {
         this.actionMenu = null;
+        this.contextMenuOpen = false;
         this.actionMenuAnchor = null;
     }
 

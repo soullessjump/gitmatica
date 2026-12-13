@@ -416,5 +416,14 @@
   "gitmatica.gui.label.project_status.remote_no_branch": "远程没有此分支",
   "gitmatica.gui.label.project_status.remote": "领先 %s / 落后 %s",
   "gitmatica.gui.label.project_status.github": "GitHub：%s",
-  "gitmatica.gui.label.project_status.github_signed_out": "GitHub：未登录"
+  "gitmatica.gui.label.project_status.github_signed_out": "GitHub：未登录",
+  "gitmatica.gui.button.lvc_project.version_menu.load": "加载这个版本",
+  "gitmatica.gui.button.lvc_project.version_menu.soft_load": "只加载追踪(不改世界)",
+  "gitmatica.gui.button.lvc_project.version_menu.export": "导出为 .litematic",
+  "gitmatica.gui.button.lvc_project.version_menu.branch_here": "从这里新建分支",
+  "gitmatica.gui.button.lvc_project.version_menu.copy_id": "复制版本号",
+  "gitmatica.gui.button.lvc_project.version_menu.delete_latest": "删除最新版本",
+  "gitmatica.gui.title.lvc_project.create_branch_at": "从这个版本新建分支",
+  "gitmatica.message.lvc_project.branch_created_at": "已在 %2$s 新建分支 %1$s。用分支下拉框切换到它。",
+  "gitmatica.message.lvc_project.version_id_copied": "已复制版本号 %s"
 }

@@ -416,5 +416,14 @@
   "gitmatica.gui.label.project_status.remote_no_branch": "Branch not on remote",
   "gitmatica.gui.label.project_status.remote": "Ahead %s / behind %s",
   "gitmatica.gui.label.project_status.github": "GitHub: %s",
-  "gitmatica.gui.label.project_status.github_signed_out": "GitHub: not signed in"
+  "gitmatica.gui.label.project_status.github_signed_out": "GitHub: not signed in",
+  "gitmatica.gui.button.lvc_project.version_menu.load": "Load this version",
+  "gitmatica.gui.button.lvc_project.version_menu.soft_load": "Load tracking only (world unchanged)",
+  "gitmatica.gui.button.lvc_project.version_menu.export": "Export as .litematic",
+  "gitmatica.gui.button.lvc_project.version_menu.branch_here": "New branch from here",
+  "gitmatica.gui.button.lvc_project.version_menu.copy_id": "Copy version ID",
+  "gitmatica.gui.button.lvc_project.version_menu.delete_latest": "Delete latest version",
+  "gitmatica.gui.title.lvc_project.create_branch_at": "New branch from this version",
+  "gitmatica.message.lvc_project.branch_created_at": "Created branch %s at %s. Switch to it with the branch dropdown.",
+  "gitmatica.message.lvc_project.version_id_copied": "Copied version ID %s"
 }

@@ -25,6 +25,7 @@ final class LvcBranchIntegrationTest
     static void runAll() throws Exception
     {
         IntegrationTestSupport.run("commit history remains scoped to the branch after checkout", LvcBranchIntegrationTest::commitHistoryRemainsScopedToBranchAfterCheckout);
+        IntegrationTestSupport.run("a branch can be created at an older version without switching", LvcBranchIntegrationTest::branchCanBeCreatedAtOlderVersion);
         IntegrationTestSupport.run("head commit detection compares resolved Git commits", LvcBranchIntegrationTest::headCommitDetectionComparesResolvedGitCommits);
         IntegrationTestSupport.run("head pointer name shows branch or detached commit", LvcBranchIntegrationTest::headPointerNameShowsBranchOrDetachedCommit);
         IntegrationTestSupport.run("detached head at branch tip can reattach without restore", LvcBranchIntegrationTest::detachedHeadAtBranchTipCanReattachWithoutRestore);
@@ -232,5 +233,31 @@ final class LvcBranchIntegrationTest
         assertRenameBranchRejected(repo.path(), LvcGitBranchOps.DEFAULT_BRANCH, "bad branch", "must not contain whitespace");
         assertRenameBranchRejected(repo.path(), LvcGitBranchOps.DEFAULT_BRANCH, "bad..branch", "Invalid branch name");
         assertRenameBranchRejected(repo.path(), LvcGitBranchOps.DEFAULT_BRANCH, LvcGitBranchOps.DEFAULT_BRANCH, "must be different");
+    }
+
+    private static void branchCanBeCreatedAtOlderVersion() throws Exception
+    {
+        SemanticRepo repo = createTwoCommitRepo("Branch At Version");
+        String first = repo.first().commit().getId().name();
+        String headBefore = LvcGitBranchOps.headPointerName(repo.path());
+
+        String created = LvcGitBranchOps.createBranchAt(repo.path(), "from-first", first);
+
+        IntegrationTestSupport.assertEquals("from-first", created, "the branch keeps its name");
+        IntegrationTestSupport.assertEquals(first, LvcGitBranchOps.localBranchTipCommitId(repo.path(), "from-first"), "the branch points at the chosen version");
+        IntegrationTestSupport.assertEquals(headBefore, LvcGitBranchOps.headPointerName(repo.path()), "creating the branch does not switch to it");
+
+        boolean rejected = false;
+
+        try
+        {
+            LvcGitBranchOps.createBranchAt(repo.path(), "from-first", first);
+        }
+        catch (Exception e)
+        {
+            rejected = true;
+        }
+
+        IntegrationTestSupport.assertTrue(rejected, "an existing branch name is rejected");
     }
 }

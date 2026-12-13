@@ -95,6 +95,30 @@ public final class LvcGitBranchOps
         }
     }
 
+    public static String createBranchAt(Path repositoryDirectory, String branchName, String commitId) throws GitAPIException, IOException
+    {
+        Objects.requireNonNull(repositoryDirectory, "repositoryDirectory");
+
+        String normalizedBranchName = validateNewBranchName(repositoryDirectory, branchName);
+
+        try (Git git = openGit(repositoryDirectory))
+        {
+            Repository repository = git.getRepository();
+            ObjectId start = repository.resolve(commitId + "^{commit}");
+
+            if (start == null)
+            {
+                throw new IOException("Version " + commitId + " was not found");
+            }
+
+            git.branchCreate().setName(normalizedBranchName).setStartPoint(start.name()).call();
+            LvcGitBranchMetadata.rememberBranchStart(repository, normalizedBranchName, start);
+            LvcDiagnostics.debug("LvcGitBranchOps: created branch repo='{}' branch='{}' start='{}'",
+                    repositoryDirectory, normalizedBranchName, start.name());
+            return normalizedBranchName;
+        }
+    }
+
     public static String deleteBranch(Path repositoryDirectory, String branchName) throws GitAPIException, IOException
     {
         Objects.requireNonNull(repositoryDirectory, "repositoryDirectory");

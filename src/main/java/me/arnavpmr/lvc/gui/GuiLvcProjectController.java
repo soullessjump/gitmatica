@@ -179,7 +179,7 @@ final class GuiLvcProjectController
         }
     }
 
-    private void softLoadSelectedCommit()
+    void softLoadSelectedCommit()
     {
         LvcCommitInfo commit = this.requireSelectedCommit();
 

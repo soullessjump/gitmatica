@@ -138,6 +138,30 @@ public class WidgetLvcCommitHistoryList extends WidgetListBase<LvcCommitInfo, Wi
         return super.onMouseReleased(click);
     }
 
+    @javax.annotation.Nullable
+    public LvcCommitInfo entryAt(int mouseX, int mouseY)
+    {
+        for (WidgetLvcCommitHistoryEntry widget : this.listWidgets)
+        {
+            if (widget.isMouseOver(mouseX, mouseY))
+            {
+                return widget.getEntry();
+            }
+        }
+
+        return null;
+    }
+
+    public void selectCommit(LvcCommitInfo commit)
+    {
+        int index = this.listContents.indexOf(commit);
+
+        if (index >= 0)
+        {
+            this.selectIndex(index);
+        }
+    }
+
     boolean canUndo(LvcCommitInfo commit)
     {
         return this.undoPredicate.test(commit);

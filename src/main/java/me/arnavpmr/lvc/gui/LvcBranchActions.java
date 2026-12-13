@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc.gui;
 
+import me.arnavpmr.lvc.git.LvcCommitInfo;
 import me.arnavpmr.lvc.git.LvcGitBranchOps;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -35,6 +36,35 @@ final class LvcBranchActions
             case DELETE -> this.promptDeleteBranch();
             case RENAME -> this.promptRenameBranch();
             case MERGE -> this.promptMergeBranch();
+        }
+    }
+
+    void promptCreateBranchAt(LvcCommitInfo commit)
+    {
+        this.controller.gui.blurBranchOverlayInputs();
+        GuiBase.openGui(new GuiLvcTextInputDialog(
+                256,
+                "gitmatica.gui.title.lvc_project.create_branch_at",
+                "",
+                this.controller.gui,
+                this::validateCreateBranchName,
+                (java.util.function.Consumer<String>) name -> this.createBranchAt(commit, name),
+                -1
+        ));
+    }
+
+    private void createBranchAt(LvcCommitInfo commit, String branchName)
+    {
+        try
+        {
+            String created = LvcGitBranchOps.createBranchAt(this.controller.gui.repositoryDirectory, branchName, commit.id());
+            this.controller.refreshRepositoryState();
+            this.controller.gui.initGui();
+            LvcGuiMessages.show(MessageType.SUCCESS, "gitmatica.message.lvc_project.branch_created_at", created, commit.shortId());
+        }
+        catch (Exception e)
+        {
+            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.create_branch_failed", e.getMessage());
         }
     }
 
