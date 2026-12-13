@@ -322,7 +322,7 @@ public class GuiLvcProjectManager
                 controls.getDropdownHeight(),
                 this.getScreenWidth(),
                 this.getScreenHeight(),
-                this.controller::handleBranchMenuAction
+                this.controller.branchActions::handleBranchMenuAction
         );
         this.closeBranchDropdown();
     }

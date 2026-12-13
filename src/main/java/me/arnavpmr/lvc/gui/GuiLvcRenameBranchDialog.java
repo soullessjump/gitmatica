@@ -200,7 +200,7 @@ class GuiLvcRenameBranchDialog extends GuiLvcPanelDialog
     private void renameSelectedBranch()
     {
         String newBranchName = this.getNewBranchName();
-        String validationError = this.controller.validateRenameBranchInputs(this.selectedBranch, newBranchName);
+        String validationError = this.controller.branchActions.validateRenameBranchInputs(this.selectedBranch, newBranchName);
 
         if (validationError != null && !validationError.isBlank())
         {
@@ -212,7 +212,7 @@ class GuiLvcRenameBranchDialog extends GuiLvcPanelDialog
 
         this.errorMessage = null;
         this.closeGui(true);
-        this.controller.renameBranch(this.selectedBranch, newBranchName);
+        this.controller.branchActions.renameBranch(this.selectedBranch, newBranchName);
     }
 
     private String getNewBranchName()

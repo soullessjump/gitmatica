@@ -89,7 +89,7 @@ class GuiLvcMergeBranchDialog extends GuiLvcPanelDialog
 
     private void mergeSelectedBranch()
     {
-        if (this.controller.mergeBranch(this.selectedBranch))
+        if (this.controller.branchActions.mergeBranch(this.selectedBranch))
         {
             this.closeGui(true);
         }

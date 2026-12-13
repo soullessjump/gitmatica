@@ -4,7 +4,6 @@ import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlay;
 import me.arnavpmr.lvc.overlay.LvcManualOriginMarkerRegistry;
 import me.arnavpmr.lvc.git.LvcGitRemoteOps;
-import me.arnavpmr.lvc.git.LvcGitHistoryOps;
 import me.arnavpmr.lvc.git.LvcGitBranchOps;
 import me.arnavpmr.lvc.git.LvcCommitInfo;
 import me.arnavpmr.lvc.project.LvcProjectSelectionStorage;
@@ -15,23 +14,17 @@ import javax.annotation.Nullable;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.world.level.Level;
 import org.lwjgl.glfw.GLFW;
 import me.arnavpmr.lvc.LvcDiagnostics;
 import me.arnavpmr.lvc.LvcFriendlyErrors.Operation;
-import me.arnavpmr.lvc.gui.widgets.WidgetLvcBranchActionMenu;
 import me.arnavpmr.lvc.task.LvcOperationHandle;
 import me.arnavpmr.lvc.task.LvcOperationJournal;
-import me.arnavpmr.lvc.task.LvcRemoteServerApplyTask;
-import me.arnavpmr.lvc.task.LvcSemanticCheckoutTask;
 import me.arnavpmr.lvc.task.LvcRefreshMarker;
 import me.arnavpmr.lvc.task.LvcSemanticExportTask;
 import me.arnavpmr.lvc.task.LvcSemanticOverlayTask;
 import me.arnavpmr.lvc.task.LvcTaskCallbacks;
 import me.arnavpmr.lvc.task.LvcTaskRegistry;
 import me.arnavpmr.lvc.task.LvcTaskScheduling;
-import me.arnavpmr.lvc.world.LvcWorldAccess;
-import me.arnavpmr.lvc.world.LvcWorldBackend;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.gui.GuiMainMenu;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
@@ -52,6 +45,8 @@ final class GuiLvcProjectController
     private boolean recoveryAttempted;
     @Nullable private LvcOperationJournal.Entry pendingInterruptedOperation;
     @Nullable private LvcOperationJournal.Operation pendingInterruptedOperationType;
+
+    final LvcBranchActions branchActions = new LvcBranchActions(this);
 
     GuiLvcProjectController(GuiLvcProjectManager gui)
     {
@@ -486,349 +481,6 @@ final class GuiLvcProjectController
         this.gui.syncBranchDropdownSelection();
     }
 
-    void handleBranchMenuAction(WidgetLvcBranchActionMenu.Action action)
-    {
-        this.gui.closeBranchActionMenu();
-
-        if (this.promptPendingInterruptedOperationIfNeeded())
-        {
-            return;
-        }
-
-        LvcDiagnostics.debug("GuiLvcProjectManager: branch action selected repo='{}' action='{}'", this.gui.repositoryDirectory, action);
-
-        switch (action)
-        {
-            case CREATE -> this.promptCreateBranch();
-            case DELETE -> this.promptDeleteBranch();
-            case RENAME -> this.promptRenameBranch();
-            case MERGE -> this.promptMergeBranch();
-        }
-    }
-
-    private void promptCreateBranch()
-    {
-        if (LvcTaskRegistry.hasActiveOperation())
-        {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running", LvcTaskRegistry.activeOperationName());
-            return;
-        }
-
-        this.gui.blurBranchOverlayInputs();
-        GuiBase.openGui(new GuiLvcTextInputDialog(
-                256,
-                "gitmatica.gui.title.lvc_project.create_branch",
-                "",
-                this.gui,
-                this::validateCreateBranchName,
-                (java.util.function.Consumer<String>) this::createBranch,
-                -1
-        ));
-    }
-
-    private void promptDeleteBranch()
-    {
-        if (LvcTaskRegistry.hasActiveOperation())
-        {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running", LvcTaskRegistry.activeOperationName());
-            return;
-        }
-
-        List<String> branches = this.deletableBranchNames();
-
-        if (branches.isEmpty())
-        {
-            LvcGuiMessages.show(MessageType.INFO, "gitmatica.message.lvc_project.delete_branch_no_candidates");
-            return;
-        }
-
-        LvcDiagnostics.debug("GuiLvcProjectManager: opening delete branch dialog repo='{}' candidates={}", this.gui.repositoryDirectory, branches.size());
-        this.gui.blurBranchOverlayInputs();
-        GuiBase.openGui(new GuiLvcDeleteBranchDialog(this, branches));
-    }
-
-    private void promptRenameBranch()
-    {
-        if (LvcTaskRegistry.hasActiveOperation())
-        {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running", LvcTaskRegistry.activeOperationName());
-            return;
-        }
-
-        List<String> branches = this.renameableBranchNames();
-
-        if (branches.isEmpty())
-        {
-            LvcGuiMessages.show(MessageType.INFO, "gitmatica.message.lvc_project.rename_branch_no_candidates");
-            return;
-        }
-
-        LvcDiagnostics.debug("GuiLvcProjectManager: opening rename branch dialog repo='{}' candidates={}", this.gui.repositoryDirectory, branches.size());
-        this.gui.blurBranchOverlayInputs();
-        GuiBase.openGui(new GuiLvcRenameBranchDialog(this, branches, this.attachedHeadBranchName()));
-    }
-
-    private void promptMergeBranch()
-    {
-        if (LvcTaskRegistry.hasActiveOperation())
-        {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running", LvcTaskRegistry.activeOperationName());
-            return;
-        }
-
-        if (this.gui.detachedHead)
-        {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.merge_branch_detached");
-            return;
-        }
-
-        List<String> branches = this.mergeableBranchNames();
-
-        if (branches.isEmpty())
-        {
-            LvcGuiMessages.show(MessageType.INFO, "gitmatica.message.lvc_project.merge_branch_no_candidates");
-            return;
-        }
-
-        LvcDiagnostics.debug("GuiLvcProjectManager: opening merge branch dialog repo='{}' candidates={}", this.gui.repositoryDirectory, branches.size());
-        this.gui.blurBranchOverlayInputs();
-        GuiBase.openGui(new GuiLvcMergeBranchDialog(this, branches));
-    }
-
-    boolean createBranch(String branchName)
-    {
-        try
-        {
-            String normalizedBranchName = LvcGitBranchOps.createAndCheckoutBranch(this.gui.repositoryDirectory, branchName);
-
-            this.refreshRepositoryState();
-            this.gui.refreshHistory();
-            this.gui.initGui();
-            LvcGuiMessages.show(MessageType.SUCCESS, "gitmatica.message.lvc_project.branch_created", normalizedBranchName);
-            LvcDiagnostics.debug("GuiLvcProjectManager: created branch repo='{}' branch='{}'", this.gui.repositoryDirectory, normalizedBranchName);
-            return true;
-        }
-        catch (Exception e)
-        {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.create_branch_failed", e.getMessage());
-            LvcDiagnostics.debug("GuiLvcProjectManager: create branch failed repo='{}' input='{}' error='{}'", this.gui.repositoryDirectory, branchName, e.getMessage());
-            return false;
-        }
-    }
-
-    @Nullable
-    String validateCreateBranchName(String branchName)
-    {
-        if (branchName == null || branchName.isBlank())
-        {
-            LvcDiagnostics.debug("GuiLvcProjectManager: create branch validation failed repo='{}' input='{}' error='missing name'",
-                    this.gui.repositoryDirectory, branchName);
-            return StringUtils.translate("gitmatica.error.lvc_project.branch_name_required");
-        }
-
-        try
-        {
-            LvcGitBranchOps.validateNewBranchName(this.gui.repositoryDirectory, branchName);
-            return null;
-        }
-        catch (IllegalArgumentException e)
-        {
-            LvcDiagnostics.debug("GuiLvcProjectManager: create branch validation failed repo='{}' input='{}' error='{}'",
-                    this.gui.repositoryDirectory, branchName, e.getMessage());
-            return e.getMessage();
-        }
-        catch (Exception e)
-        {
-            LvcDiagnostics.debug("GuiLvcProjectManager: create branch validation deferred to runtime repo='{}' input='{}' error='{}'",
-                    this.gui.repositoryDirectory, branchName, e.getMessage());
-            return null;
-        }
-    }
-
-    @Nullable
-    String deleteBranch(@Nullable String branchName)
-    {
-        if (LvcTaskRegistry.hasActiveOperation())
-        {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running", LvcTaskRegistry.activeOperationName());
-            return null;
-        }
-
-        if (branchName == null || branchName.isBlank())
-        {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.delete_branch_required");
-            return null;
-        }
-
-        try
-        {
-            String deletedBranchName = LvcGitBranchOps.deleteBranch(this.gui.repositoryDirectory, branchName);
-
-            this.refreshRepositoryState();
-            this.gui.refreshHistory();
-            this.gui.initGui();
-            LvcDiagnostics.debug("GuiLvcProjectManager: deleted branch repo='{}' branch='{}'", this.gui.repositoryDirectory, deletedBranchName);
-            return deletedBranchName;
-        }
-        catch (Exception e)
-        {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.delete_branch_failed", e.getMessage());
-            LvcDiagnostics.debug("GuiLvcProjectManager: delete branch failed repo='{}' input='{}' error='{}'", this.gui.repositoryDirectory, branchName, e.getMessage());
-            return null;
-        }
-    }
-
-    boolean renameBranch(@Nullable String oldBranchName, String newBranchName)
-    {
-        if (LvcTaskRegistry.hasActiveOperation())
-        {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running", LvcTaskRegistry.activeOperationName());
-            return false;
-        }
-
-        if (oldBranchName == null || oldBranchName.isBlank())
-        {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.rename_branch_required");
-            return false;
-        }
-
-        if (newBranchName == null || newBranchName.isBlank())
-        {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.rename_branch_name_required");
-            return false;
-        }
-
-        try
-        {
-            String renamedBranchName = LvcGitBranchOps.renameBranch(this.gui.repositoryDirectory, oldBranchName, newBranchName);
-
-            this.refreshRepositoryState();
-            this.gui.refreshHistory();
-            this.gui.initGui();
-            LvcGuiMessages.show(MessageType.SUCCESS, "gitmatica.message.lvc_project.branch_renamed", oldBranchName, renamedBranchName);
-            LvcDiagnostics.debug("GuiLvcProjectManager: renamed branch repo='{}' old='{}' new='{}'", this.gui.repositoryDirectory, oldBranchName, renamedBranchName);
-            return true;
-        }
-        catch (Exception e)
-        {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.rename_branch_failed", e.getMessage());
-            LvcDiagnostics.debug("GuiLvcProjectManager: rename branch failed repo='{}' old='{}' new='{}' error='{}'", this.gui.repositoryDirectory, oldBranchName, newBranchName, e.getMessage());
-            return false;
-        }
-    }
-
-    @Nullable
-    String validateRenameBranchInputs(@Nullable String oldBranchName, String newBranchName)
-    {
-        if (oldBranchName == null || oldBranchName.isBlank())
-        {
-            LvcDiagnostics.debug("GuiLvcProjectManager: rename branch validation failed repo='{}' old='{}' new='{}' error='missing source'",
-                    this.gui.repositoryDirectory, oldBranchName, newBranchName);
-            return StringUtils.translate("gitmatica.error.lvc_project.rename_branch_required");
-        }
-
-        if (newBranchName == null || newBranchName.isBlank())
-        {
-            LvcDiagnostics.debug("GuiLvcProjectManager: rename branch validation failed repo='{}' old='{}' new='{}' error='missing target'",
-                    this.gui.repositoryDirectory, oldBranchName, newBranchName);
-            return StringUtils.translate("gitmatica.error.lvc_project.rename_branch_name_required");
-        }
-
-        if (oldBranchName.trim().equals(newBranchName.trim()))
-        {
-            LvcDiagnostics.debug("GuiLvcProjectManager: rename branch validation failed repo='{}' old='{}' new='{}' error='same name'",
-                    this.gui.repositoryDirectory, oldBranchName, newBranchName);
-            return StringUtils.translate("gitmatica.error.lvc_project.rename_branch_same_name");
-        }
-
-        try
-        {
-            LvcGitBranchOps.validateNewBranchName(this.gui.repositoryDirectory, newBranchName);
-            return null;
-        }
-        catch (IllegalArgumentException e)
-        {
-            LvcDiagnostics.debug("GuiLvcProjectManager: rename branch validation failed repo='{}' old='{}' new='{}' error='{}'",
-                    this.gui.repositoryDirectory, oldBranchName, newBranchName, e.getMessage());
-            return e.getMessage();
-        }
-        catch (Exception e)
-        {
-            LvcDiagnostics.debug("GuiLvcProjectManager: rename branch validation deferred to runtime repo='{}' old='{}' new='{}' error='{}'",
-                    this.gui.repositoryDirectory, oldBranchName, newBranchName, e.getMessage());
-            return null;
-        }
-    }
-
-    boolean mergeBranch(@Nullable String sourceBranchName)
-    {
-        if (sourceBranchName == null || sourceBranchName.isBlank())
-        {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.merge_branch_required");
-            return false;
-        }
-
-        LvcMergeWorkflow.mergeBranch(this, sourceBranchName);
-        return true;
-    }
-
-    private List<String> deletableBranchNames()
-    {
-        String protectedBranch = this.gui.detachedHead ? null : this.gui.headPointerName;
-        List<String> branches = new java.util.ArrayList<>();
-
-        for (String branchName : this.gui.branchNames)
-        {
-            if (branchName != null && !branchName.isBlank() && !branchName.equals(protectedBranch) && !branches.contains(branchName))
-            {
-                branches.add(branchName);
-            }
-        }
-
-        return List.copyOf(branches);
-    }
-
-    private List<String> renameableBranchNames()
-    {
-        List<String> branches = new java.util.ArrayList<>();
-
-        for (String branchName : this.gui.branchNames)
-        {
-            if (branchName != null && !branchName.isBlank() && !branches.contains(branchName))
-            {
-                branches.add(branchName);
-            }
-        }
-
-        return List.copyOf(branches);
-    }
-
-    private List<String> mergeableBranchNames()
-    {
-        String protectedBranch = this.gui.detachedHead ? null : this.gui.headPointerName;
-        List<String> branches = new java.util.ArrayList<>();
-
-        for (String branchName : this.gui.branchNames)
-        {
-            if (branchName != null && !branchName.isBlank() && !branchName.equals(protectedBranch) && !branches.contains(branchName))
-            {
-                branches.add(branchName);
-            }
-        }
-
-        return List.copyOf(branches);
-    }
-
-    @Nullable
-    private String attachedHeadBranchName()
-    {
-        if (this.gui.detachedHead || this.gui.headPointerName == null || this.gui.headPointerName.isBlank())
-        {
-            return null;
-        }
-
-        return this.gui.headPointerName;
-    }
 
     void showNotImplemented(String key)
     {

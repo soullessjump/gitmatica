@@ -90,7 +90,7 @@ class GuiLvcDeleteBranchDialog extends GuiLvcPanelDialog
 
     private void deleteSelectedBranch()
     {
-        String deletedBranchName = this.controller.deleteBranch(this.selectedBranch);
+        String deletedBranchName = this.controller.branchActions.deleteBranch(this.selectedBranch);
 
         if (deletedBranchName != null)
         {
