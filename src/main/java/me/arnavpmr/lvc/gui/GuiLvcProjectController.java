@@ -280,7 +280,7 @@ final class GuiLvcProjectController
     {
         try
         {
-            if (!LvcGitRemoteOps.hasRemote(this.gui.repositoryDirectory))
+            if (isLeftShiftDown() || !LvcGitRemoteOps.hasRemote(this.gui.repositoryDirectory))
             {
                 this.promptRemoteEdit(true);
                 return;

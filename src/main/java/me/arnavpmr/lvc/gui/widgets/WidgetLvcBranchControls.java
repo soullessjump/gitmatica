@@ -54,6 +54,11 @@ public class WidgetLvcBranchControls extends fi.dy.masa.malilib.gui.widgets.Widg
         this.pushButton.setEnabled(enabled);
     }
 
+    public void setPushHover(String translationKey)
+    {
+        this.pushButton.setHoverStrings(translationKey);
+    }
+
     public void setPullEnabled(boolean enabled)
     {
         this.pullButton.setEnabled(enabled);
