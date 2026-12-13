@@ -11,6 +11,8 @@ import me.arnavpmr.lvc.LvcReference;
 import me.arnavpmr.lvc.config.LvcConfigs;
 import me.arnavpmr.lvc.config.LvcInputHandler;
 import me.arnavpmr.lvc.config.LvcKeyCallbacks;
+import me.arnavpmr.lvc.git.LvcGitRemoteOps;
+import me.arnavpmr.lvc.git.auth.LvcGitHubAuth;
 import me.arnavpmr.lvc.gui.GuiLvcConfigs;
 
 /**
@@ -23,6 +25,7 @@ public final class GitmaticaInitialization implements IInitializationHandler
     public void registerModHandlers()
     {
         LvcConfigs.init();
+        LvcGitRemoteOps.setCredentialsSource(remoteUrl -> LvcGitHubAuth.credentialsFor(remoteUrl, LvcConfigs.gitHubTokenStore()));
         ConfigManager.getInstance().registerConfigHandler(LvcReference.MOD_ID, new LvcConfigs());
         Registry.CONFIG_SCREEN.registerConfigScreenFactory(
                 new ModInfo(LvcReference.MOD_ID, LvcReference.MOD_NAME, GuiLvcConfigs::new));

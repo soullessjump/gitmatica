@@ -3,12 +3,16 @@ package me.arnavpmr.lvc.gui;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import me.arnavpmr.lvc.LvcReference;
 import me.arnavpmr.lvc.config.LvcConfigs;
 import me.arnavpmr.lvc.config.LvcHotkeys;
+import me.arnavpmr.lvc.git.auth.LvcGitHubTokenStore;
 
 import fi.dy.masa.malilib.config.IConfigBase;
+import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.GuiConfigsBase;
+import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.gui.button.ButtonBase;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
 import fi.dy.masa.malilib.gui.button.IButtonActionListener;
@@ -37,6 +41,44 @@ public class GuiLvcConfigs extends GuiConfigsBase implements IConfigGuiAllTab
         {
             x += this.createButton(x, y, tab);
         }
+
+        this.createGitHubButton(x + 8, y);
+    }
+
+    private void createGitHubButton(int x, int y)
+    {
+        LvcGitHubTokenStore store = LvcConfigs.gitHubTokenStore();
+        Optional<LvcGitHubTokenStore.StoredLogin> login = store.load();
+        String label = login.isPresent()
+                ? StringUtils.translate("gitmatica.gui.button.github.sign_out", login.get().login())
+                : StringUtils.translate("gitmatica.gui.button.github.sign_in");
+        ButtonGeneric button = new ButtonGeneric(x, y, -1, 20, label);
+        this.addButton(button, (btn, mouseButton) ->
+        {
+            if (login.isPresent())
+            {
+                this.signOut(store);
+            }
+            else
+            {
+                GuiBase.openGui(new GuiLvcGitHubLoginDialog(this));
+            }
+        });
+    }
+
+    private void signOut(LvcGitHubTokenStore store)
+    {
+        try
+        {
+            store.clear();
+            LvcGuiMessages.show(MessageType.SUCCESS, "gitmatica.message.github.signed_out");
+        }
+        catch (Exception e)
+        {
+            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.github.sign_out_failed", e.getMessage());
+        }
+
+        this.initGui();
     }
 
     @Override

@@ -7,11 +7,14 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import me.arnavpmr.lvc.LvcDiagnostics;
 import me.arnavpmr.lvc.LvcReference;
+import me.arnavpmr.lvc.git.auth.LvcGitHubAuth;
+import me.arnavpmr.lvc.git.auth.LvcGitHubTokenStore;
 
 import fi.dy.masa.malilib.config.ConfigUtils;
 import fi.dy.masa.malilib.config.IConfigBase;
 import fi.dy.masa.malilib.config.IConfigHandler;
 import fi.dy.masa.malilib.config.options.ConfigBoolean;
+import fi.dy.masa.malilib.config.options.ConfigString;
 import fi.dy.masa.malilib.util.FileUtils;
 import fi.dy.masa.malilib.util.data.json.JsonUtils;
 
@@ -32,12 +35,15 @@ public final class LvcConfigs implements IConfigHandler
                 new ConfigBoolean("showClearAreaWarning", true).apply(GENERIC_KEY);
         public static final ConfigBoolean SHOW_DISCARD_CHANGES_WARNING =
                 new ConfigBoolean("showDiscardChangesWarning", true).apply(GENERIC_KEY);
+        public static final ConfigString GITHUB_TOKEN_FILE =
+                new ConfigString("githubTokenFile", LvcGitHubAuth.DEFAULT_TOKEN_FILE).apply(GENERIC_KEY);
 
         public static final List<IConfigBase> OPTIONS = List.of(
                 DEBUG_LOGGING,
                 SHOW_CHECKOUT_WARNING,
                 SHOW_CLEAR_AREA_WARNING,
-                SHOW_DISCARD_CHANGES_WARNING
+                SHOW_DISCARD_CHANGES_WARNING,
+                GITHUB_TOKEN_FILE
         );
 
         private Generic()
@@ -54,6 +60,11 @@ public final class LvcConfigs implements IConfigHandler
     public static boolean isDebugLoggingEnabled()
     {
         return debugLoggingEnabled;
+    }
+
+    public static LvcGitHubTokenStore gitHubTokenStore()
+    {
+        return new LvcGitHubTokenStore(LvcGitHubAuth.resolveTokenFile(FileUtils.getConfigDirectory(), Generic.GITHUB_TOKEN_FILE.getStringValue()));
     }
 
     public static void loadFromFile()

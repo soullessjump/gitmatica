@@ -5,16 +5,30 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Function;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.PullResult;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.lib.StoredConfig;
+import org.eclipse.jgit.transport.CredentialsProvider;
 import org.eclipse.jgit.transport.PushResult;
 
 public final class LvcGitRemoteOps
 {
+    private static volatile Function<String, CredentialsProvider> credentialsSource = remoteUrl -> null;
+
     private LvcGitRemoteOps()
     {
+    }
+
+    public static void setCredentialsSource(Function<String, CredentialsProvider> source)
+    {
+        credentialsSource = Objects.requireNonNull(source, "source");
+    }
+
+    private static CredentialsProvider credentialsFor(Git git)
+    {
+        return credentialsSource.apply(git.getRepository().getConfig().getString("remote", "origin", "url"));
     }
 
     public static boolean hasRemote(Path repositoryDirectory) throws IOException
@@ -65,7 +79,7 @@ public final class LvcGitRemoteOps
         {
             String branch = LvcGitBranchMetadata.pushBranchRef(git.getRepository());
 
-            for (PushResult result : git.push().setRemote("origin").add(branch).call())
+            for (PushResult result : git.push().setRemote("origin").add(branch).setCredentialsProvider(credentialsFor(git)).call())
             {
                 result.getRemoteUpdates().forEach(update ->
                         statuses.add(update.getRemoteName() + ": " + update.getStatus()));
@@ -80,7 +94,7 @@ public final class LvcGitRemoteOps
         try (Git git = Git.open(repositoryDirectory.toFile()))
         {
             LvcGitBranchOps.currentBranch(git.getRepository());
-            PullResult result = git.pull().setRemote("origin").call();
+            PullResult result = git.pull().setRemote("origin").setCredentialsProvider(credentialsFor(git)).call();
             return result.isSuccessful() ? "OK" : "FAILED";
         }
     }
@@ -91,9 +105,9 @@ public final class LvcGitRemoteOps
         String fullMessage = collectThrowableMessages(throwable);
         String displayMessage = message != null ? message : throwable.getClass().getSimpleName();
 
-        if (fullMessage.contains("not authorized") || fullMessage.contains("CredentialsProvider has been registered"))
+        if (isAuthenticationFailure(fullMessage))
         {
-            return displayMessage + " HTTPS private remotes need a Git credential/token flow, which Gitmatica does not support yet. Use a public HTTPS remote or local file remote.";
+            return displayMessage + " Sign in to GitHub from the Gitmatica settings (Sign in to GitHub button), then try again. Other HTTPS hosts that need a password are not supported yet.";
         }
 
         if (fullMessage.contains("ssh") || fullMessage.contains("SSH"))
@@ -102,6 +116,19 @@ public final class LvcGitRemoteOps
         }
 
         return displayMessage;
+    }
+
+    public static boolean isAuthenticationFailure(Throwable throwable)
+    {
+        return isAuthenticationFailure(collectThrowableMessages(throwable));
+    }
+
+    private static boolean isAuthenticationFailure(String fullMessage)
+    {
+        return fullMessage.contains("not authorized")
+                || fullMessage.contains("CredentialsProvider has been registered")
+                || fullMessage.contains("Authentication is required")
+                || fullMessage.contains("authentication not supported");
     }
 
     private static boolean isSshRemoteUrl(String remoteUrl)

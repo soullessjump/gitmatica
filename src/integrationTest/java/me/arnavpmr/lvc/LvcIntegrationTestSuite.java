@@ -1,6 +1,7 @@
 package me.arnavpmr.lvc;
 
 import me.arnavpmr.lvc.diff.LvcSpatialDiffGroupsIntegrationTest;
+import me.arnavpmr.lvc.git.auth.LvcGitHubAuthIntegrationTest;
 import fi.dy.masa.litematica.schematic.verifier.LvcVerifierHiddenMismatchIntegrationTest;
 
 final class LvcIntegrationTestSuite
@@ -20,5 +21,6 @@ final class LvcIntegrationTestSuite
         LvcVerifierStartGuardIntegrationTest.runAll();
         LvcOperationRecoveryIntegrationTest.runAll();
         LvcSemanticStorageIntegrationTest.runAll();
+        LvcGitHubAuthIntegrationTest.runAll();
     }
 }
