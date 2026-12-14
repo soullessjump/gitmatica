@@ -11,11 +11,13 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.BlockPos;
 import me.arnavpmr.lvc.LvcDiagnostics;
+import me.arnavpmr.lvc.gui.LvcDoubleClickTracker;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.gui.Icons;
 import fi.dy.masa.malilib.gui.GuiBase;
@@ -41,6 +43,8 @@ public class WidgetLvcProjectRepositoryBrowser extends WidgetFileBrowserBase imp
     @Nullable private LvcProject selectedProject;
     @Nullable private LvcProjectSummary selectedSummary;
     private boolean draggingScrollbar;
+    private final LvcDoubleClickTracker<Path> doubleClicks = new LvcDoubleClickTracker<>();
+    private Consumer<DirectoryEntry> doubleClickListener = entry -> {};
 
     public WidgetLvcProjectRepositoryBrowser(int x, int y, int width, int height, ISelectionListener<DirectoryEntry> selectionListener)
     {
@@ -74,6 +78,11 @@ public class WidgetLvcProjectRepositoryBrowser extends WidgetFileBrowserBase imp
     public static int getBrowserPanelWidthForTotalWidth(int width)
     {
         return Math.max(14, width - 6 - getInfoWidthForTotalWidth(width));
+    }
+
+    public void setDoubleClickListener(Consumer<DirectoryEntry> listener)
+    {
+        this.doubleClickListener = listener;
     }
 
     public void clearProjectSelection()
@@ -115,7 +124,15 @@ public class WidgetLvcProjectRepositoryBrowser extends WidgetFileBrowserBase imp
 
                         if (entryIndex >= 0 && entryIndex < this.listContents.size())
                         {
-                            this.onEntryClicked(this.listContents.get(entryIndex), entryIndex);
+                            DirectoryEntry entry = this.listContents.get(entryIndex);
+                            boolean doubleClicked = click.button() == 0 && this.doubleClicks.click(entry.getFullPath(), click);
+                            this.onEntryClicked(entry, entryIndex);
+
+                            if (doubleClicked)
+                            {
+                                this.doubleClickListener.accept(entry);
+                                return true;
+                            }
                         }
                     }
 

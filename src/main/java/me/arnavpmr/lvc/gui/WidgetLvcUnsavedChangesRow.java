@@ -28,6 +28,8 @@ class WidgetLvcUnsavedChangesRow extends WidgetBase
 
     private final GuiLvcProjectManager gui;
 
+    private final LvcDoubleClickTracker<WidgetLvcUnsavedChangesRow> doubleClicks = new LvcDoubleClickTracker<>();
+
     WidgetLvcUnsavedChangesRow(int x, int y, int width, GuiLvcProjectManager gui)
     {
         super(x, y, width, HEIGHT);
@@ -44,7 +46,7 @@ class WidgetLvcUnsavedChangesRow extends WidgetBase
             return true;
         }
 
-        if (doubleClick)
+        if (this.doubleClicks.click(this, click))
         {
             this.gui.runProjectAction(GuiLvcProjectButtonType.VIEW_CHANGES);
             return true;

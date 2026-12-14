@@ -261,7 +261,9 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
     @Override
     protected WidgetLvcProjectRepositoryBrowser createListWidget(int listX, int listY)
     {
-        return new WidgetLvcProjectRepositoryBrowser(listX, listY, 100, 100, this.getSelectionListener());
+        WidgetLvcProjectRepositoryBrowser list = new WidgetLvcProjectRepositoryBrowser(listX, listY, 100, 100, this.getSelectionListener());
+        list.setDoubleClickListener(entry -> this.openSelectedProject());
+        return list;
     }
 
     @Nullable
