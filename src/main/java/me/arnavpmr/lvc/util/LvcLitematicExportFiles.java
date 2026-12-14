@@ -1,6 +1,7 @@
 package me.arnavpmr.lvc.util;
 
 import java.io.IOException;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Objects;
@@ -24,6 +25,12 @@ public final class LvcLitematicExportFiles
 
     public static void write(LitematicaSchematic schematic, Path outputDirectory, LitematicExportFile file) throws IOException
     {
+        write(schematic, outputDirectory, file, true);
+    }
+
+    public static void write(LitematicaSchematic schematic, Path outputDirectory, LitematicExportFile file, boolean overwrite)
+            throws IOException
+    {
         Objects.requireNonNull(schematic, "schematic");
         Objects.requireNonNull(outputDirectory, "outputDirectory");
         Objects.requireNonNull(file, "file");
@@ -32,7 +39,12 @@ public final class LvcLitematicExportFiles
         boolean overwriting = Files.exists(file.path());
         LvcDiagnostics.debug("LvcLitematicExportFiles: writing export output='{}' overwrite={}", file.path(), overwriting);
 
-        if (!schematic.writeToFile(outputDirectory, file.fileName(), true))
+        if (overwriting && !overwrite)
+        {
+            throw new FileAlreadyExistsException(file.path().toString());
+        }
+
+        if (!schematic.writeToFile(outputDirectory, file.fileName(), overwrite))
         {
             throw new IOException("Failed to write LVC export: " + file.path());
         }

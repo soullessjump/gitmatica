@@ -1,0 +1,17 @@
+package me.arnavpmr.lvc.export;
+
+import java.nio.file.Path;
+import java.util.Objects;
+import me.arnavpmr.lvc.util.LvcLitematicExportFiles.LitematicExportFile;
+
+public record LvcVersionExportRequest(LvcVersionExportTarget target, Path outputDirectory, LitematicExportFile file,
+                                      boolean overwrite, LvcExportOriginPolicy originPolicy)
+{
+    public LvcVersionExportRequest
+    {
+        Objects.requireNonNull(target, "target");
+        Objects.requireNonNull(outputDirectory, "outputDirectory");
+        Objects.requireNonNull(file, "file");
+        Objects.requireNonNull(originPolicy, "originPolicy");
+    }
+}

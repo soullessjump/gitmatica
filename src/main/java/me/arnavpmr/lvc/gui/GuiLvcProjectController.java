@@ -20,7 +20,7 @@ import me.arnavpmr.lvc.LvcFriendlyErrors.Operation;
 import me.arnavpmr.lvc.task.LvcOperationHandle;
 import me.arnavpmr.lvc.task.LvcOperationJournal;
 import me.arnavpmr.lvc.task.LvcRefreshMarker;
-import me.arnavpmr.lvc.task.LvcSemanticExportTask;
+import me.arnavpmr.lvc.export.LvcVersionExportTarget;
 import me.arnavpmr.lvc.task.LvcSemanticOverlayTask;
 import me.arnavpmr.lvc.task.LvcTaskCallbacks;
 import me.arnavpmr.lvc.task.LvcTaskRegistry;
@@ -247,27 +247,14 @@ final class GuiLvcProjectController
             return;
         }
 
-        Optional<LvcOperationHandle> handle = LvcTaskRegistry.tryAcquire("LVC Export", this.gui.repositoryDirectory);
-
-        if (handle.isEmpty())
+        try
         {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running", LvcTaskRegistry.activeOperationName());
-            return;
+            GuiLvcExportVersion.open(LvcVersionExportTarget.forCommit(this.gui.repositoryDirectory, commit.id(), null), this.gui);
         }
-
-        LvcSemanticExportTask task = new LvcSemanticExportTask(
-                handle.get(),
-                this.gui.repositoryDirectory,
-                commit.id(),
-                DataManager.getSchematicsBaseDirectory(),
-                LvcTaskCallbacks.of(
-                        result -> LvcGuiMessages.show(MessageType.SUCCESS, "gitmatica.message.lvc_project.exported", result.fileName()),
-                        e -> LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.export_failed", e.getMessage()),
-                        () -> LvcGuiMessages.show(MessageType.INFO, "gitmatica.message.lvc_project.task_aborted", "LVC Export")
-                )
-        );
-        LvcTaskScheduling.scheduleClient(task);
-        LvcGuiMessages.show(MessageType.INFO, "gitmatica.message.lvc_project.task_started", "LVC Export");
+        catch (Exception e)
+        {
+            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.export_failed", e.getMessage());
+        }
     }
 
     void push()

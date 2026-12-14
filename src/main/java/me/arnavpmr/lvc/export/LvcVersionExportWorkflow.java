@@ -1,0 +1,48 @@
+package me.arnavpmr.lvc.export;
+
+import java.util.Optional;
+import java.util.function.Consumer;
+import me.arnavpmr.lvc.LvcDiagnostics;
+import me.arnavpmr.lvc.semantic.LvcExportResult;
+import me.arnavpmr.lvc.task.LvcOperationHandle;
+import me.arnavpmr.lvc.task.LvcSemanticExportTask;
+import me.arnavpmr.lvc.task.LvcTaskCallbacks;
+import me.arnavpmr.lvc.task.LvcTaskRegistry;
+
+public final class LvcVersionExportWorkflow
+{
+    public static final String OPERATION_NAME = "LVC Export";
+
+    private LvcVersionExportWorkflow()
+    {
+    }
+
+    public static Optional<LvcSemanticExportTask> start(LvcVersionExportRequest request,
+                                                        LvcTaskCallbacks<LvcExportResult> callbacks,
+                                                        Consumer<LvcSemanticExportTask> scheduler)
+    {
+        Optional<LvcOperationHandle> handle = LvcTaskRegistry.tryAcquire(OPERATION_NAME, request.target().repositoryDirectory());
+
+        if (handle.isEmpty())
+        {
+            return Optional.empty();
+        }
+
+        LvcSemanticExportTask task = new LvcSemanticExportTask(handle.get(), request, callbacks);
+        LvcDiagnostics.debug("LvcVersionExportWorkflow: export scheduled repo='{}' commit={} site={} output='{}' overwrite={} origin={}",
+                request.target().repositoryDirectory(), request.target().commitId(), request.target().siteId(),
+                request.file().path(), request.overwrite(), request.originPolicy());
+
+        try
+        {
+            scheduler.accept(task);
+        }
+        catch (RuntimeException e)
+        {
+            LvcTaskRegistry.release(handle.get());
+            throw e;
+        }
+
+        return Optional.of(task);
+    }
+}

@@ -1,19 +1,19 @@
 package me.arnavpmr.lvc.gui;
 
 import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.overlay.LvcTrackingOverlayExportSource;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
+import me.arnavpmr.lvc.export.LvcVersionExportTarget;
 import java.nio.file.Path;
 import javax.annotation.Nullable;
-import org.eclipse.jgit.lib.ObjectId;
 import me.arnavpmr.lvc.LvcDiagnostics;
 import me.arnavpmr.lvc.model.LvcManifest;
-import me.arnavpmr.lvc.storage.LvcRepository;
-import me.arnavpmr.lvc.util.LvcLitematicExportFiles;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.schematic.LitematicaSchematic;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.Message.MessageType;
+import fi.dy.masa.malilib.util.GuiUtils;
 
 public final class LvcSchematicPlacementRowActions
 {
@@ -75,18 +75,14 @@ public final class LvcSchematicPlacementRowActions
 
         try
         {
-            LvcManifest manifest = LvcSemanticRepository.readManifest(repositoryDirectory);
-            String baseName = exportBaseName(repositoryDirectory, schematic, manifest);
-            Path outputDirectory = DataManager.getSchematicsBaseDirectory();
-            LvcLitematicExportFiles.LitematicExportFile outputFile = LvcLitematicExportFiles.writeDeterministic(schematic, outputDirectory, baseName);
-
-            LvcDiagnostics.debug("LvcSchematicPlacementRowActions: exported loaded overlay repo='{}' project='{}' schematic='{}' output='{}'",
-                    repositoryDirectory, manifest.name(), schematic.getMetadata().getName(), outputFile.path());
-            LvcGuiMessages.show(MessageType.SUCCESS, "gitmatica.message.lvc_project.exported", outputFile.fileName());
+            LvcVersionExportTarget target = LvcTrackingOverlayExportSource.resolve(repositoryDirectory, schematic.getFile());
+            LvcDiagnostics.debug("LvcSchematicPlacementRowActions: opening export repo='{}' schematic='{}' commit={} site={}",
+                    repositoryDirectory, schematic.getMetadata().getName(), target.commitId(), target.siteId());
+            GuiLvcExportVersion.open(target, GuiUtils.getCurrentScreen());
         }
         catch (Exception e)
         {
-            LvcDiagnostics.warn("LvcSchematicPlacementRowActions: failed to export loaded overlay repo='{}' schematic='{}' error='{}'",
+            LvcDiagnostics.warn("LvcSchematicPlacementRowActions: failed to resolve export repo='{}' schematic='{}' error='{}'",
                     repositoryDirectory, schematic.getMetadata().getName(), e.getMessage());
             LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.export_failed", e.getMessage());
         }
@@ -171,19 +167,6 @@ public final class LvcSchematicPlacementRowActions
         }
 
         return LvcTrackingOverlayService.focusTrackingOverlay(repositoryDirectory);
-    }
-
-    private static String exportBaseName(Path repositoryDirectory, LitematicaSchematic schematic, LvcManifest manifest) throws Exception
-    {
-        ObjectId head = LvcRepository.resolveHead(repositoryDirectory);
-
-        if (head != null)
-        {
-            return LvcLitematicExportFiles.commitBaseName(manifest.name(), head.getName());
-        }
-
-        String schematicName = schematic.getMetadata().getName();
-        return schematicName == null || schematicName.isBlank() ? manifest.name() : schematicName;
     }
 
     @Nullable

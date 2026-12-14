@@ -102,6 +102,23 @@ public final class LvcSemanticSchematicBuilder
                                                    @javax.annotation.Nullable ServerLevel lootPreviewWorld,
                                                    @javax.annotation.Nullable BlockInclusionPredicate blockInclusionPredicate) throws IOException
     {
+        return beginSchematicBuild(manifest, siteId, placement, objectReader, lootPreviewWorld, blockInclusionPredicate,
+                blockPosFromList(placement.origin()));
+    }
+
+    public static BuildSession beginExportBuild(LvcManifest manifest, String siteId, LvcSitePlacement placement,
+                                                ChunkObjectReader objectReader,
+                                                @javax.annotation.Nullable BlockPos schematicOrigin) throws IOException
+    {
+        return beginSchematicBuild(manifest, siteId, placement, objectReader, null, null, schematicOrigin);
+    }
+
+    private static BuildSession beginSchematicBuild(LvcManifest manifest, String siteId, LvcSitePlacement placement,
+                                                    ChunkObjectReader objectReader,
+                                                    @javax.annotation.Nullable ServerLevel lootPreviewWorld,
+                                                    @javax.annotation.Nullable BlockInclusionPredicate blockInclusionPredicate,
+                                                    @javax.annotation.Nullable BlockPos schematicOrigin) throws IOException
+    {
         Objects.requireNonNull(manifest, "manifest");
         Objects.requireNonNull(siteId, "siteId");
         Objects.requireNonNull(placement, "placement");
@@ -117,6 +134,7 @@ public final class LvcSemanticSchematicBuilder
         List<RegionView> regions = createRegionViews(site);
         BlockPos worldOrigin = blockPosFromList(placement.origin());
         AreaSelection selection = createSelection(manifest.name(), placement, regions);
+        selection.setExplicitOrigin(schematicOrigin);
         LitematicaSchematic schematic = LitematicaSchematic.createEmptySchematic(selection, "LVC");
 
         if (schematic == null)

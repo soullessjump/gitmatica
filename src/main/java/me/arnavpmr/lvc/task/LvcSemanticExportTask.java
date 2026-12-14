@@ -1,48 +1,29 @@
 package me.arnavpmr.lvc.task;
 
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
-import me.arnavpmr.lvc.git.LvcGitTreeReader;
-import me.arnavpmr.lvc.semantic.LvcExportResult;
-import java.io.IOException;
-import java.nio.file.Path;
-import java.util.List;
 import java.util.Objects;
 import javax.annotation.Nullable;
-import org.eclipse.jgit.api.Git;
-import org.eclipse.jgit.lib.Repository;
-import org.eclipse.jgit.revwalk.RevCommit;
-import org.eclipse.jgit.revwalk.RevWalk;
 import me.arnavpmr.lvc.LvcDiagnostics;
-import me.arnavpmr.lvc.model.LvcManifest;
-import me.arnavpmr.lvc.model.LvcSitePlacement;
-import me.arnavpmr.lvc.semantic.LvcSemanticSchematicBuilder;
-import me.arnavpmr.lvc.storage.LvcChunkStore;
-import me.arnavpmr.lvc.util.LvcLitematicExportFiles;
-import me.arnavpmr.lvc.util.LvcLitematicExportFiles.LitematicExportFile;
-import fi.dy.masa.litematica.schematic.LitematicaSchematic;
+import me.arnavpmr.lvc.export.LvcVersionExportJob;
+import me.arnavpmr.lvc.export.LvcVersionExportRequest;
+import me.arnavpmr.lvc.semantic.LvcExportResult;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.util.StringUtils;
 
 public final class LvcSemanticExportTask extends LvcChunkedTaskBase<LvcExportResult>
 {
-    private final Path repositoryDirectory;
-    private final String commitId;
-    private final Path outputDirectory;
-    @Nullable private Git git;
-    @Nullable private RevWalk revWalk;
-    @Nullable private RevCommit commit;
-    @Nullable private LvcSemanticSchematicBuilder.BuildSession buildSession;
-    @Nullable private LitematicExportFile outputFile;
-    @Nullable private LvcExportResult exportResult;
-    private Phase phase = Phase.BUILD;
+    private final LvcVersionExportRequest request;
+    @Nullable private LvcVersionExportJob job;
 
-    public LvcSemanticExportTask(LvcOperationHandle handle, Path repositoryDirectory, String commitId, Path outputDirectory,
+    public LvcSemanticExportTask(LvcOperationHandle handle, LvcVersionExportRequest request,
                                  LvcTaskCallbacks<LvcExportResult> callbacks)
     {
         super(handle, "LVC Export", callbacks, true);
-        this.repositoryDirectory = Objects.requireNonNull(repositoryDirectory, "repositoryDirectory");
-        this.commitId = Objects.requireNonNull(commitId, "commitId");
-        this.outputDirectory = Objects.requireNonNull(outputDirectory, "outputDirectory");
+        this.request = Objects.requireNonNull(request, "request");
+    }
+
+    public LvcVersionExportRequest request()
+    {
+        return this.request;
     }
 
     @Override
@@ -50,75 +31,36 @@ public final class LvcSemanticExportTask extends LvcChunkedTaskBase<LvcExportRes
     {
         try
         {
-            this.git = Git.open(this.repositoryDirectory.toFile());
-            Repository repository = this.git.getRepository();
-            this.revWalk = new RevWalk(repository);
-            this.commit = LvcGitTreeReader.resolveCommit(repository, this.revWalk, this.commitId);
-            LvcManifest manifest = LvcSemanticRepository.readCommitManifest(repository, this.commit);
-            String siteId = LvcSemanticRepository.defaultSiteId(manifest);
-            LvcManifest.Site site = manifest.site(siteId);
-            LvcSitePlacement placement = new LvcSitePlacement(site.dimension(), List.of(0, 0, 0));
-
-            if (site.regions().isEmpty())
-            {
-                throw new IOException("LVC project has no tracked sub-regions to export");
-            }
-
-            this.outputFile = LvcLitematicExportFiles.targetFile(this.outputDirectory,
-                    LvcLitematicExportFiles.commitBaseName(manifest.name(), this.commit.getName()));
-            this.buildSession = LvcSemanticSchematicBuilder.beginSchematicBuild(
-                    manifest,
-                    siteId,
-                    placement,
-                    objectId -> this.readCommitObject(this.requireCommit(), objectId)
-            );
-            this.phase = Phase.BUILD;
-            LvcDiagnostics.debug(this.handle(), "semantic export initialized commit={} site={} chunks={} output='{}'",
-                    this.commit.getName(), siteId, this.buildSession.totalChunks(), this.outputFile.path());
+            this.job = LvcVersionExportJob.open(this.request);
+            LvcDiagnostics.debug(this.handle(), "semantic export initialized commit={} site={} chunks={} output='{}' origin={}",
+                    this.job.commitId(), this.request.target().siteId(), this.job.totalChunks(), this.request.file().path(),
+                    this.request.originPolicy());
             this.updateProgressHud();
         }
         catch (Exception e)
         {
-            this.fail(e instanceof Exception exception ? exception : new RuntimeException(e));
+            this.fail(e);
         }
     }
 
     @Override
     protected boolean step() throws Exception
     {
-        if (this.phase == Phase.BUILD)
+        boolean done = this.requireJob().step();
+
+        if (done)
         {
-            LvcSemanticSchematicBuilder.BuildSession session = this.requireBuildSession();
-
-            if (!session.isComplete())
-            {
-                session.processNextChunk();
-                return false;
-            }
-
-            this.phase = Phase.WRITE_FILE;
-            return false;
+            LvcDiagnostics.debug(this.handle(), "semantic export wrote file='{}' commit={}",
+                    this.request.file().path(), this.requireJob().commitId());
         }
 
-        if (this.phase == Phase.WRITE_FILE)
-        {
-            LitematicExportFile file = this.requireOutputFile();
-            LitematicaSchematic schematic = this.requireBuildSession().result();
-            LvcLitematicExportFiles.write(schematic, this.outputDirectory, file);
-
-            this.exportResult = new LvcExportResult(file.path(), file.fileName());
-            this.phase = Phase.DONE;
-            LvcDiagnostics.debug(this.handle(), "semantic export wrote file='{}' commit={}", file.path(), this.requireCommit().getName());
-            return true;
-        }
-
-        return true;
+        return done;
     }
 
     @Override
     protected LvcExportResult result()
     {
-        return Objects.requireNonNull(this.exportResult, "exportResult");
+        return this.requireJob().result();
     }
 
     @Override
@@ -130,14 +72,9 @@ public final class LvcSemanticExportTask extends LvcChunkedTaskBase<LvcExportRes
         }
         finally
         {
-            if (this.revWalk != null)
+            if (this.job != null)
             {
-                this.revWalk.close();
-            }
-
-            if (this.git != null)
-            {
-                this.git.close();
+                this.job.close();
             }
         }
     }
@@ -147,64 +84,24 @@ public final class LvcSemanticExportTask extends LvcChunkedTaskBase<LvcExportRes
     {
         this.infoHudLines.clear();
         this.infoHudLines.add(GuiBase.TXT_WHITE + GuiBase.TXT_BOLD + this.getDisplayName() + GuiBase.TXT_RST);
-        this.infoHudLines.add(StringUtils.translate("gitmatica.gui.label.lvc_project.task_phase", this.phase.label));
 
-        if (this.phase == Phase.BUILD && this.buildSession != null)
+        if (this.job == null)
+        {
+            return;
+        }
+
+        this.infoHudLines.add(StringUtils.translate("gitmatica.gui.label.lvc_project.task_phase",
+                this.job.building() ? "build export" : "write file"));
+
+        if (this.job.building())
         {
             this.infoHudLines.add(StringUtils.translate("gitmatica.gui.label.lvc_project.task_chunks",
-                    this.buildSession.processedChunks(), this.buildSession.totalChunks()));
+                    this.job.processedChunks(), this.job.totalChunks()));
         }
     }
 
-    private byte[] readCommitObject(RevCommit commit, String objectId) throws IOException
+    private LvcVersionExportJob requireJob()
     {
-        byte[] bytes = LvcGitTreeReader.readCommitFile(this.requireRepository(), commit, LvcChunkStore.objectRepositoryPath(objectId));
-
-        if (bytes == null)
-        {
-            throw new IOException("Commit " + commit.getName() + " is missing LVC object: " + objectId);
-        }
-
-        return bytes;
+        return Objects.requireNonNull(this.job, "job");
     }
-
-    private Repository requireRepository()
-    {
-        if (this.git == null)
-        {
-            throw new IllegalStateException("LVC export task has no open Git repository");
-        }
-
-        return this.git.getRepository();
-    }
-
-    private RevCommit requireCommit()
-    {
-        return Objects.requireNonNull(this.commit, "commit");
-    }
-
-    private LvcSemanticSchematicBuilder.BuildSession requireBuildSession()
-    {
-        return Objects.requireNonNull(this.buildSession, "buildSession");
-    }
-
-    private LitematicExportFile requireOutputFile()
-    {
-        return Objects.requireNonNull(this.outputFile, "outputFile");
-    }
-
-    private enum Phase
-    {
-        BUILD("build export"),
-        WRITE_FILE("write file"),
-        DONE("done");
-
-        private final String label;
-
-        Phase(String label)
-        {
-            this.label = label;
-        }
-    }
-
 }
