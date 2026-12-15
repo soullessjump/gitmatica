@@ -262,6 +262,7 @@
   "gitmatica.error.lvc_project.start_verification_failed": "Gitmatica启动校验失败：%s",
   "gitmatica.error.lvc_project.update_areas_failed": "Gitmatica更新选区失败：%s",
   "gitmatica.error.lvc_project.discard_failed": "Gitmatica 放弃改动失败：%s",
+  "gitmatica.error.lvc_project.edit_draft_pending": "请先应用或取消 Edit Project 中未应用的改动(按执行键应用，或退出 Edit Project 工具模式取消)",
   "gitmatica.error.lvc_project.operation_running": "已有 Gitmatica 操作正在运行：%s",
   "gitmatica.error.lvc_project.recovery_failed": "Gitmatica 恢复失败：%s",
   "gitmatica.error.lvc_project.recovery_requires_world": "有中断的 Gitmatica 操作需要恢复。请在对应世界中打开项目以修复。",

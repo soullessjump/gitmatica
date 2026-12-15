@@ -5,6 +5,7 @@ import java.util.Optional;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.level.Level;
 import me.arnavpmr.lvc.LvcDiagnostics;
+import me.arnavpmr.lvc.integration.litematica.selection.LvcSubRegionEditSession;
 import me.arnavpmr.lvc.task.LvcOperationHandle;
 import me.arnavpmr.lvc.task.LvcTaskRegistry;
 import me.arnavpmr.lvc.task.LvcTaskScheduling;
@@ -28,6 +29,12 @@ final class LvcOperationCoordinator
     static Optional<LvcOperationHandle> acquire(GuiLvcProjectController controller, String name)
     {
         Path repositoryDirectory = controller.gui.repositoryDirectory;
+
+        if (refuseForEditDraft(controller, name))
+        {
+            return Optional.empty();
+        }
+
         Optional<LvcOperationHandle> handle = LvcTaskRegistry.tryAcquire(name, repositoryDirectory);
 
         if (handle.isEmpty())
@@ -43,6 +50,19 @@ final class LvcOperationCoordinator
         }
 
         return handle;
+    }
+
+    static boolean refuseForEditDraft(GuiLvcProjectController controller, String name)
+    {
+        if (!LvcSubRegionEditSession.hasChangedDraft(controller.gui.repositoryDirectory))
+        {
+            return false;
+        }
+
+        LvcDiagnostics.debug("LVC operation blocked by an Edit Project draft name='{}' repo='{}'",
+                name, controller.gui.repositoryDirectory);
+        LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.edit_draft_pending");
+        return true;
     }
 
     static void scheduleStarted(Level world, ITask task, String taskName)

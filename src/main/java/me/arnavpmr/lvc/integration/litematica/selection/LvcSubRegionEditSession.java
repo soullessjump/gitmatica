@@ -100,6 +100,59 @@ public final class LvcSubRegionEditSession
         return createRegionSelection(overlay, regionName);
     }
 
+    public static boolean hasChangedDraft(Path repositoryDirectory)
+    {
+        dropStaleDraft();
+        return hasChangedDraftFor(repositoryDirectory);
+    }
+
+    static boolean hasChangedDraftFor(Path repositoryDirectory)
+    {
+        return activeEdit != null &&
+                activeEdit.repositoryDirectory().equals(
+                        repositoryDirectory.toAbsolutePath().normalize()) &&
+                !activeEdit.baseline().equals(DraftShape.of(activeEdit.selection()));
+    }
+
+    static void startEdit(
+            Path repositoryDirectory,
+            @Nullable SchematicPlacement placement,
+            String projectName,
+            EditTarget target,
+            @Nullable String regionName,
+            AreaSelection selection)
+    {
+        activeEdit = new ActiveEdit(
+                repositoryDirectory.toAbsolutePath().normalize(),
+                placement,
+                projectName,
+                target,
+                regionName,
+                selection,
+                DraftShape.of(selection));
+    }
+
+    private static void dropStaleDraft()
+    {
+        if (activeEdit == null)
+        {
+            return;
+        }
+
+        if (!LvcToolModes.isEditProjectActive())
+        {
+            clear();
+            return;
+        }
+
+        SelectedOverlay overlay = selectedOverlay();
+
+        if (overlay == null || !activeEdit.matches(overlay))
+        {
+            clear();
+        }
+    }
+
     public static boolean applyCurrentEdit()
     {
         AreaSelection selection = currentSelection();
@@ -250,7 +303,7 @@ public final class LvcSubRegionEditSession
                     region,
                     overlay.placement().getOrigin()
             );
-            activeEdit = new ActiveEdit(
+            startEdit(
                     overlay.repositoryDirectory(),
                     overlay.placement(),
                     state.projectName(),
@@ -294,7 +347,7 @@ public final class LvcSubRegionEditSession
             overlay.placement().setSelectedSubRegionName(null);
             LvcTrackingSubRegionSelection.set(
                     overlay.repositoryDirectory(), null);
-            activeEdit = new ActiveEdit(
+            startEdit(
                     overlay.repositoryDirectory(),
                     overlay.placement(),
                     state.projectName(),
@@ -610,12 +663,28 @@ public final class LvcSubRegionEditSession
             String projectName,
             EditTarget target,
             @Nullable String regionName,
-            AreaSelection selection)
+            AreaSelection selection,
+            DraftShape baseline)
     {
         private boolean matches(SelectedOverlay overlay)
         {
             return this.placement == overlay.placement() &&
                     this.repositoryDirectory.equals(overlay.repositoryDirectory());
+        }
+    }
+
+    private record DraftShape(@Nullable BlockPos origin, List<List<BlockPos>> boxes)
+    {
+        private static DraftShape of(AreaSelection selection)
+        {
+            List<List<BlockPos>> boxes = selection.getAllSubRegionBoxes().stream()
+                    .map(box -> java.util.Arrays.asList(box.getPos1(), box.getPos2()))
+                    .map(corners -> corners.contains(null)
+                            ? corners
+                            : LvcTransientSubRegionSelection.normalizedCorners(
+                                    corners.get(0), corners.get(1)))
+                    .toList();
+            return new DraftShape(selection.getExplicitOrigin(), boxes);
         }
     }
 

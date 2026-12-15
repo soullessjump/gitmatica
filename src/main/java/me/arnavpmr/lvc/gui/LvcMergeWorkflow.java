@@ -38,6 +38,11 @@ final class LvcMergeWorkflow
 
     static void pull(GuiLvcProjectController controller)
     {
+        if (LvcOperationCoordinator.refuseForEditDraft(controller, "LVC Pull"))
+        {
+            return;
+        }
+
         try
         {
             if (!LvcGitRemoteOps.hasRemote(controller.gui.repositoryDirectory))

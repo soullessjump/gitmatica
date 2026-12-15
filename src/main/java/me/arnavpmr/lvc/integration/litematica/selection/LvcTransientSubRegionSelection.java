@@ -76,6 +76,12 @@ final class LvcTransientSubRegionSelection
         return new Bounds(worldMin.subtract(placementOrigin), size);
     }
 
+    static List<BlockPos> normalizedCorners(BlockPos first, BlockPos second)
+    {
+        Bounds bounds = relativeBounds(first, second, BlockPos.ZERO);
+        return List.of(bounds.min(), bounds.size());
+    }
+
     private static BlockPos position(List<Integer> values)
     {
         return new BlockPos(values.get(0), values.get(1), values.get(2));

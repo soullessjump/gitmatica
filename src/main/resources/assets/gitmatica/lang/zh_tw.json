@@ -262,6 +262,7 @@
   "gitmatica.error.lvc_project.start_verification_failed": "Gitmatica啟動驗證失敗：%s",
   "gitmatica.error.lvc_project.update_areas_failed": "Gitmatica更新選區失敗：%s",
   "gitmatica.error.lvc_project.discard_failed": "Gitmatica 放棄變更失敗：%s",
+  "gitmatica.error.lvc_project.edit_draft_pending": "請先套用或取消 Edit Project 中未套用的變更(按執行鍵套用，或離開 Edit Project 工具模式取消)",
   "gitmatica.error.lvc_project.operation_running": "已有 Gitmatica 操作正在執行：%s",
   "gitmatica.error.lvc_project.recovery_failed": "Gitmatica 復原失敗：%s",
   "gitmatica.error.lvc_project.recovery_requires_world": "有中斷的 Gitmatica 操作需要復原。請在對應世界中開啟專案以修復。",

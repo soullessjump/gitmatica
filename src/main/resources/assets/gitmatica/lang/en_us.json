@@ -262,6 +262,7 @@
   "gitmatica.error.lvc_project.start_verification_failed": "Start verification failed: %s",
   "gitmatica.error.lvc_project.update_areas_failed": "Update areas failed: %s",
   "gitmatica.error.lvc_project.discard_failed": "Discard changes failed: %s",
+  "gitmatica.error.lvc_project.edit_draft_pending": "Apply or cancel your Edit Project changes first (press the execute key, or leave the Edit Project tool mode)",
   "gitmatica.error.lvc_project.operation_running": "A gitmatica operation is already running: %s",
   "gitmatica.error.lvc_project.recovery_failed": "Recovery failed: %s",
   "gitmatica.error.lvc_project.recovery_requires_world": "An interrupted gitmatica operation needs recovery. Open the project in its world to repair it.",
