@@ -1,6 +1,6 @@
 package me.arnavpmr.lvc.gui;
 
-import me.arnavpmr.lvc.git.LvcGitBranchOps;
+import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
 import me.arnavpmr.lvc.semantic.LvcSemanticProjectEditor;
 import me.arnavpmr.lvc.project.LvcProjectSelectionStorage;
 import java.util.List;
@@ -9,11 +9,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.eclipse.jgit.revwalk.RevCommit;
-import me.arnavpmr.lvc.LvcDiagnostics;
-import me.arnavpmr.lvc.LvcFriendlyErrors.Operation;
-import me.arnavpmr.lvc.LvcPlayerIdentity;
-import me.arnavpmr.lvc.model.LvcManifest;
-import me.arnavpmr.lvc.task.LvcOperationHandle;
+import me.arnavpmr.lvc.core.LvcDiagnostics;
+import me.arnavpmr.lvc.core.LvcFriendlyErrors.Operation;
+import me.arnavpmr.lvc.core.LvcPlayerIdentity;
+import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 import me.arnavpmr.lvc.task.LvcSemanticCommitTask;
 import me.arnavpmr.lvc.task.LvcTaskCallbacks;
 import me.arnavpmr.lvc.task.LvcTaskRegistry;

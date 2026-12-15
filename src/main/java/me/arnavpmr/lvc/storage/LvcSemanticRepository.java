@@ -1,7 +1,7 @@
 package me.arnavpmr.lvc.storage;
 
-import me.arnavpmr.lvc.git.LvcGitTreeReader;
-import me.arnavpmr.lvc.git.LvcGitBranchOps;
+import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
+import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -15,13 +15,18 @@ import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
-import me.arnavpmr.lvc.LvcDiagnostics;
+import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.capture.LvcCaptureEngine;
 import me.arnavpmr.lvc.capture.LvcWorldReader;
-import me.arnavpmr.lvc.model.LvcChunk;
-import me.arnavpmr.lvc.model.LvcManifest;
-import me.arnavpmr.lvc.model.LvcSitePlacement;
-import me.arnavpmr.lvc.LvcPlayerIdentity;
+import me.arnavpmr.lvc.core.model.LvcChunk;
+import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcSitePlacement;
+import me.arnavpmr.lvc.core.LvcPlayerIdentity;
+import me.arnavpmr.lvc.core.storage.LvcChunkStore;
+import me.arnavpmr.lvc.core.storage.LvcHashIndexCodec;
+import me.arnavpmr.lvc.core.storage.LvcManifestJsonCodec;
+import me.arnavpmr.lvc.core.storage.LvcRepository;
+import me.arnavpmr.lvc.core.storage.LvcSemanticObjectPruner;
 
 public final class LvcSemanticRepository
 {

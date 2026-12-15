@@ -3,7 +3,7 @@ package me.arnavpmr.lvc.export;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import me.arnavpmr.lvc.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcManifest;
 
 public enum LvcExportOriginPolicy
 {

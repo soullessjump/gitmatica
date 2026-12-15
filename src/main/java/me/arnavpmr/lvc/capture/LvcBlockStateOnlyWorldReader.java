@@ -7,7 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import me.arnavpmr.lvc.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
 
 public final class LvcBlockStateOnlyWorldReader implements LvcWorldReader
 {

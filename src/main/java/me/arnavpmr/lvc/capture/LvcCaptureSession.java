@@ -10,12 +10,12 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import net.minecraft.core.BlockPos;
-import me.arnavpmr.lvc.LvcUserActionException;
-import me.arnavpmr.lvc.model.LvcChunk;
-import me.arnavpmr.lvc.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.LvcUserActionException;
+import me.arnavpmr.lvc.core.model.LvcChunk;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.semantic.LvcTrackedBlockCursor;
 import me.arnavpmr.lvc.storage.LvcChunkCodec;
-import me.arnavpmr.lvc.storage.LvcChunkStore;
+import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 
 public final class LvcCaptureSession
 {

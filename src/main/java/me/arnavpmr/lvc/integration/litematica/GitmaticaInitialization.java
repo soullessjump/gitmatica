@@ -12,12 +12,12 @@ import me.arnavpmr.lvc.LvcReference;
 import me.arnavpmr.lvc.config.LvcConfigs;
 import me.arnavpmr.lvc.config.LvcInputHandler;
 import me.arnavpmr.lvc.config.LvcKeyCallbacks;
-import me.arnavpmr.lvc.git.LvcGitRemoteOps;
-import me.arnavpmr.lvc.git.auth.LvcGitHubAuth;
+import me.arnavpmr.lvc.core.git.LvcGitRemoteOps;
+import me.arnavpmr.lvc.core.git.auth.LvcGitHubAuth;
 import me.arnavpmr.lvc.gui.GuiLvcConfigs;
 import me.arnavpmr.lvc.overlay.LvcPersistedStructuralDiffRestorer;
 import me.arnavpmr.lvc.overlay.LvcSubRegionStructuralDiffRegistry;
-import me.arnavpmr.lvc.storage.LvcRepository;
+import me.arnavpmr.lvc.core.storage.LvcRepository;
 
 /**
  * Owns Gitmatica's public registrations. Litematica internals are integrated

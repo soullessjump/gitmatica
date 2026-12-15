@@ -2,11 +2,11 @@ package me.arnavpmr.lvc;
 
 import me.arnavpmr.lvc.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.git.LvcBranchMergeOps;
-import me.arnavpmr.lvc.git.LvcGitTreeReader;
-import me.arnavpmr.lvc.git.LvcGitBranchOps;
-import me.arnavpmr.lvc.git.LvcBranchMergeResult;
-import me.arnavpmr.lvc.git.LvcBranchMergeConflictResolution;
-import me.arnavpmr.lvc.git.LvcBranchMergeStatus;
+import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
+import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
+import me.arnavpmr.lvc.core.git.LvcBranchMergeResult;
+import me.arnavpmr.lvc.core.git.LvcBranchMergeConflictResolution;
+import me.arnavpmr.lvc.core.git.LvcBranchMergeStatus;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.inventoryBlockEntity;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.placementAt;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.player;
@@ -22,12 +22,12 @@ import org.eclipse.jgit.lib.Constants;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
 import org.eclipse.jgit.revwalk.RevWalk;
-import me.arnavpmr.lvc.git.LvcMergeConflictException;
-import me.arnavpmr.lvc.model.LvcChunk;
-import me.arnavpmr.lvc.model.LvcIntPosition;
-import me.arnavpmr.lvc.model.LvcManifest;
-import me.arnavpmr.lvc.storage.LvcChunkStore;
-import me.arnavpmr.lvc.storage.LvcRepository;
+import me.arnavpmr.lvc.core.git.LvcMergeConflictException;
+import me.arnavpmr.lvc.core.model.LvcChunk;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.storage.LvcChunkStore;
+import me.arnavpmr.lvc.core.storage.LvcRepository;
 import me.arnavpmr.lvc.task.LvcOperationJournal;
 
 final class LvcMergeIntegrationTest

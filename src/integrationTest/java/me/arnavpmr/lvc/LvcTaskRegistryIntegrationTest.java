@@ -1,7 +1,7 @@
 package me.arnavpmr.lvc;
 
 import java.nio.file.Path;
-import me.arnavpmr.lvc.task.LvcOperationHandle;
+import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 import me.arnavpmr.lvc.task.LvcTaskEpochAssertions;
 import me.arnavpmr.lvc.task.LvcTaskRegistry;
 

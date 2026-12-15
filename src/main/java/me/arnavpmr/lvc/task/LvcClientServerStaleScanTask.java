@@ -8,15 +8,16 @@ import java.util.TreeSet;
 import javax.annotation.Nullable;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.client.multiplayer.ClientLevel;
-import me.arnavpmr.lvc.LvcDiagnostics;
+import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.capture.LvcCaptureEngine;
 import me.arnavpmr.lvc.capture.LvcCaptureSession;
 import me.arnavpmr.lvc.capture.LvcMinecraftWorldReader;
 import me.arnavpmr.lvc.capture.LvcSiteWorkPlan;
-import me.arnavpmr.lvc.model.LvcChunk;
+import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.semantic.LvcTrackedBlockCursor;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.util.StringUtils;
+import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 
 final class LvcClientServerStaleScanTask extends LvcChunkedTaskBase<LvcClientServerStaleScanTask.Result>
 {

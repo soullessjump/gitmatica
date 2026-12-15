@@ -2,8 +2,8 @@ package me.arnavpmr.lvc.task;
 
 import me.arnavpmr.lvc.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
-import me.arnavpmr.lvc.git.LvcGitTreeReader;
-import me.arnavpmr.lvc.git.LvcGitBranchOps;
+import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
+import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -56,19 +56,20 @@ import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
 import fi.dy.masa.litematica.util.PasteLayerBehavior;
 import fi.dy.masa.litematica.util.ReplaceBehavior;
 import fi.dy.masa.litematica.util.ToBooleanFunction;
-import me.arnavpmr.lvc.LvcDiagnostics;
+import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.capture.LvcSiteWorkPlan;
 import me.arnavpmr.lvc.capture.LvcRetiredCoveragePlan;
 import me.arnavpmr.lvc.capture.LvcWorldReader;
-import me.arnavpmr.lvc.model.LvcChunk;
-import me.arnavpmr.lvc.model.LvcIntPosition;
-import me.arnavpmr.lvc.model.LvcManifest;
-import me.arnavpmr.lvc.model.LvcSitePlacement;
+import me.arnavpmr.lvc.core.model.LvcChunk;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcSitePlacement;
 import me.arnavpmr.lvc.project.LvcProjectPositions;
 import me.arnavpmr.lvc.semantic.LvcSemanticSchematicBuilder;
 import me.arnavpmr.lvc.semantic.LvcTrackedBlockCursor;
-import me.arnavpmr.lvc.storage.LvcChunkStore;
+import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 import me.arnavpmr.lvc.world.LvcWorldBackend;
+import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 
 public final class LvcRemoteServerApplyTask extends LvcChunkedTaskBase<LvcRemoteServerApplyTask.Result>
 {

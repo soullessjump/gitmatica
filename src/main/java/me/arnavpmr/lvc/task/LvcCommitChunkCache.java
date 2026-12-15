@@ -1,15 +1,15 @@
 package me.arnavpmr.lvc.task;
 
-import me.arnavpmr.lvc.git.LvcGitTreeReader;
+import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
 import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
-import me.arnavpmr.lvc.model.LvcChunk;
+import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.storage.LvcChunkCodec;
-import me.arnavpmr.lvc.storage.LvcChunkStore;
+import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 
 final class LvcCommitChunkCache
 {

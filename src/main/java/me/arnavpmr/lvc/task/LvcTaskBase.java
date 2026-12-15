@@ -3,9 +3,10 @@ package me.arnavpmr.lvc.task;
 import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
-import me.arnavpmr.lvc.LvcDiagnostics;
+import me.arnavpmr.lvc.core.LvcDiagnostics;
 import fi.dy.masa.litematica.render.infohud.InfoHud;
 import fi.dy.masa.litematica.scheduler.tasks.TaskBase;
+import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 
 public abstract class LvcTaskBase<T> extends TaskBase implements LvcWorldTask
 {

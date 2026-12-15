@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Util;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.Level;
-import me.arnavpmr.lvc.LvcDiagnostics;
+import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.semantic.LvcSemanticWorldApplier;
 
 import fi.dy.masa.litematica.scheduler.tasks.TaskBase;

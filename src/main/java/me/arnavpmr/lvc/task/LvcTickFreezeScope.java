@@ -6,9 +6,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerTickRateManager;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import me.arnavpmr.lvc.LvcDiagnostics;
-import me.arnavpmr.lvc.model.LvcIntPosition;
-import me.arnavpmr.lvc.model.LvcManifest;
+import me.arnavpmr.lvc.core.LvcDiagnostics;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 
 final class LvcTickFreezeScope implements AutoCloseable
 {

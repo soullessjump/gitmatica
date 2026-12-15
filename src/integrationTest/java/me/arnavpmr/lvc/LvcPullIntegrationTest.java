@@ -13,13 +13,13 @@ import org.eclipse.jgit.lib.Constants;
 import org.eclipse.jgit.revwalk.RevCommit;
 import org.eclipse.jgit.revwalk.RevWalk;
 import me.arnavpmr.lvc.git.LvcBranchMergeOps;
-import me.arnavpmr.lvc.git.LvcBranchMergeResult;
-import me.arnavpmr.lvc.git.LvcBranchMergeStatus;
-import me.arnavpmr.lvc.git.LvcGitBranchOps;
-import me.arnavpmr.lvc.git.LvcGitRemoteOps;
-import me.arnavpmr.lvc.model.LvcChunk;
-import me.arnavpmr.lvc.model.LvcIntPosition;
-import me.arnavpmr.lvc.storage.LvcRepository;
+import me.arnavpmr.lvc.core.git.LvcBranchMergeResult;
+import me.arnavpmr.lvc.core.git.LvcBranchMergeStatus;
+import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
+import me.arnavpmr.lvc.core.git.LvcGitRemoteOps;
+import me.arnavpmr.lvc.core.model.LvcChunk;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.storage.LvcRepository;
 import me.arnavpmr.lvc.storage.LvcSemanticRepository;
 
 final class LvcPullIntegrationTest

@@ -4,9 +4,9 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.Set;
-import me.arnavpmr.lvc.model.LvcManifest;
-import me.arnavpmr.lvc.model.LvcSitePlacement;
-import me.arnavpmr.lvc.storage.LvcChunkStore;
+import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcSitePlacement;
+import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 
 public final class LvcCaptureEngine
 {

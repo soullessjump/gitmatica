@@ -14,10 +14,10 @@ import org.eclipse.jgit.revwalk.RevWalk;
 
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
-import me.arnavpmr.lvc.LvcDiagnostics;
+import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.config.LvcConfigs;
-import me.arnavpmr.lvc.model.LvcManifest;
-import me.arnavpmr.lvc.storage.LvcRepository;
+import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.storage.LvcRepository;
 import me.arnavpmr.lvc.storage.LvcSemanticRepository;
 
 /** Caches working and HEAD manual origins for loaded tracking placements. */

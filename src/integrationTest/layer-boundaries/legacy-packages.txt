@@ -5,7 +5,6 @@ me.arnavpmr.lvc.config
 me.arnavpmr.lvc.diff
 me.arnavpmr.lvc.export
 me.arnavpmr.lvc.git
-me.arnavpmr.lvc.git.auth
 me.arnavpmr.lvc.gui
 me.arnavpmr.lvc.gui.widgets
 me.arnavpmr.lvc.importer
@@ -30,7 +29,6 @@ me.arnavpmr.lvc.mixin.selection
 me.arnavpmr.lvc.mixin.task
 me.arnavpmr.lvc.mixin.tool
 me.arnavpmr.lvc.mixin.verifier
-me.arnavpmr.lvc.model
 me.arnavpmr.lvc.overlay
 me.arnavpmr.lvc.project
 me.arnavpmr.lvc.semantic

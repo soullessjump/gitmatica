@@ -8,9 +8,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import net.minecraft.core.BlockPos;
-import me.arnavpmr.lvc.LvcUserActionException;
-import me.arnavpmr.lvc.model.LvcManifest;
-import me.arnavpmr.lvc.model.LvcSitePlacement;
+import me.arnavpmr.lvc.core.LvcUserActionException;
+import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcSitePlacement;
 
 public final class LvcSemanticProjectEditor
 {

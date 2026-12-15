@@ -4,9 +4,9 @@ import java.io.IOException;
 import java.util.BitSet;
 import java.util.List;
 import javax.annotation.Nullable;
-import me.arnavpmr.lvc.model.LvcChunk;
-import me.arnavpmr.lvc.model.LvcChunkCoordinate;
-import me.arnavpmr.lvc.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcChunk;
+import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
 
 public interface LvcWorldReader
 {

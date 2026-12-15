@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.input.MouseButtonEvent;
 import me.arnavpmr.lvc.gui.LvcGuiText;
-import me.arnavpmr.lvc.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcManifest;
 
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.button.ButtonBase;

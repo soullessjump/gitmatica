@@ -11,8 +11,8 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 
-import me.arnavpmr.lvc.git.LvcCommitGraph;
-import me.arnavpmr.lvc.git.LvcCommitInfo;
+import me.arnavpmr.lvc.core.git.LvcCommitGraph;
+import me.arnavpmr.lvc.core.git.LvcCommitInfo;
 
 import fi.dy.masa.litematica.gui.Icons;
 import fi.dy.masa.malilib.gui.LeftRight;

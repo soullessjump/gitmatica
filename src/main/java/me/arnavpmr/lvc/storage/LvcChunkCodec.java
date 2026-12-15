@@ -17,7 +17,9 @@ import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import me.arnavpmr.lvc.model.LvcChunk;
+import me.arnavpmr.lvc.core.model.LvcChunk;
+import me.arnavpmr.lvc.core.storage.LvcBinaryIO;
+import me.arnavpmr.lvc.mc.nbt.LvcCanonicalNbt;
 
 public final class LvcChunkCodec
 {

@@ -13,9 +13,9 @@ import net.minecraft.world.level.block.Blocks;
 import me.arnavpmr.lvc.diff.LvcSubRegionStructuralDiff;
 import me.arnavpmr.lvc.diff.LvcSubRegionStructuralDiff.Bounds;
 import me.arnavpmr.lvc.diff.LvcSubRegionStructuralDiff.BoundsStatus;
-import me.arnavpmr.lvc.model.LvcChunk;
-import me.arnavpmr.lvc.model.LvcIntPosition;
-import me.arnavpmr.lvc.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcChunk;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.storage.LvcChunkCodec;
 
 final class LvcSubRegionStructuralDiffIntegrationTest

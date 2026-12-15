@@ -19,9 +19,9 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.world.level.block.Blocks;
 import org.eclipse.jgit.api.Git;
 import me.arnavpmr.lvc.capture.LvcMinecraftWorldReader;
-import me.arnavpmr.lvc.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.semantic.LvcSemanticSchematicBuilder;
-import me.arnavpmr.lvc.storage.LvcChunkStore;
+import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 
 final class LvcSemanticSchematicIntegrationTest
 {

@@ -8,8 +8,8 @@ import javax.annotation.Nullable;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
-import me.arnavpmr.lvc.LvcDiagnostics;
-import me.arnavpmr.lvc.storage.LvcAtomicFiles;
+import me.arnavpmr.lvc.core.LvcDiagnostics;
+import me.arnavpmr.lvc.core.storage.LvcAtomicFiles;
 
 final class LvcTrackingOverlayDescriptorStore
 {

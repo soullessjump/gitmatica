@@ -23,10 +23,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.AABB;
 import fi.dy.masa.litematica.util.EntityUtils;
-import me.arnavpmr.lvc.model.LvcChunk;
-import me.arnavpmr.lvc.model.LvcChunkCoordinate;
-import me.arnavpmr.lvc.model.LvcIntPosition;
-import me.arnavpmr.lvc.storage.LvcCanonicalNbt;
+import me.arnavpmr.lvc.core.model.LvcChunk;
+import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.mc.nbt.LvcCanonicalNbt;
 import me.arnavpmr.lvc.util.LvcEntityNbt;
 
 public final class LvcMinecraftWorldReader implements LvcWorldReader

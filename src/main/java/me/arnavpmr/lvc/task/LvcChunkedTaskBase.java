@@ -3,6 +3,7 @@ package me.arnavpmr.lvc.task;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Util;
 import net.minecraft.util.profiling.ProfilerFiller;
+import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 
 public abstract class LvcChunkedTaskBase<T> extends LvcTaskBase<T>
 {

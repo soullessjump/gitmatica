@@ -2,12 +2,13 @@ package me.arnavpmr.lvc.task;
 
 import java.util.Objects;
 import javax.annotation.Nullable;
-import me.arnavpmr.lvc.LvcDiagnostics;
+import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.export.LvcVersionExportJob;
 import me.arnavpmr.lvc.export.LvcVersionExportRequest;
 import me.arnavpmr.lvc.semantic.LvcExportResult;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.util.StringUtils;
+import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 
 public final class LvcSemanticExportTask extends LvcChunkedTaskBase<LvcExportResult>
 {

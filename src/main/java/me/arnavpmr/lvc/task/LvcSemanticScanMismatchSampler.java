@@ -17,12 +17,12 @@ import me.arnavpmr.lvc.capture.LvcCaptureEngine;
 import me.arnavpmr.lvc.capture.LvcCapturePlanner;
 import me.arnavpmr.lvc.capture.LvcMinecraftWorldReader;
 import me.arnavpmr.lvc.capture.LvcSiteWorkPlan;
-import me.arnavpmr.lvc.model.LvcChunk;
-import me.arnavpmr.lvc.model.LvcIntPosition;
-import me.arnavpmr.lvc.model.LvcManifest;
-import me.arnavpmr.lvc.model.LvcSitePlacement;
+import me.arnavpmr.lvc.core.model.LvcChunk;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcSitePlacement;
 import me.arnavpmr.lvc.storage.LvcChunkCodec;
-import me.arnavpmr.lvc.storage.LvcChunkStore;
+import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 
 public final class LvcSemanticScanMismatchSampler
 {

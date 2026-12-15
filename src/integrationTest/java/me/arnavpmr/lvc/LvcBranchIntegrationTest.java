@@ -2,8 +2,8 @@ package me.arnavpmr.lvc;
 
 import me.arnavpmr.lvc.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.git.LvcGitHistoryOps;
-import me.arnavpmr.lvc.git.LvcGitBranchOps;
-import me.arnavpmr.lvc.git.LvcCommitInfo;
+import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
+import me.arnavpmr.lvc.core.git.LvcCommitInfo;
 import me.arnavpmr.lvc.project.LvcProjectCatalog;
 import me.arnavpmr.lvc.project.LvcProjectSummary;
 import me.arnavpmr.lvc.project.LvcProject;
@@ -14,7 +14,7 @@ import java.util.List;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.lib.Constants;
 import org.eclipse.jgit.lib.Repository;
-import me.arnavpmr.lvc.storage.LvcRepository;
+import me.arnavpmr.lvc.core.storage.LvcRepository;
 
 final class LvcBranchIntegrationTest
 {
@@ -278,7 +278,7 @@ final class LvcBranchIntegrationTest
             git.checkout().setName(org.eclipse.jgit.lib.Repository.shortenRefName(current)).call();
         }
 
-        java.util.List<me.arnavpmr.lvc.git.LvcCommitInfo> graph = me.arnavpmr.lvc.git.LvcGitHistoryOps.listGraph(repo.path());
+        java.util.List<me.arnavpmr.lvc.core.git.LvcCommitInfo> graph = me.arnavpmr.lvc.git.LvcGitHistoryOps.listGraph(repo.path());
         java.util.Map<String, Integer> order = new java.util.HashMap<>();
 
         for (int i = 0; i < graph.size(); i++)
@@ -289,7 +289,7 @@ final class LvcBranchIntegrationTest
         IntegrationTestSupport.assertEquals(3, graph.size(), "the graph holds both branches' versions once each");
         IntegrationTestSupport.assertTrue(order.containsKey(sideTip), "the other branch's version is listed");
 
-        for (me.arnavpmr.lvc.git.LvcCommitInfo commit : graph)
+        for (me.arnavpmr.lvc.core.git.LvcCommitInfo commit : graph)
         {
             for (String parent : commit.parentIds())
             {
@@ -297,32 +297,32 @@ final class LvcBranchIntegrationTest
             }
         }
 
-        me.arnavpmr.lvc.git.LvcCommitInfo side = graph.get(order.get(sideTip));
+        me.arnavpmr.lvc.core.git.LvcCommitInfo side = graph.get(order.get(sideTip));
         IntegrationTestSupport.assertTrue(side.refs().contains("side"), "the branch name is attached to its tip");
         IntegrationTestSupport.assertEquals(java.util.List.of(first), side.parentIds(), "the branch version records its parent");
     }
 
     private static void historyGraphLaysOutMerge()
     {
-        java.util.List<me.arnavpmr.lvc.git.LvcCommitInfo> commits = java.util.List.of(
+        java.util.List<me.arnavpmr.lvc.core.git.LvcCommitInfo> commits = java.util.List.of(
                 graphCommit("m", "b", "c"),
                 graphCommit("b", "a"),
                 graphCommit("c", "a"),
                 graphCommit("a"));
-        me.arnavpmr.lvc.git.LvcCommitGraph graph = me.arnavpmr.lvc.git.LvcCommitGraph.layout(commits);
+        me.arnavpmr.lvc.core.git.LvcCommitGraph graph = me.arnavpmr.lvc.core.git.LvcCommitGraph.layout(commits);
 
         IntegrationTestSupport.assertEquals(2, graph.laneCount(), "a merge needs two lanes");
         IntegrationTestSupport.assertEquals(0, graph.row("m").lane(), "the merge sits in the first lane");
-        IntegrationTestSupport.assertTrue(graph.row("m").bottom().contains(new me.arnavpmr.lvc.git.LvcCommitGraph.Edge(0, 1)), "the merge opens a lane for its second parent");
+        IntegrationTestSupport.assertTrue(graph.row("m").bottom().contains(new me.arnavpmr.lvc.core.git.LvcCommitGraph.Edge(0, 1)), "the merge opens a lane for its second parent");
         IntegrationTestSupport.assertEquals(1, graph.row("c").lane(), "the merged branch runs in the second lane");
-        IntegrationTestSupport.assertTrue(graph.row("b").bottom().contains(new me.arnavpmr.lvc.git.LvcCommitGraph.Edge(1, 1)), "the second lane passes beside the first branch");
+        IntegrationTestSupport.assertTrue(graph.row("b").bottom().contains(new me.arnavpmr.lvc.core.git.LvcCommitGraph.Edge(1, 1)), "the second lane passes beside the first branch");
         IntegrationTestSupport.assertEquals(0, graph.row("a").lane(), "the common ancestor returns to the first lane");
-        IntegrationTestSupport.assertTrue(graph.row("a").top().contains(new me.arnavpmr.lvc.git.LvcCommitGraph.Edge(1, 0)), "the second lane joins at the common ancestor");
-        IntegrationTestSupport.assertEquals(1, me.arnavpmr.lvc.git.LvcCommitGraph.layout(java.util.List.of(graphCommit("y", "x"), graphCommit("x"))).laneCount(), "a straight history uses one lane");
+        IntegrationTestSupport.assertTrue(graph.row("a").top().contains(new me.arnavpmr.lvc.core.git.LvcCommitGraph.Edge(1, 0)), "the second lane joins at the common ancestor");
+        IntegrationTestSupport.assertEquals(1, me.arnavpmr.lvc.core.git.LvcCommitGraph.layout(java.util.List.of(graphCommit("y", "x"), graphCommit("x"))).laneCount(), "a straight history uses one lane");
     }
 
-    private static me.arnavpmr.lvc.git.LvcCommitInfo graphCommit(String id, String... parents)
+    private static me.arnavpmr.lvc.core.git.LvcCommitInfo graphCommit(String id, String... parents)
     {
-        return new me.arnavpmr.lvc.git.LvcCommitInfo(id, id, id, "", "t", "", 0, "", java.util.List.of(parents), java.util.List.of());
+        return new me.arnavpmr.lvc.core.git.LvcCommitInfo(id, id, id, "", "t", "", 0, "", java.util.List.of(parents), java.util.List.of());
     }
 }

@@ -1,7 +1,7 @@
 package me.arnavpmr.lvc.gui;
 
 import net.minecraft.client.gui.screens.Screen;
-import me.arnavpmr.lvc.git.LvcRemoteProgress;
+import me.arnavpmr.lvc.core.git.LvcRemoteProgress;
 
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
 import fi.dy.masa.malilib.render.GuiContext;

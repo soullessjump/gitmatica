@@ -15,8 +15,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import fi.dy.masa.malilib.util.nbt.NbtUtils;
 import fi.dy.masa.malilib.util.nbt.NbtView;
-import me.arnavpmr.lvc.model.LvcIntPosition;
-import me.arnavpmr.lvc.storage.LvcCanonicalNbt;
+import me.arnavpmr.lvc.mc.nbt.LvcMinecraftEntityPositionReader;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.mc.nbt.LvcCanonicalNbt;
 
 public final class LvcEntityNbt
 {
@@ -216,14 +217,7 @@ public final class LvcEntityNbt
 
     public static Vec3 position(CompoundTag tag) throws IOException
     {
-        Vec3 pos = NbtUtils.getVec3dCodec(tag, "Pos");
-
-        if (pos == null)
-        {
-            throw new IOException("LVC entity payload is missing Pos");
-        }
-
-        return pos;
+        return LvcMinecraftEntityPositionReader.position(tag);
     }
 
     private static void offsetEntityTree(CompoundTag tag, int x, int y, int z)

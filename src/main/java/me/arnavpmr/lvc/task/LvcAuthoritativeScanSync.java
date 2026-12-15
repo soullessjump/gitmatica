@@ -6,8 +6,9 @@ import java.util.Objects;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.server.level.ServerLevel;
-import me.arnavpmr.lvc.LvcDiagnostics;
+import me.arnavpmr.lvc.core.LvcDiagnostics;
 import fi.dy.masa.malilib.interfaces.ICompletionListener;
+import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 
 public final class LvcAuthoritativeScanSync
 {

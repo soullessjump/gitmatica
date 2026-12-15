@@ -4,7 +4,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import me.arnavpmr.lvc.gui.GuiLvcProjectEditor;
-import me.arnavpmr.lvc.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcManifest;
 
 import fi.dy.masa.litematica.gui.Icons;
 import fi.dy.masa.malilib.gui.LeftRight;

@@ -16,12 +16,12 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.Blocks;
 import me.arnavpmr.lvc.capture.LvcCaptureEngine;
 import me.arnavpmr.lvc.capture.LvcMinecraftWorldReader;
-import me.arnavpmr.lvc.model.LvcChunk;
-import me.arnavpmr.lvc.model.LvcChunkCoordinate;
-import me.arnavpmr.lvc.model.LvcIntPosition;
-import me.arnavpmr.lvc.model.LvcManifest;
-import me.arnavpmr.lvc.model.LvcSitePlacement;
-import me.arnavpmr.lvc.storage.LvcChunkStore;
+import me.arnavpmr.lvc.core.model.LvcChunk;
+import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcSitePlacement;
+import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 import me.arnavpmr.lvc.task.LvcSemanticRestoreEngine;
 
 final class LvcSemanticCaptureScanIntegrationTest

@@ -6,10 +6,10 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Objects;
 import net.minecraft.world.level.Level;
-import me.arnavpmr.lvc.LvcUserActionException;
+import me.arnavpmr.lvc.core.LvcUserActionException;
 import me.arnavpmr.lvc.capture.LvcMinecraftWorldReader;
-import me.arnavpmr.lvc.model.LvcManifest;
-import me.arnavpmr.lvc.model.LvcSitePlacement;
+import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcSitePlacement;
 
 final class LvcSemanticTaskContext
 {

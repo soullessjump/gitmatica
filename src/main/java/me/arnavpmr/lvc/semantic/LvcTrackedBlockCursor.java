@@ -7,9 +7,9 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import me.arnavpmr.lvc.capture.LvcCapturePlanner;
-import me.arnavpmr.lvc.model.LvcChunk;
-import me.arnavpmr.lvc.model.LvcChunkCoordinate;
-import me.arnavpmr.lvc.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcChunk;
+import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
 
 public final class LvcTrackedBlockCursor
 {

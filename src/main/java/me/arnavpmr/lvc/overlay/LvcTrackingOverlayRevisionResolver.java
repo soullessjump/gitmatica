@@ -6,7 +6,7 @@ import java.util.Objects;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.revwalk.RevCommit;
 import org.eclipse.jgit.revwalk.RevWalk;
-import me.arnavpmr.lvc.git.LvcGitTreeReader;
+import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
 
 public final class LvcTrackingOverlayRevisionResolver
 {

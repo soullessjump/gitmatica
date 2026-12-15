@@ -19,8 +19,8 @@ import fi.dy.masa.litematica.util.SchematicWorldRefresher;
 import me.arnavpmr.lvc.capture.LvcCapturePlanner;
 import me.arnavpmr.lvc.capture.LvcRetiredCoveragePlan;
 import me.arnavpmr.lvc.capture.LvcSiteWorkPlan;
-import me.arnavpmr.lvc.model.LvcChunk;
-import me.arnavpmr.lvc.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcChunk;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
 
 final class LvcClientSchematicShadowSync
 {

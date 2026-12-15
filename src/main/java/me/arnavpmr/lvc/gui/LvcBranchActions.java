@@ -1,10 +1,10 @@
 package me.arnavpmr.lvc.gui;
 
-import me.arnavpmr.lvc.git.LvcCommitInfo;
-import me.arnavpmr.lvc.git.LvcGitBranchOps;
+import me.arnavpmr.lvc.core.git.LvcCommitInfo;
+import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
 import java.util.List;
 import javax.annotation.Nullable;
-import me.arnavpmr.lvc.LvcDiagnostics;
+import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.task.LvcTaskRegistry;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.Message.MessageType;

@@ -7,7 +7,7 @@ import java.util.Optional;
 import me.arnavpmr.lvc.LvcReference;
 import me.arnavpmr.lvc.config.LvcConfigs;
 import me.arnavpmr.lvc.config.LvcHotkeys;
-import me.arnavpmr.lvc.git.auth.LvcGitHubTokenStore;
+import me.arnavpmr.lvc.core.git.auth.LvcGitHubTokenStore;
 
 import fi.dy.masa.malilib.config.IConfigBase;
 import fi.dy.masa.malilib.gui.GuiBase;

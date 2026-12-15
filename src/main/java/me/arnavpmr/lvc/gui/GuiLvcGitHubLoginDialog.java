@@ -6,9 +6,9 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.util.Util;
 import me.arnavpmr.lvc.config.LvcConfigs;
-import me.arnavpmr.lvc.git.auth.LvcGitHubAuth;
-import me.arnavpmr.lvc.git.auth.LvcGitHubDeviceFlow;
-import me.arnavpmr.lvc.git.auth.LvcGitHubLoginSession;
+import me.arnavpmr.lvc.core.git.auth.LvcGitHubAuth;
+import me.arnavpmr.lvc.core.git.auth.LvcGitHubDeviceFlow;
+import me.arnavpmr.lvc.core.git.auth.LvcGitHubLoginSession;
 
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
 import fi.dy.masa.malilib.render.GuiContext;

@@ -1,7 +1,7 @@
 package me.arnavpmr.lvc.gui;
 
-import me.arnavpmr.lvc.git.LvcGitRemoteOps;
-import me.arnavpmr.lvc.git.LvcCommitInfo;
+import me.arnavpmr.lvc.core.git.LvcGitRemoteOps;
+import me.arnavpmr.lvc.core.git.LvcCommitInfo;
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.gui.button.ButtonBase;
 import fi.dy.masa.malilib.gui.button.IButtonActionListener;

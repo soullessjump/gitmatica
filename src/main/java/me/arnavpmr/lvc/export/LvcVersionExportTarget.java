@@ -7,8 +7,8 @@ import javax.annotation.Nullable;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.revwalk.RevCommit;
 import org.eclipse.jgit.revwalk.RevWalk;
-import me.arnavpmr.lvc.git.LvcGitTreeReader;
-import me.arnavpmr.lvc.model.LvcManifest;
+import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
+import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.util.LvcLitematicExportFiles;
 

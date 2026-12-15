@@ -3,8 +3,8 @@ package me.arnavpmr.lvc.gui.widgets;
 import javax.annotation.Nullable;
 import net.minecraft.client.input.MouseButtonEvent;
 
-import me.arnavpmr.lvc.git.LvcCommitGraph;
-import me.arnavpmr.lvc.git.LvcCommitInfo;
+import me.arnavpmr.lvc.core.git.LvcCommitGraph;
+import me.arnavpmr.lvc.core.git.LvcCommitInfo;
 import me.arnavpmr.lvc.gui.LvcGuiText;
 
 import me.arnavpmr.lvc.gui.GitmaticaIcons;

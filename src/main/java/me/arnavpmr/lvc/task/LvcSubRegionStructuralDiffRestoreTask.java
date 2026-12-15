@@ -14,12 +14,13 @@ import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
 import me.arnavpmr.lvc.diff.LvcSubRegionStructuralDiff;
 import me.arnavpmr.lvc.diff.LvcSubRegionStructuralDiffLoader;
-import me.arnavpmr.lvc.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.overlay.LvcSubRegionStructuralDiffRegistry;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayRevision;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
-import me.arnavpmr.lvc.storage.LvcRepository;
+import me.arnavpmr.lvc.core.storage.LvcRepository;
 import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 
 /** Restores runtime-only structural diff state for a persisted placement. */
 public final class LvcSubRegionStructuralDiffRestoreTask

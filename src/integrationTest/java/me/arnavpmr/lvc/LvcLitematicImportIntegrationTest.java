@@ -20,7 +20,7 @@ import org.eclipse.jgit.revwalk.RevCommit;
 import me.arnavpmr.lvc.importer.LvcLitematicImportException;
 import me.arnavpmr.lvc.importer.LvcLitematicImportSource;
 import me.arnavpmr.lvc.importer.LvcLitematicProjectImport;
-import me.arnavpmr.lvc.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.project.LvcProjectPaths;
 import me.arnavpmr.lvc.semantic.LvcProjectCreationResult;
 import me.arnavpmr.lvc.semantic.LvcSemanticProjectOperations;

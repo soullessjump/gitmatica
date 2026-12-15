@@ -10,10 +10,10 @@ import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
 import org.eclipse.jgit.revwalk.RevWalk;
 
-import me.arnavpmr.lvc.git.LvcGitTreeReader;
-import me.arnavpmr.lvc.model.LvcManifest;
-import me.arnavpmr.lvc.storage.LvcChunkStore;
-import me.arnavpmr.lvc.storage.LvcRepository;
+import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
+import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.storage.LvcChunkStore;
+import me.arnavpmr.lvc.core.storage.LvcRepository;
 import me.arnavpmr.lvc.storage.LvcSemanticRepository;
 
 /** Opens a bounded, chunk-at-a-time structural diff build against HEAD. */

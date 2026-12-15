@@ -14,10 +14,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import me.arnavpmr.lvc.capture.LvcCapturePlanner;
 import me.arnavpmr.lvc.capture.LvcRetiredCoveragePlan;
 import me.arnavpmr.lvc.capture.LvcSiteWorkPlan;
-import me.arnavpmr.lvc.model.LvcChunk;
-import me.arnavpmr.lvc.model.LvcChunkCoordinate;
-import me.arnavpmr.lvc.model.LvcIntPosition;
-import me.arnavpmr.lvc.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcChunk;
+import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.semantic.LvcSemanticWorldApplier;
 import me.arnavpmr.lvc.storage.LvcChunkCodec;
 

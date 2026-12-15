@@ -1,8 +1,8 @@
 package me.arnavpmr.lvc.gui;
 
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
-import me.arnavpmr.lvc.git.LvcGitBranchOps;
-import me.arnavpmr.lvc.git.LvcCommitInfo;
+import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
+import me.arnavpmr.lvc.core.git.LvcCommitInfo;
 import me.arnavpmr.lvc.semantic.LvcSemanticScanResult;
 import java.io.IOException;
 import java.util.List;
@@ -11,9 +11,9 @@ import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import me.arnavpmr.lvc.LvcDiagnostics;
-import me.arnavpmr.lvc.LvcFriendlyErrors.Operation;
-import me.arnavpmr.lvc.task.LvcOperationHandle;
+import me.arnavpmr.lvc.core.LvcDiagnostics;
+import me.arnavpmr.lvc.core.LvcFriendlyErrors.Operation;
+import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 import me.arnavpmr.lvc.task.LvcRemoteServerApplyTask;
 import me.arnavpmr.lvc.task.LvcSemanticCheckoutTask;
 import me.arnavpmr.lvc.task.LvcSemanticScanTask;

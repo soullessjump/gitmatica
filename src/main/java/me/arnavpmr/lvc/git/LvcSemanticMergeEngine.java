@@ -10,9 +10,12 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
-import me.arnavpmr.lvc.model.LvcManifest;
-import me.arnavpmr.lvc.storage.LvcManifestJsonCodec;
+import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.storage.LvcManifestJsonCodec;
 import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.git.LvcBranchMergeConflictResolution;
+import me.arnavpmr.lvc.core.git.LvcEntityPositionReader;
+import me.arnavpmr.lvc.core.git.LvcMergeConflictException;
 
 final class LvcSemanticMergeEngine
 {
@@ -23,7 +26,8 @@ final class LvcSemanticMergeEngine
     static LvcSemanticMergeResult merge(Path repositoryDirectory, Repository repository,
                                         RevCommit baseCommit, RevCommit currentCommit,
                                         RevCommit sourceCommit,
-                                        @Nullable LvcBranchMergeConflictResolution resolution)
+                                        @Nullable LvcBranchMergeConflictResolution resolution,
+                                        LvcEntityPositionReader entityPositions)
             throws IOException
     {
         LvcManifest baseManifest = LvcSemanticRepository.readCommitManifest(repository, baseCommit);
@@ -49,7 +53,8 @@ final class LvcSemanticMergeEngine
                     baseSites.get(metadataSite.id()),
                     currentSites.get(metadataSite.id()),
                     sourceSites.get(metadataSite.id()),
-                    resolution
+                    resolution,
+                    entityPositions
             );
             LvcManifest.Site mergedSite = metadataSite
                     .withManualOrigin(siteMerge.manualOrigin())
@@ -148,7 +153,8 @@ final class LvcSemanticMergeEngine
             @Nullable LvcManifest.Site baseSite,
             @Nullable LvcManifest.Site currentSite,
             @Nullable LvcManifest.Site sourceSite,
-            @Nullable LvcBranchMergeConflictResolution resolution)
+            @Nullable LvcBranchMergeConflictResolution resolution,
+            LvcEntityPositionReader entityPositions)
             throws IOException
     {
         if (baseSite == null)
@@ -213,7 +219,8 @@ final class LvcSemanticMergeEngine
                 baseSite,
                 currentSite,
                 sourceSite,
-                resolution
+                resolution,
+                entityPositions
         );
         LvcManifest.Site site = regionMerge.site();
         return new LvcMergeSiteResult(

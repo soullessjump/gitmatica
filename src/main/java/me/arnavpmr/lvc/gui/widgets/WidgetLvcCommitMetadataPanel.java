@@ -7,7 +7,7 @@ import javax.annotation.Nullable;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.MouseButtonEvent;
 
-import me.arnavpmr.lvc.git.LvcCommitInfo;
+import me.arnavpmr.lvc.core.git.LvcCommitInfo;
 import me.arnavpmr.lvc.gui.LvcGuiText;
 
 import fi.dy.masa.malilib.gui.widgets.WidgetBase;

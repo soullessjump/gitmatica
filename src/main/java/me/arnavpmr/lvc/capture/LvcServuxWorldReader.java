@@ -22,11 +22,11 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import fi.dy.masa.litematica.data.EntityDataManager;
 import fi.dy.masa.litematica.util.EntityUtils;
-import me.arnavpmr.lvc.LvcDiagnostics;
-import me.arnavpmr.lvc.model.LvcChunk;
-import me.arnavpmr.lvc.model.LvcChunkCoordinate;
-import me.arnavpmr.lvc.model.LvcIntPosition;
-import me.arnavpmr.lvc.storage.LvcCanonicalNbt;
+import me.arnavpmr.lvc.core.LvcDiagnostics;
+import me.arnavpmr.lvc.core.model.LvcChunk;
+import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.mc.nbt.LvcCanonicalNbt;
 import me.arnavpmr.lvc.util.LvcEntityNbt;
 
 public final class LvcServuxWorldReader implements LvcWorldReader

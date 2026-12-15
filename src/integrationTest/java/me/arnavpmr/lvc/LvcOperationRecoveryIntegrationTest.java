@@ -7,9 +7,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
-import me.arnavpmr.lvc.storage.LvcChunkStagingStore;
-import me.arnavpmr.lvc.storage.LvcChunkStore;
-import me.arnavpmr.lvc.task.LvcOperationHandle;
+import me.arnavpmr.lvc.core.storage.LvcChunkStagingStore;
+import me.arnavpmr.lvc.core.storage.LvcChunkStore;
+import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 import me.arnavpmr.lvc.task.LvcOperationJournal;
 import me.arnavpmr.lvc.task.LvcRefreshMarker;
 

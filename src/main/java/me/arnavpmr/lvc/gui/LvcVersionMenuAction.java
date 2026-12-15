@@ -3,7 +3,7 @@ package me.arnavpmr.lvc.gui;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import me.arnavpmr.lvc.git.LvcCommitInfo;
+import me.arnavpmr.lvc.core.git.LvcCommitInfo;
 import me.arnavpmr.lvc.gui.widgets.WidgetLvcActionMenu;
 import me.arnavpmr.lvc.task.LvcTaskRegistry;
 

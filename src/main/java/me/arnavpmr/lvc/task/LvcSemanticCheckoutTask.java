@@ -2,8 +2,8 @@ package me.arnavpmr.lvc.task;
 
 import me.arnavpmr.lvc.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
-import me.arnavpmr.lvc.git.LvcGitTreeReader;
-import me.arnavpmr.lvc.git.LvcGitBranchOps;
+import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
+import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -25,24 +25,25 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import me.arnavpmr.lvc.LvcDiagnostics;
-import me.arnavpmr.lvc.LvcUserActionException;
+import me.arnavpmr.lvc.core.LvcDiagnostics;
+import me.arnavpmr.lvc.core.LvcUserActionException;
 import me.arnavpmr.lvc.capture.LvcMinecraftWorldReader;
 import me.arnavpmr.lvc.capture.LvcRetiredCoveragePlan;
-import me.arnavpmr.lvc.model.LvcChunk;
-import me.arnavpmr.lvc.model.LvcChunkCoordinate;
-import me.arnavpmr.lvc.model.LvcIntPosition;
-import me.arnavpmr.lvc.model.LvcManifest;
-import me.arnavpmr.lvc.model.LvcSitePlacement;
+import me.arnavpmr.lvc.core.model.LvcChunk;
+import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcSitePlacement;
 import me.arnavpmr.lvc.semantic.LvcSemanticWorldApplier;
 import me.arnavpmr.lvc.semantic.LvcTrackedBlockEntityPayload;
 import me.arnavpmr.lvc.semantic.LvcTrackedBlockCursor;
-import me.arnavpmr.lvc.storage.LvcCanonicalNbt;
+import me.arnavpmr.lvc.mc.nbt.LvcCanonicalNbt;
 import me.arnavpmr.lvc.storage.LvcChunkCodec;
-import me.arnavpmr.lvc.storage.LvcChunkStore;
-import me.arnavpmr.lvc.storage.LvcRepository;
+import me.arnavpmr.lvc.core.storage.LvcChunkStore;
+import me.arnavpmr.lvc.core.storage.LvcRepository;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.util.StringUtils;
+import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 
 public final class LvcSemanticCheckoutTask
 {

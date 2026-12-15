@@ -6,9 +6,9 @@ import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import org.eclipse.jgit.lib.ProgressMonitor;
-import me.arnavpmr.lvc.LvcDiagnostics;
-import me.arnavpmr.lvc.git.LvcRemoteProgress;
-import me.arnavpmr.lvc.task.LvcOperationHandle;
+import me.arnavpmr.lvc.core.LvcDiagnostics;
+import me.arnavpmr.lvc.core.git.LvcRemoteProgress;
+import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 import me.arnavpmr.lvc.task.LvcTaskRegistry;
 
 import fi.dy.masa.malilib.gui.GuiBase;

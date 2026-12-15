@@ -1,9 +1,9 @@
 package me.arnavpmr.lvc;
 
-import me.arnavpmr.lvc.storage.LvcManifestJsonCodec;
+import me.arnavpmr.lvc.core.storage.LvcManifestJsonCodec;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
 import me.arnavpmr.lvc.git.LvcGitHistoryOps;
-import me.arnavpmr.lvc.git.LvcGitBranchOps;
+import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
 import me.arnavpmr.lvc.semantic.LvcSemanticProjectOperations;
 import me.arnavpmr.lvc.semantic.LvcSemanticProjectEditor;
 import me.arnavpmr.lvc.semantic.LvcEmptyProjectResult;
@@ -28,12 +28,13 @@ import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.lib.Constants;
 import fi.dy.masa.litematica.selection.AreaSelection;
 import me.arnavpmr.lvc.capture.LvcCaptureEngine;
-import me.arnavpmr.lvc.model.LvcChunk;
-import me.arnavpmr.lvc.model.LvcIntPosition;
-import me.arnavpmr.lvc.model.LvcManifest;
-import me.arnavpmr.lvc.model.LvcSitePlacement;
-import me.arnavpmr.lvc.storage.LvcRepository;
+import me.arnavpmr.lvc.core.model.LvcChunk;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcSitePlacement;
+import me.arnavpmr.lvc.core.storage.LvcRepository;
 import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.LvcUserActionException;
 
 final class LvcSemanticManifestIntegrationTest
 {

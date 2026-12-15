@@ -4,7 +4,7 @@ import java.util.List;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.BlockPos;
-import me.arnavpmr.lvc.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcManifest;
 
 import fi.dy.masa.litematica.gui.Icons;
 import fi.dy.masa.litematica.util.PositionUtils;

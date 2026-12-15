@@ -1,18 +1,18 @@
 package me.arnavpmr.lvc.gui;
 
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlay;
-import me.arnavpmr.lvc.git.LvcGitRemoteOps;
+import me.arnavpmr.lvc.core.git.LvcGitRemoteOps;
 import me.arnavpmr.lvc.git.LvcGitHistoryOps;
-import me.arnavpmr.lvc.git.LvcGitBranchOps;
-import me.arnavpmr.lvc.git.LvcCommitGraph;
-import me.arnavpmr.lvc.git.LvcCommitInfo;
+import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
+import me.arnavpmr.lvc.core.git.LvcCommitGraph;
+import me.arnavpmr.lvc.core.git.LvcCommitInfo;
 import java.nio.file.Path;
 import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.client.input.MouseButtonEvent;
-import me.arnavpmr.lvc.LvcDiagnostics;
+import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.gui.widgets.WidgetLvcActionMenu;
 import me.arnavpmr.lvc.gui.widgets.WidgetLvcBranchControls;
 import me.arnavpmr.lvc.gui.widgets.WidgetLvcCommitHistoryEntry;

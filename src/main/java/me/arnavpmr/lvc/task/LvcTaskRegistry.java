@@ -6,9 +6,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
-import me.arnavpmr.lvc.LvcDiagnostics;
+import me.arnavpmr.lvc.core.LvcDiagnostics;
 import fi.dy.masa.litematica.scheduler.TaskScheduler;
 import me.arnavpmr.lvc.integration.litematica.task.GitmaticaTaskSchedulers;
+import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 
 public final class LvcTaskRegistry
 {

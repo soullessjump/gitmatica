@@ -14,20 +14,21 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.world.level.Level;
 import org.eclipse.jgit.revwalk.RevCommit;
-import me.arnavpmr.lvc.LvcDiagnostics;
-import me.arnavpmr.lvc.LvcPlayerIdentity;
+import me.arnavpmr.lvc.core.LvcDiagnostics;
+import me.arnavpmr.lvc.core.LvcPlayerIdentity;
 import me.arnavpmr.lvc.capture.LvcCaptureEngine;
 import me.arnavpmr.lvc.capture.LvcCaptureSession;
 import me.arnavpmr.lvc.capture.LvcMinecraftWorldReader;
 import me.arnavpmr.lvc.capture.LvcSiteWorkPlan;
-import me.arnavpmr.lvc.model.LvcManifest;
-import me.arnavpmr.lvc.model.LvcSitePlacement;
+import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcSitePlacement;
 import me.arnavpmr.lvc.storage.LvcChunkCodec;
-import me.arnavpmr.lvc.storage.LvcChunkStagingStore;
+import me.arnavpmr.lvc.core.storage.LvcChunkStagingStore;
 import me.arnavpmr.lvc.world.LvcWorldBackend;
 import fi.dy.masa.litematica.selection.AreaSelection;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.util.StringUtils;
+import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 
 public final class LvcSemanticInitProjectTask extends LvcChunkedTaskBase<LvcProjectCreationResult>
 {

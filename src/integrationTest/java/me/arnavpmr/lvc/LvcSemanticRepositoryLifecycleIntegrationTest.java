@@ -1,7 +1,7 @@
 package me.arnavpmr.lvc;
 
 import me.arnavpmr.lvc.storage.LvcSemanticRepository;
-import me.arnavpmr.lvc.git.LvcGitTreeReader;
+import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.inventoryBlockEntity;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.objectId;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.placementAt;
@@ -22,13 +22,13 @@ import org.eclipse.jgit.revwalk.RevCommit;
 import org.eclipse.jgit.revwalk.RevWalk;
 import me.arnavpmr.lvc.capture.LvcCaptureEngine;
 import me.arnavpmr.lvc.capture.LvcMinecraftWorldReader;
-import me.arnavpmr.lvc.model.LvcChunk;
-import me.arnavpmr.lvc.model.LvcIntPosition;
-import me.arnavpmr.lvc.model.LvcManifest;
-import me.arnavpmr.lvc.storage.LvcChunkStore;
-import me.arnavpmr.lvc.storage.LvcHashIndexCodec;
-import me.arnavpmr.lvc.storage.LvcRepository;
-import me.arnavpmr.lvc.storage.LvcSemanticObjectPruner;
+import me.arnavpmr.lvc.core.model.LvcChunk;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.storage.LvcChunkStore;
+import me.arnavpmr.lvc.core.storage.LvcHashIndexCodec;
+import me.arnavpmr.lvc.core.storage.LvcRepository;
+import me.arnavpmr.lvc.core.storage.LvcSemanticObjectPruner;
 
 final class LvcSemanticRepositoryLifecycleIntegrationTest
 {

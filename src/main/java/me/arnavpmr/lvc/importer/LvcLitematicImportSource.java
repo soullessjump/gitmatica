@@ -17,12 +17,12 @@ import net.minecraft.world.phys.Vec3;
 import me.arnavpmr.lvc.capture.LvcCapturePlanner;
 import me.arnavpmr.lvc.capture.LvcMinecraftWorldReader;
 import me.arnavpmr.lvc.capture.LvcWorldReader;
-import me.arnavpmr.lvc.model.LvcChunk;
-import me.arnavpmr.lvc.model.LvcChunkCoordinate;
-import me.arnavpmr.lvc.model.LvcIntPosition;
-import me.arnavpmr.lvc.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcChunk;
+import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.project.LvcProjectPositions;
-import me.arnavpmr.lvc.storage.LvcCanonicalNbt;
+import me.arnavpmr.lvc.mc.nbt.LvcCanonicalNbt;
 import me.arnavpmr.lvc.util.LvcEntityNbt;
 
 import fi.dy.masa.litematica.schematic.LitematicaSchematic;

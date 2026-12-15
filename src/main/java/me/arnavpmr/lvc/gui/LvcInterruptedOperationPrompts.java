@@ -7,8 +7,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import me.arnavpmr.lvc.LvcDiagnostics;
-import me.arnavpmr.lvc.storage.LvcChunkStagingStore;
+import me.arnavpmr.lvc.core.LvcDiagnostics;
+import me.arnavpmr.lvc.core.storage.LvcChunkStagingStore;
 import me.arnavpmr.lvc.task.LvcOperationJournal;
 import fi.dy.masa.malilib.gui.GuiBase;
 

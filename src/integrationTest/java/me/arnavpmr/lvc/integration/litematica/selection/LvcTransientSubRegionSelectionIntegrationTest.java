@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
-import me.arnavpmr.lvc.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcManifest;
 
 import fi.dy.masa.litematica.selection.Box;
 

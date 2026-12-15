@@ -9,14 +9,15 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
-import me.arnavpmr.lvc.LvcDiagnostics;
-import me.arnavpmr.lvc.LvcUserActionException;
-import me.arnavpmr.lvc.model.LvcChunk;
-import me.arnavpmr.lvc.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.LvcDiagnostics;
+import me.arnavpmr.lvc.core.LvcUserActionException;
+import me.arnavpmr.lvc.core.model.LvcChunk;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.storage.LvcChunkCodec;
-import me.arnavpmr.lvc.storage.LvcChunkStore;
+import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.util.StringUtils;
+import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 
 public final class LvcSemanticClearTask extends LvcChunkedTaskBase<LvcSemanticWorldClearResult>
 {

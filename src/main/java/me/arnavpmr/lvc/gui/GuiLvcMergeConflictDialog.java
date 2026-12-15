@@ -1,6 +1,6 @@
 package me.arnavpmr.lvc.gui;
 
-import me.arnavpmr.lvc.git.LvcBranchMergeConflictResolution;
+import me.arnavpmr.lvc.core.git.LvcBranchMergeConflictResolution;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.gui.screens.Screen;

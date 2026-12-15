@@ -16,11 +16,12 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.server.Bootstrap;
 import fi.dy.masa.litematica.selection.AreaSelection;
 import fi.dy.masa.malilib.util.data.json.JsonUtils;
-import me.arnavpmr.lvc.model.LvcChunk;
-import me.arnavpmr.lvc.model.LvcManifest;
-import me.arnavpmr.lvc.model.LvcSitePlacement;
-import me.arnavpmr.lvc.storage.LvcCanonicalNbt;
-import me.arnavpmr.lvc.storage.LvcChunkStore;
+import me.arnavpmr.lvc.core.model.LvcChunk;
+import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcSitePlacement;
+import me.arnavpmr.lvc.mc.nbt.LvcCanonicalNbt;
+import me.arnavpmr.lvc.core.storage.LvcChunkStore;
+import me.arnavpmr.lvc.core.LvcPlayerIdentity;
 
 final class LvcIntegrationFixtures
 {

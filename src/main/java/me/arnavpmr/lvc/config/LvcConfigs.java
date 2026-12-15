@@ -8,10 +8,10 @@ import java.util.Map;
 import java.util.TreeMap;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import me.arnavpmr.lvc.LvcDiagnostics;
+import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.LvcReference;
-import me.arnavpmr.lvc.git.auth.LvcGitHubAuth;
-import me.arnavpmr.lvc.git.auth.LvcGitHubTokenStore;
+import me.arnavpmr.lvc.core.git.auth.LvcGitHubAuth;
+import me.arnavpmr.lvc.core.git.auth.LvcGitHubTokenStore;
 
 import fi.dy.masa.malilib.config.ConfigUtils;
 import fi.dy.masa.malilib.config.IConfigBase;
@@ -167,6 +167,7 @@ public final class LvcConfigs implements IConfigHandler
     private static void updateDebugLogging()
     {
         debugLoggingEnabled = Generic.DEBUG_LOGGING.getBooleanValue();
+        LvcDiagnostics.setDebugEnabled(debugLoggingEnabled);
     }
 
     private static synchronized void readManualOriginVisibility(JsonObject root)

@@ -15,17 +15,17 @@ import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.revwalk.RevCommit;
 import org.eclipse.jgit.revwalk.RevWalk;
 import net.minecraft.world.level.block.Blocks;
-import me.arnavpmr.lvc.git.LvcGitBranchOps;
-import me.arnavpmr.lvc.git.LvcGitTreeReader;
-import me.arnavpmr.lvc.git.LvcGitUndoOps;
-import me.arnavpmr.lvc.model.LvcIntPosition;
-import me.arnavpmr.lvc.model.LvcManifest;
+import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
+import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
+import me.arnavpmr.lvc.core.git.LvcGitUndoOps;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayManifestResolver;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayRevision;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayRevisionResolver;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayRevisionTarget;
 import me.arnavpmr.lvc.semantic.LvcSemanticSchematicBuilder;
-import me.arnavpmr.lvc.storage.LvcChunkStore;
+import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 
 final class LvcSemanticOverlayCacheIntegrationTest
 {

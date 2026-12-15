@@ -14,18 +14,19 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
 import javax.annotation.Nullable;
-import net.minecraft.world.phys.Vec3;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
-import me.arnavpmr.lvc.LvcDiagnostics;
+import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.capture.LvcCapturePlanner;
-import me.arnavpmr.lvc.model.LvcChunk;
-import me.arnavpmr.lvc.model.LvcChunkCoordinate;
-import me.arnavpmr.lvc.model.LvcIntPosition;
-import me.arnavpmr.lvc.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcChunk;
+import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.storage.LvcChunkCodec;
-import me.arnavpmr.lvc.storage.LvcChunkStore;
-import me.arnavpmr.lvc.util.LvcEntityNbt;
+import me.arnavpmr.lvc.core.storage.LvcChunkStore;
+import me.arnavpmr.lvc.core.git.LvcBranchMergeConflictResolution;
+import me.arnavpmr.lvc.core.git.LvcEntityPositionReader;
+import me.arnavpmr.lvc.core.git.LvcMergeConflictException;
 
 final class LvcRegionMergeEngine
 {
@@ -42,7 +43,8 @@ final class LvcRegionMergeEngine
                                       RevCommit sourceCommit, LvcManifest.Site metadataSite,
                                       LvcManifest.Site baseSite, LvcManifest.Site currentSite,
                                       LvcManifest.Site sourceSite,
-                                      @Nullable LvcBranchMergeConflictResolution resolution)
+                                      @Nullable LvcBranchMergeConflictResolution resolution,
+                                      LvcEntityPositionReader entityPositions)
             throws IOException
     {
         Side base = Side.read(repository, baseCommit, baseSite);
@@ -66,7 +68,7 @@ final class LvcRegionMergeEngine
         );
 
         return mergeTrackedContents(
-                repositoryDirectory, mergedSite, base, current, source, resolution);
+                repositoryDirectory, mergedSite, base, current, source, resolution, entityPositions);
     }
 
     private static Map<String, SelectedRegion> mergeRegionDefinitions(
@@ -157,12 +159,13 @@ final class LvcRegionMergeEngine
     private static LvcRegionMergeResult mergeTrackedContents(
             Path repositoryDirectory, LvcManifest.Site mergedSite,
             Side base, Side current, Side source,
-            @Nullable LvcBranchMergeConflictResolution resolution)
+            @Nullable LvcBranchMergeConflictResolution resolution,
+            LvcEntityPositionReader entityPositions)
             throws IOException
     {
         Map<LvcChunkCoordinate, BitSet> mergedMasks = LvcCapturePlanner.planSite(mergedSite);
         validateMergedPayloads(
-                mergedMasks, mergedSite.regions(), base, current, source, resolution);
+                mergedMasks, mergedSite.regions(), base, current, source, resolution, entityPositions);
         TreeMap<String, String> fullHashes = new TreeMap<>();
         TreeMap<String, String> trackedHashes = new TreeMap<>();
 
@@ -203,7 +206,8 @@ final class LvcRegionMergeEngine
                     baseChunk.entities(),
                     currentChunk.entities(),
                     sourceChunk.entities(),
-                    resolution
+                    resolution,
+                    entityPositions
             );
             LvcChunk mergedChunk = LvcChunk.fromTrackedContent(
                     CHUNK_SIZE,
@@ -240,7 +244,8 @@ final class LvcRegionMergeEngine
             Map<LvcChunkCoordinate, BitSet> mergedMasks,
             List<LvcManifest.Region> mergedRegions,
             Side base, Side current, Side source,
-            @Nullable LvcBranchMergeConflictResolution resolution)
+            @Nullable LvcBranchMergeConflictResolution resolution,
+            LvcEntityPositionReader entityPositions)
             throws IOException
     {
         for (Map.Entry<LvcChunkCoordinate, BitSet> entry : mergedMasks.entrySet())
@@ -271,7 +276,8 @@ final class LvcRegionMergeEngine
                     baseChunk.entities(),
                     currentChunk.entities(),
                     sourceChunk.entities(),
-                    resolution
+                    resolution,
+                    entityPositions
             );
         }
     }
@@ -389,14 +395,15 @@ final class LvcRegionMergeEngine
             List<LvcChunk.EntityRecord> baseEntities,
             List<LvcChunk.EntityRecord> currentEntities,
             List<LvcChunk.EntityRecord> sourceEntities,
-            @Nullable LvcBranchMergeConflictResolution resolution)
+            @Nullable LvcBranchMergeConflictResolution resolution,
+            LvcEntityPositionReader entityPositions)
             throws IOException
     {
-        List<LvcChunk.EntityRecord> base = entitiesWithinRegions(baseEntities, mergedRegions);
+        List<LvcChunk.EntityRecord> base = entitiesWithinRegions(baseEntities, mergedRegions, entityPositions);
         List<LvcChunk.EntityRecord> current =
-                entitiesWithinRegions(currentEntities, mergedRegions);
+                entitiesWithinRegions(currentEntities, mergedRegions, entityPositions);
         List<LvcChunk.EntityRecord> source =
-                entitiesWithinRegions(sourceEntities, mergedRegions);
+                entitiesWithinRegions(sourceEntities, mergedRegions, entityPositions);
 
         if (entityPayloadEquals(current, source))
         {
@@ -431,13 +438,14 @@ final class LvcRegionMergeEngine
 
     private static List<LvcChunk.EntityRecord> entitiesWithinRegions(
             List<LvcChunk.EntityRecord> entities,
-            List<LvcManifest.Region> regions) throws IOException
+            List<LvcManifest.Region> regions,
+            LvcEntityPositionReader entityPositions) throws IOException
     {
         List<LvcChunk.EntityRecord> filtered = new ArrayList<>();
 
         for (LvcChunk.EntityRecord entity : entities)
         {
-            Vec3 position = LvcEntityNbt.position(entity.canonicalNbt());
+            LvcEntityPositionReader.Position position = entityPositions.position(entity.canonicalNbt());
 
             if (regions.stream().anyMatch(region -> contains(region, position)))
             {
@@ -470,13 +478,13 @@ final class LvcRegionMergeEngine
         return true;
     }
 
-    private static boolean contains(LvcManifest.Region region, Vec3 position)
+    private static boolean contains(LvcManifest.Region region, LvcEntityPositionReader.Position position)
     {
         LvcIntPosition min = LvcIntPosition.fromList(region.min());
         LvcIntPosition size = LvcIntPosition.fromList(region.size());
-        return position.x >= min.x() && position.x < (long) min.x() + size.x() &&
-                position.y >= min.y() && position.y < (long) min.y() + size.y() &&
-                position.z >= min.z() && position.z < (long) min.z() + size.z();
+        return position.x() >= min.x() && position.x() < (long) min.x() + size.x() &&
+                position.y() >= min.y() && position.y() < (long) min.y() + size.y() &&
+                position.z() >= min.z() && position.z() < (long) min.z() + size.z();
     }
 
     private record SelectedRegion(@Nullable LvcManifest.Region region)

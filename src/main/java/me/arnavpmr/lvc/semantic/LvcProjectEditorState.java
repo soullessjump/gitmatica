@@ -2,7 +2,7 @@ package me.arnavpmr.lvc.semantic;
 
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import me.arnavpmr.lvc.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcManifest;
 
 public record LvcProjectEditorState(
         String projectName,

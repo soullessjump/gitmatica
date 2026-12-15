@@ -8,12 +8,12 @@ import java.nio.file.Path;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.lib.ConfigConstants;
 import org.eclipse.jgit.lib.StoredConfig;
-import me.arnavpmr.lvc.git.LvcGitBranchOps;
-import me.arnavpmr.lvc.git.LvcGitRemoteOps;
-import me.arnavpmr.lvc.git.LvcRemoteProgress;
+import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
+import me.arnavpmr.lvc.core.git.LvcGitRemoteOps;
+import me.arnavpmr.lvc.core.git.LvcRemoteProgress;
 import me.arnavpmr.lvc.project.LvcProjectCatalog;
 import me.arnavpmr.lvc.project.LvcProjectPaths;
-import me.arnavpmr.lvc.storage.LvcRepository;
+import me.arnavpmr.lvc.core.storage.LvcRepository;
 
 final class LvcCloneIntegrationTest
 {

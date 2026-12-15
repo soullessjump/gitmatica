@@ -22,7 +22,8 @@ final class LvcLayerBoundaryIntegrationTest
     private static final String CORE = ROOT + ".core";
     private static final String MC = ROOT + ".mc";
     private static final String LITEMATICA = ROOT + ".litematica";
-    private static final List<String> CORE_LIBRARIES = List.of("java.", "javax.", "org.eclipse.jgit.", "com.google.gson.");
+    private static final List<String> CORE_LIBRARIES = List.of(
+            "java.", "javax.", "org.eclipse.jgit.", "com.google.gson.", "org.apache.logging.log4j.");
     private static final List<String> LITEMATICA_LIBRARIES = List.of("fi.dy.masa.");
 
     private static final Pattern PACKAGE = Pattern.compile("^\\s*package\\s+([\\w.]+)\\s*;", Pattern.MULTILINE);

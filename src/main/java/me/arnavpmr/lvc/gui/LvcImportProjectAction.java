@@ -9,7 +9,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
-import me.arnavpmr.lvc.LvcPlayerIdentity;
+import me.arnavpmr.lvc.core.LvcPlayerIdentity;
 import me.arnavpmr.lvc.capture.LvcMinecraftWorldReader;
 import me.arnavpmr.lvc.importer.LvcLitematicImportException;
 import me.arnavpmr.lvc.importer.LvcLitematicImportSource;

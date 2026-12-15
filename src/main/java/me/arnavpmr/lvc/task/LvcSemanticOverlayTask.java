@@ -3,7 +3,7 @@ package me.arnavpmr.lvc.task;
 import me.arnavpmr.lvc.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlay;
-import me.arnavpmr.lvc.git.LvcGitTreeReader;
+import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Objects;
@@ -16,16 +16,16 @@ import org.eclipse.jgit.revwalk.RevWalk;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Util;
-import me.arnavpmr.lvc.model.LvcManifest;
-import me.arnavpmr.lvc.model.LvcSitePlacement;
+import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcSitePlacement;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayRevision;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayRevisionResolver;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayRevisionTarget;
 import me.arnavpmr.lvc.overlay.LvcTrackingSubRegionSelection;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayManifestResolver;
 import me.arnavpmr.lvc.semantic.LvcSemanticSchematicBuilder;
-import me.arnavpmr.lvc.storage.LvcChunkStore;
-import me.arnavpmr.lvc.storage.LvcRepository;
+import me.arnavpmr.lvc.core.storage.LvcChunkStore;
+import me.arnavpmr.lvc.core.storage.LvcRepository;
 import me.arnavpmr.lvc.diff.LvcSubRegionStructuralDiff;
 import me.arnavpmr.lvc.diff.LvcSubRegionStructuralDiffLoader;
 import me.arnavpmr.lvc.overlay.LvcSubRegionStructuralDiffRegistry;
@@ -33,6 +33,7 @@ import fi.dy.masa.litematica.schematic.LitematicaSchematic;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.interfaces.ICompletionListener;
 import fi.dy.masa.malilib.util.StringUtils;
+import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 
 public final class LvcSemanticOverlayTask extends LvcChunkedTaskBase<LvcTrackingOverlay>
 {
@@ -186,7 +187,7 @@ public final class LvcSemanticOverlayTask extends LvcChunkedTaskBase<LvcTracking
                 );
                 this.phase = Phase.BUILD;
             }
-            me.arnavpmr.lvc.LvcDiagnostics.debug(this.handle(), "semantic overlay initialized source={} commit='{}' site={} chunks={} forceRebuild={}",
+            me.arnavpmr.lvc.core.LvcDiagnostics.debug(this.handle(), "semantic overlay initialized source={} commit='{}' site={} chunks={} forceRebuild={}",
                     this.overlaySourceDescription(),
                     this.revisionTarget != null && this.revisionTarget.airSchematic() ? "<air>" :
                             this.sourceCommit == null ? "<working-tree>" : this.sourceCommit.getName(),
@@ -245,7 +246,7 @@ public final class LvcSemanticOverlayTask extends LvcChunkedTaskBase<LvcTracking
             schematic.getMetadata().setName(this.requireOverlayName());
             this.cachedSchematic = schematic;
             this.phase = Phase.ADD_OVERLAY;
-            me.arnavpmr.lvc.LvcDiagnostics.debug(this.handle(), "semantic overlay cache loaded repo='{}' elapsedMs={}",
+            me.arnavpmr.lvc.core.LvcDiagnostics.debug(this.handle(), "semantic overlay cache loaded repo='{}' elapsedMs={}",
                     this.repositoryDirectory, elapsedMillis(started));
             return false;
         }
@@ -275,7 +276,7 @@ public final class LvcSemanticOverlayTask extends LvcChunkedTaskBase<LvcTracking
             this.cacheFile = LvcTrackingOverlayService.writeSemanticTrackingCacheFile(this.repositoryDirectory, schematic);
             this.phase = Phase.RELOAD_CACHE;
             this.yieldAfterStep = true;
-            me.arnavpmr.lvc.LvcDiagnostics.debug(this.handle(), "semantic overlay cache written repo='{}' file='{}' elapsedMs={}",
+            me.arnavpmr.lvc.core.LvcDiagnostics.debug(this.handle(), "semantic overlay cache written repo='{}' file='{}' elapsedMs={}",
                     this.repositoryDirectory, this.cacheFile, elapsedMillis(started));
             return false;
         }
@@ -296,7 +297,7 @@ public final class LvcSemanticOverlayTask extends LvcChunkedTaskBase<LvcTracking
             this.cachedSchematic = reloaded;
             this.phase = Phase.ADD_OVERLAY;
             this.yieldAfterStep = true;
-            me.arnavpmr.lvc.LvcDiagnostics.debug(this.handle(), "semantic overlay cache reloaded repo='{}' file='{}' elapsedMs={}",
+            me.arnavpmr.lvc.core.LvcDiagnostics.debug(this.handle(), "semantic overlay cache reloaded repo='{}' file='{}' elapsedMs={}",
                     this.repositoryDirectory, this.requireCacheFile(), elapsedMillis(started));
             return false;
         }
@@ -350,7 +351,7 @@ public final class LvcSemanticOverlayTask extends LvcChunkedTaskBase<LvcTracking
             }
 
             this.phase = Phase.DONE;
-            me.arnavpmr.lvc.LvcDiagnostics.debug(this.handle(), "semantic overlay placement added repo='{}' startVerifier={} elapsedMs={}",
+            me.arnavpmr.lvc.core.LvcDiagnostics.debug(this.handle(), "semantic overlay placement added repo='{}' startVerifier={} elapsedMs={}",
                     this.repositoryDirectory, this.startVerifier, elapsedMillis(started));
             return true;
         }

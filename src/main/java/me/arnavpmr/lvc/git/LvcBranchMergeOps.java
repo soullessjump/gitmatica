@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc.git;
 
+import me.arnavpmr.lvc.mc.nbt.LvcMinecraftEntityPositionReader;
 import me.arnavpmr.lvc.storage.LvcSemanticRepository;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -15,15 +16,20 @@ import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
 import org.eclipse.jgit.revwalk.RevWalk;
 import org.eclipse.jgit.revwalk.filter.RevFilter;
-import me.arnavpmr.lvc.LvcDiagnostics;
-import me.arnavpmr.lvc.LvcPlayerIdentity;
-import me.arnavpmr.lvc.LvcUserActionException;
-import me.arnavpmr.lvc.model.LvcManifest;
-import me.arnavpmr.lvc.storage.LvcChunkStore;
-import me.arnavpmr.lvc.storage.LvcHashIndexCodec;
-import me.arnavpmr.lvc.storage.LvcRepository;
-import me.arnavpmr.lvc.storage.LvcSemanticObjectPruner;
+import me.arnavpmr.lvc.core.LvcDiagnostics;
+import me.arnavpmr.lvc.core.LvcPlayerIdentity;
+import me.arnavpmr.lvc.core.LvcUserActionException;
+import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.storage.LvcChunkStore;
+import me.arnavpmr.lvc.core.storage.LvcHashIndexCodec;
+import me.arnavpmr.lvc.core.storage.LvcRepository;
+import me.arnavpmr.lvc.core.storage.LvcSemanticObjectPruner;
 import me.arnavpmr.lvc.task.LvcOperationJournal;
+import me.arnavpmr.lvc.core.git.LvcBranchMergeConflictResolution;
+import me.arnavpmr.lvc.core.git.LvcBranchMergeResult;
+import me.arnavpmr.lvc.core.git.LvcBranchMergeStatus;
+import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
+import me.arnavpmr.lvc.core.git.LvcMergeConflictException;
 
 public final class LvcBranchMergeOps
 {
@@ -140,7 +146,8 @@ public final class LvcBranchMergeOps
 
             LvcManifest currentManifest = LvcSemanticRepository.readCommitManifest(repository, currentCommit);
             LvcSemanticMergeResult semanticMerge = LvcSemanticMergeEngine.merge(
-                    repositoryDirectory, repository, mergeBase, currentCommit, sourceCommit, conflictResolution);
+                    repositoryDirectory, repository, mergeBase, currentCommit, sourceCommit, conflictResolution,
+                    LvcMinecraftEntityPositionReader.INSTANCE);
             writeMergeJournal(repositoryDirectory, null, targetBranch, normalizedSourceBranch, currentCommit.getName(),
                     LvcOperationJournal.PHASE_MERGE_GIT);
             LvcSemanticRepository.writeVersionedProjectFiles(repositoryDirectory, semanticMerge.manifest());

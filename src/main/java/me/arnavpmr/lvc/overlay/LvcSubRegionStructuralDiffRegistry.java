@@ -27,7 +27,7 @@ import me.arnavpmr.lvc.diff.LvcSubRegionStructuralDiff;
 import me.arnavpmr.lvc.diff.LvcSubRegionStructuralDiff.BoundsStatus;
 import me.arnavpmr.lvc.diff.LvcSubRegionStructuralDiffLoader;
 import me.arnavpmr.lvc.integration.litematica.verifier.GitmaticaVerifiers;
-import me.arnavpmr.lvc.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
 
 /**
  * Runtime binding between project-relative structural diffs and live
