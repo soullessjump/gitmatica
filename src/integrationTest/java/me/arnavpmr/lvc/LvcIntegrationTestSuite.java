@@ -30,5 +30,6 @@ final class LvcIntegrationTestSuite
         LvcLitematicImportIntegrationTest.runAll();
         LvcGitHubAuthIntegrationTest.runAll();
         VerifierInventoryComponentIntegrationTest.runAll();
+        LvcLayerBoundaryIntegrationTest.runAll();
     }
 }
