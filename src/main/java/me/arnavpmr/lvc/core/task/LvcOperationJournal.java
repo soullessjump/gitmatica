@@ -1,4 +1,4 @@
-package me.arnavpmr.lvc.task;
+package me.arnavpmr.lvc.core.task;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -20,7 +20,6 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
 import me.arnavpmr.lvc.core.storage.LvcAtomicFiles;
-import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 
 public final class LvcOperationJournal
 {

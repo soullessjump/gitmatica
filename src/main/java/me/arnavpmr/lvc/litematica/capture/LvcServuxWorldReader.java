@@ -1,5 +1,12 @@
-package me.arnavpmr.lvc.capture;
+package me.arnavpmr.lvc.litematica.capture;
 
+import me.arnavpmr.lvc.mc.nbt.LvcMinecraftTrackedInventoryReader;
+import me.arnavpmr.lvc.core.storage.LvcTrackedInventoryReader;
+import me.arnavpmr.lvc.core.capture.LvcCapturePlanner;
+import me.arnavpmr.lvc.core.capture.LvcSiteWorkPlan;
+import me.arnavpmr.lvc.core.capture.LvcWorldReader;
+import me.arnavpmr.lvc.mc.capture.LvcBlockStateOnlyWorldReader;
+import me.arnavpmr.lvc.mc.capture.LvcServuxBulkEntityCache;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.BitSet;
@@ -27,7 +34,7 @@ import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.mc.nbt.LvcCanonicalNbt;
-import me.arnavpmr.lvc.util.LvcEntityNbt;
+import me.arnavpmr.lvc.mc.nbt.LvcEntityNbt;
 
 public final class LvcServuxWorldReader implements LvcWorldReader
 {
@@ -45,6 +52,12 @@ public final class LvcServuxWorldReader implements LvcWorldReader
         this.world = Objects.requireNonNull(world, "world");
         this.blockStateReader = new LvcBlockStateOnlyWorldReader(world);
         this.requireFreshBulkReply = requireFreshBulkReply;
+    }
+
+    @Override
+    public LvcTrackedInventoryReader trackedInventoryReader()
+    {
+        return LvcMinecraftTrackedInventoryReader.INSTANCE;
     }
 
     @Override

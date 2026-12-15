@@ -15,7 +15,7 @@ import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
 import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.core.storage.LvcRepository;
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 
 public final class LvcTrackingOverlayManifestResolver
 {

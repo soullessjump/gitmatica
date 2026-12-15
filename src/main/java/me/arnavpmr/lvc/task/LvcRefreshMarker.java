@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc.task;
 
+import me.arnavpmr.lvc.core.task.LvcOperationJournal;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;

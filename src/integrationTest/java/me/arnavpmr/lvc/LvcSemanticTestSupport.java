@@ -14,12 +14,12 @@ import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
 import org.eclipse.jgit.treewalk.TreeWalk;
 import fi.dy.masa.malilib.util.nbt.NbtUtils;
-import me.arnavpmr.lvc.capture.LvcCaptureEngine;
+import me.arnavpmr.lvc.core.capture.LvcCaptureEngine;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.semantic.LvcSemanticSchematicBuilder;
 import me.arnavpmr.lvc.mc.nbt.LvcCanonicalNbt;
-import me.arnavpmr.lvc.storage.LvcChunkCodec;
+import me.arnavpmr.lvc.core.storage.LvcChunkCodec;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 
 final class LvcSemanticTestSupport

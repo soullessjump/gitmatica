@@ -18,7 +18,7 @@ import org.lwjgl.glfw.GLFW;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.core.LvcFriendlyErrors.Operation;
 import me.arnavpmr.lvc.core.task.LvcOperationHandle;
-import me.arnavpmr.lvc.task.LvcOperationJournal;
+import me.arnavpmr.lvc.core.task.LvcOperationJournal;
 import me.arnavpmr.lvc.task.LvcRefreshMarker;
 import me.arnavpmr.lvc.export.LvcVersionExportTarget;
 import me.arnavpmr.lvc.task.LvcSemanticOverlayTask;

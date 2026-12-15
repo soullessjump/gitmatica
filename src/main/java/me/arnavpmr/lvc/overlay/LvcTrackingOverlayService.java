@@ -1,6 +1,6 @@
 package me.arnavpmr.lvc.overlay;
 
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
@@ -24,12 +24,12 @@ import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.core.LvcUserActionException;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.core.model.LvcSitePlacement;
-import me.arnavpmr.lvc.capture.LvcMinecraftWorldReader;
+import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
 import me.arnavpmr.lvc.core.storage.LvcRepository;
 import me.arnavpmr.lvc.semantic.LvcSemanticSchematicBuilder;
 import me.arnavpmr.lvc.project.LvcProjectPositions;
 import me.arnavpmr.lvc.task.LvcRefreshMarker;
-import me.arnavpmr.lvc.world.LvcWorldAccess;
+import me.arnavpmr.lvc.mc.world.LvcWorldAccess;
 import me.arnavpmr.lvc.integration.litematica.verifier.GitmaticaVerifierStartGuard;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.data.SchematicHolder;

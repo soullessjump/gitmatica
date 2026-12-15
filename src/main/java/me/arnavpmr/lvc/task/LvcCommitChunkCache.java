@@ -8,7 +8,7 @@ import java.util.Objects;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
 import me.arnavpmr.lvc.core.model.LvcChunk;
-import me.arnavpmr.lvc.storage.LvcChunkCodec;
+import me.arnavpmr.lvc.core.storage.LvcChunkCodec;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 
 final class LvcCommitChunkCache

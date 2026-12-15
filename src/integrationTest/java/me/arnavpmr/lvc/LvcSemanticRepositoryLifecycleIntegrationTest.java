@@ -1,6 +1,6 @@
 package me.arnavpmr.lvc;
 
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.inventoryBlockEntity;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.objectId;
@@ -20,8 +20,8 @@ import org.eclipse.jgit.lib.ObjectId;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
 import org.eclipse.jgit.revwalk.RevWalk;
-import me.arnavpmr.lvc.capture.LvcCaptureEngine;
-import me.arnavpmr.lvc.capture.LvcMinecraftWorldReader;
+import me.arnavpmr.lvc.core.capture.LvcCaptureEngine;
+import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;

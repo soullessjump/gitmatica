@@ -1,6 +1,8 @@
 package me.arnavpmr.lvc.task;
 
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.task.LvcOperationJournal;
+import me.arnavpmr.lvc.mc.world.LvcBlockPositions;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
 import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
 import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
@@ -57,18 +59,18 @@ import fi.dy.masa.litematica.util.PasteLayerBehavior;
 import fi.dy.masa.litematica.util.ReplaceBehavior;
 import fi.dy.masa.litematica.util.ToBooleanFunction;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
-import me.arnavpmr.lvc.capture.LvcSiteWorkPlan;
-import me.arnavpmr.lvc.capture.LvcRetiredCoveragePlan;
-import me.arnavpmr.lvc.capture.LvcWorldReader;
+import me.arnavpmr.lvc.core.capture.LvcSiteWorkPlan;
+import me.arnavpmr.lvc.core.capture.LvcRetiredCoveragePlan;
+import me.arnavpmr.lvc.core.capture.LvcWorldReader;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.core.model.LvcSitePlacement;
 import me.arnavpmr.lvc.project.LvcProjectPositions;
 import me.arnavpmr.lvc.semantic.LvcSemanticSchematicBuilder;
-import me.arnavpmr.lvc.semantic.LvcTrackedBlockCursor;
+import me.arnavpmr.lvc.core.capture.LvcTrackedBlockCursor;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
-import me.arnavpmr.lvc.world.LvcWorldBackend;
+import me.arnavpmr.lvc.litematica.world.LvcWorldBackend;
 import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 
 public final class LvcRemoteServerApplyTask extends LvcChunkedTaskBase<LvcRemoteServerApplyTask.Result>
@@ -662,7 +664,7 @@ public final class LvcRemoteServerApplyTask extends LvcChunkedTaskBase<LvcRemote
 
                 if (!reader.canReadAt(tracked.worldPos()))
                 {
-                    throw new IOException("LVC remote command clear cannot read tracked block at " + tracked.blockPos());
+                    throw new IOException("LVC remote command clear cannot read tracked block at " + LvcBlockPositions.of(tracked.worldPos()));
                 }
             }
         }
@@ -1391,17 +1393,12 @@ public final class LvcRemoteServerApplyTask extends LvcChunkedTaskBase<LvcRemote
             for (LvcTrackedBlockCursor.Position tracked : LvcTrackedBlockCursor.positions(work.coordinate(), plan.origin(), work.mask(),
                     LvcChunk.DEFAULT_SIZE, LvcChunk.DEFAULT_SIZE, LvcChunk.DEFAULT_SIZE))
             {
-                if (!this.world.hasChunk(SectionPos.blockToSectionCoord(tracked.blockPos().getX()),
-                        SectionPos.blockToSectionCoord(tracked.blockPos().getZ())))
-                {
-                    continue;
-                }
+                BlockPos pos = LvcBlockPositions.of(tracked.worldPos());
 
-                BlockState state = this.world.getBlockState(tracked.blockPos());
-
-                if (isFurnaceLike(state))
+                if (this.world.hasChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()))
+                        && isFurnaceLike(this.world.getBlockState(pos)))
                 {
-                    this.enqueueFurnaceRecipesUsedCleanupCommand(tracked.blockPos());
+                    this.enqueueFurnaceRecipesUsedCleanupCommand(pos);
                 }
             }
         }

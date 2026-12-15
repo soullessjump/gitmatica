@@ -24,11 +24,11 @@ import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.storage.file.WindowCacheConfig;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
-import me.arnavpmr.lvc.git.LvcGitHistoryOps;
+import me.arnavpmr.lvc.core.git.LvcGitHistoryOps;
 import me.arnavpmr.lvc.core.git.LvcGitRemoteOps;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 
 public final class LvcProjectCatalog
 {

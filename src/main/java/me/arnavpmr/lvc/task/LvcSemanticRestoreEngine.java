@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc.task;
 
+import me.arnavpmr.lvc.mc.world.LvcBlockPositions;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -23,17 +24,17 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import fi.dy.masa.litematica.util.WorldUtils;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
-import me.arnavpmr.lvc.capture.LvcRetiredCoveragePlan;
-import me.arnavpmr.lvc.capture.LvcSiteWorkPlan;
+import me.arnavpmr.lvc.core.capture.LvcRetiredCoveragePlan;
+import me.arnavpmr.lvc.core.capture.LvcSiteWorkPlan;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.semantic.LvcSemanticWorldApplier;
 import me.arnavpmr.lvc.semantic.LvcTrackedBlockEntityPayload;
-import me.arnavpmr.lvc.semantic.LvcTrackedBlockCursor;
+import me.arnavpmr.lvc.core.capture.LvcTrackedBlockCursor;
 import me.arnavpmr.lvc.mc.nbt.LvcCanonicalNbt;
-import me.arnavpmr.lvc.storage.LvcChunkCodec;
+import me.arnavpmr.lvc.core.storage.LvcChunkCodec;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 
 public final class LvcSemanticRestoreEngine
@@ -437,20 +438,20 @@ public final class LvcSemanticRestoreEngine
         if (this.targetMode == TargetMode.CLEAR)
         {
             return new RewriteTarget(block.coordinate(), block.maskIndex(), block.trackedOrdinal(),
-                    block.projectPos(), block.blockPos(), "minecraft:air", null,
+                    block.projectPos(), LvcBlockPositions.of(block.worldPos()), "minecraft:air", null,
                     Blocks.AIR.defaultBlockState(), true);
         }
 
         String blockState = block.blockState();
         return new RewriteTarget(block.coordinate(), block.maskIndex(), block.trackedOrdinal(), block.projectPos(),
-                block.blockPos(), blockState, block.blockEntityBytes(),
+                LvcBlockPositions.of(block.worldPos()), blockState, block.blockEntityBytes(),
                 LvcSemanticWorldApplier.parseRestoreBlockState(blockState), false);
     }
 
     private RewriteTarget retiredTargetFor(LvcTrackedBlockCursor.Position position)
     {
         return new RewriteTarget(position.coordinate(), position.maskIndex(), position.trackedOrdinal(),
-                position.projectPos(), position.blockPos(), "minecraft:air", null,
+                position.projectPos(), LvcBlockPositions.of(position.worldPos()), "minecraft:air", null,
                 Blocks.AIR.defaultBlockState(), true);
     }
 

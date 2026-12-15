@@ -1,6 +1,6 @@
-package me.arnavpmr.lvc.git;
+package me.arnavpmr.lvc.core.git;
 
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -26,10 +26,6 @@ import org.eclipse.jgit.revwalk.RevSort;
 import org.eclipse.jgit.revwalk.RevWalk;
 import org.eclipse.jgit.revwalk.filter.RevFilter;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
-import me.arnavpmr.lvc.core.git.LvcCommitInfo;
-import me.arnavpmr.lvc.core.git.LvcGitBranchMetadata;
-import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
-import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
 
 public final class LvcGitHistoryOps
 {

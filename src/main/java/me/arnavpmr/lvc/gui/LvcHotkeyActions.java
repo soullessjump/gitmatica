@@ -8,7 +8,7 @@ import me.arnavpmr.lvc.config.LvcHotkeys;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
 import me.arnavpmr.lvc.overlay.LvcTrackingSubRegionSelection;
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;

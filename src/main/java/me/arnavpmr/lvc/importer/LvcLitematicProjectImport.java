@@ -18,7 +18,7 @@ import me.arnavpmr.lvc.core.model.LvcSitePlacement;
 import me.arnavpmr.lvc.project.LvcProjectPaths;
 import me.arnavpmr.lvc.project.LvcProjectSelectionStorage;
 import me.arnavpmr.lvc.semantic.LvcProjectCreationResult;
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 
 import fi.dy.masa.litematica.schematic.LitematicaSchematic;
 import fi.dy.masa.litematica.schematic.SchematicMetadata;

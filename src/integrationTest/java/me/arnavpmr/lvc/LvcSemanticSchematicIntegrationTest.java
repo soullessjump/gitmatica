@@ -1,6 +1,6 @@
 package me.arnavpmr.lvc;
 
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.semantic.LvcSemanticProjectOperations;
 import me.arnavpmr.lvc.semantic.LvcExportResult;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.blockPosToList;
@@ -18,7 +18,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.level.block.Blocks;
 import org.eclipse.jgit.api.Git;
-import me.arnavpmr.lvc.capture.LvcMinecraftWorldReader;
+import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.semantic.LvcSemanticSchematicBuilder;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;

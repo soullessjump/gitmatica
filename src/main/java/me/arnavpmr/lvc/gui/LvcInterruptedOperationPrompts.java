@@ -9,7 +9,7 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.core.storage.LvcChunkStagingStore;
-import me.arnavpmr.lvc.task.LvcOperationJournal;
+import me.arnavpmr.lvc.core.task.LvcOperationJournal;
 import fi.dy.masa.malilib.gui.GuiBase;
 
 public final class LvcInterruptedOperationPrompts

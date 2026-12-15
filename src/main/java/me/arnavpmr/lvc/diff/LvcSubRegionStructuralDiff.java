@@ -11,15 +11,15 @@ import java.util.TreeMap;
 
 import net.minecraft.world.level.block.state.BlockState;
 
-import me.arnavpmr.lvc.capture.LvcCapturePlanner;
-import me.arnavpmr.lvc.capture.LvcRetiredCoveragePlan;
-import me.arnavpmr.lvc.capture.LvcSiteWorkPlan;
+import me.arnavpmr.lvc.core.capture.LvcCapturePlanner;
+import me.arnavpmr.lvc.core.capture.LvcRetiredCoveragePlan;
+import me.arnavpmr.lvc.core.capture.LvcSiteWorkPlan;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.semantic.LvcSemanticWorldApplier;
-import me.arnavpmr.lvc.storage.LvcChunkCodec;
+import me.arnavpmr.lvc.core.storage.LvcChunkCodec;
 
 /**
  * Applied subregion-definition differences between committed HEAD and the

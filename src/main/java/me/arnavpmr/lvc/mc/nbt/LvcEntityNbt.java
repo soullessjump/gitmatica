@@ -1,4 +1,4 @@
-package me.arnavpmr.lvc.util;
+package me.arnavpmr.lvc.mc.nbt;
 
 import java.io.IOException;
 import javax.annotation.Nullable;
@@ -13,11 +13,9 @@ import net.minecraft.world.entity.decoration.HangingEntity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import fi.dy.masa.malilib.util.nbt.NbtUtils;
-import fi.dy.masa.malilib.util.nbt.NbtView;
-import me.arnavpmr.lvc.mc.nbt.LvcMinecraftEntityPositionReader;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueOutput;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
-import me.arnavpmr.lvc.mc.nbt.LvcCanonicalNbt;
 
 public final class LvcEntityNbt
 {
@@ -28,15 +26,14 @@ public final class LvcEntityNbt
     @Nullable
     public static byte[] captureProjectRelative(Entity entity, Level world, LvcIntPosition origin) throws IOException
     {
-        NbtView view = NbtView.getWriter(world.registryAccess());
+        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, world.registryAccess());
 
-        if (!entity.save(view.getWriter()))
+        if (!entity.save(output))
         {
             return null;
         }
 
-        CompoundTag writtenTag = view.readNbt();
-        CompoundTag tag = writtenTag != null ? writtenTag : new CompoundTag();
+        CompoundTag tag = output.buildResult();
         Identifier id = EntityType.getKey(entity.getType());
 
         if (id == null)
@@ -49,7 +46,7 @@ public final class LvcEntityNbt
         offsetEntityTree(tag, -origin.x(), -origin.y(), -origin.z());
 
         Vec3 projectPos = new Vec3(entity.getX() - origin.x(), entity.getY() - origin.y(), entity.getZ() - origin.z());
-        NbtUtils.putVec3dCodec(tag, projectPos, "Pos");
+        tag.store("Pos", Vec3.CODEC, projectPos);
 
         if (entity instanceof HangingEntity decorationEntity)
         {
@@ -102,17 +99,17 @@ public final class LvcEntityNbt
 
         stripRuntimeEntityFields(tag);
 
-        Vec3 absolutePos = NbtUtils.getVec3dCodec(tag, "Pos");
+        Vec3 absolutePos = LvcMinecraftEntityPositionReader.position(tag);
 
         if (absolutePos == null)
         {
             absolutePos = new Vec3(fallbackEntity.getX(), fallbackEntity.getY(), fallbackEntity.getZ());
-            NbtUtils.putVec3dCodec(tag, absolutePos, "Pos");
+            tag.store("Pos", Vec3.CODEC, absolutePos);
         }
 
         offsetEntityTree(tag, -origin.x(), -origin.y(), -origin.z());
         Vec3 projectPos = new Vec3(absolutePos.x - origin.x(), absolutePos.y - origin.y(), absolutePos.z - origin.z());
-        NbtUtils.putVec3dCodec(tag, projectPos, "Pos");
+        tag.store("Pos", Vec3.CODEC, projectPos);
 
         if (fallbackEntity instanceof HangingEntity decorationEntity && !tag.contains("TileX"))
         {
@@ -158,13 +155,13 @@ public final class LvcEntityNbt
         CompoundTag tag = sourceTag.copy();
         stripRuntimeEntityFields(tag);
 
-        Vec3 requestRelativePos = NbtUtils.getVec3dCodec(tag, "Pos");
+        Vec3 requestRelativePos = LvcMinecraftEntityPositionReader.position(tag);
         Vec3 projectPos = new Vec3(
                 requestRelativePos.x + chunkPos.getMinBlockX() - origin.x(),
                 requestRelativePos.y + minY - origin.y(),
                 requestRelativePos.z + chunkPos.getMinBlockZ() - origin.z()
         );
-        NbtUtils.putVec3dCodec(tag, projectPos, "Pos");
+        tag.store("Pos", Vec3.CODEC, projectPos);
         offsetEntityNonPositionCoordinates(tag, -origin.x(), -origin.y(), -origin.z());
 
         if (tag.contains("Passengers"))
@@ -253,11 +250,11 @@ public final class LvcEntityNbt
 
     private static void offsetEntityCoordinates(CompoundTag tag, int x, int y, int z)
     {
-        Vec3 pos = NbtUtils.getVec3dCodec(tag, "Pos");
+        Vec3 pos = LvcMinecraftEntityPositionReader.position(tag);
 
         if (pos != null)
         {
-            NbtUtils.putVec3dCodec(tag, new Vec3(pos.x + x, pos.y + y, pos.z + z), "Pos");
+            tag.store("Pos", Vec3.CODEC, new Vec3(pos.x + x, pos.y + y, pos.z + z));
         }
 
         offsetEntityNonPositionCoordinates(tag, x, y, z);

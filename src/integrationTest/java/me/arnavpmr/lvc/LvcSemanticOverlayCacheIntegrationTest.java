@@ -1,6 +1,6 @@
 package me.arnavpmr.lvc;
 
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.bootstrapMinecraft;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.placementAt;

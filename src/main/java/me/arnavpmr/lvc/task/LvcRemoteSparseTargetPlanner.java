@@ -1,5 +1,7 @@
 package me.arnavpmr.lvc.task;
 
+import me.arnavpmr.lvc.mc.world.LvcBlockPositions;
+import me.arnavpmr.lvc.mc.nbt.LvcMinecraftTrackedInventoryReader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -12,16 +14,16 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
-import me.arnavpmr.lvc.capture.LvcWorldReader;
-import me.arnavpmr.lvc.capture.LvcSiteWorkPlan;
+import me.arnavpmr.lvc.core.capture.LvcWorldReader;
+import me.arnavpmr.lvc.core.capture.LvcSiteWorkPlan;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.semantic.LvcSemanticSchematicBuilder;
-import me.arnavpmr.lvc.semantic.LvcTrackedBlockCursor;
-import me.arnavpmr.lvc.storage.LvcChunkCodec;
-import me.arnavpmr.lvc.world.LvcWorldBackend;
+import me.arnavpmr.lvc.core.capture.LvcTrackedBlockCursor;
+import me.arnavpmr.lvc.core.storage.LvcChunkCodec;
+import me.arnavpmr.lvc.litematica.world.LvcWorldBackend;
 
 public final class LvcRemoteSparseTargetPlanner
 {
@@ -52,7 +54,7 @@ public final class LvcRemoteSparseTargetPlanner
 
         if (!this.reader.canReadAt(block.worldPos()))
         {
-            throw new IOException("LVC remote sparse target diff cannot read tracked block at " + block.blockPos());
+            throw new IOException("LVC remote sparse target diff cannot read tracked block at " + LvcBlockPositions.of(block.worldPos()));
         }
 
         this.scannedBlocks++;
@@ -62,8 +64,8 @@ public final class LvcRemoteSparseTargetPlanner
         if (!Objects.equals(currentBlockState, targetBlockState))
         {
             this.stateMismatches++;
-            this.addCommandMutationIfNeeded(block.blockPos(), targetState);
-            this.addFurnaceXpCleanupCandidateIfNeeded(currentBlockState, block.blockPos());
+            this.addCommandMutationIfNeeded(LvcBlockPositions.of(block.worldPos()), targetState);
+            this.addFurnaceXpCleanupCandidateIfNeeded(currentBlockState, LvcBlockPositions.of(block.worldPos()));
             this.addAffectedRegions(block.projectPos());
             return true;
         }
@@ -83,7 +85,7 @@ public final class LvcRemoteSparseTargetPlanner
         if (!blockEntityMatchesTrackedPayload(block.worldPos(), targetBlockEntity))
         {
             this.blockEntityMismatches++;
-            this.addFurnaceXpCleanupCandidateIfNeeded(currentBlockState, block.blockPos());
+            this.addFurnaceXpCleanupCandidateIfNeeded(currentBlockState, LvcBlockPositions.of(block.worldPos()));
             this.addAffectedRegions(block.projectPos());
             return true;
         }
@@ -104,7 +106,7 @@ public final class LvcRemoteSparseTargetPlanner
             if (!this.reader.canReadAt(position.worldPos()))
             {
                 throw new IOException("LVC remote retired coverage scan cannot read block at " +
-                        position.blockPos());
+                        LvcBlockPositions.of(position.worldPos()));
             }
 
             this.scannedRetiredBlocks++;
@@ -115,7 +117,7 @@ public final class LvcRemoteSparseTargetPlanner
             {
                 this.retiredNonAirBlocks++;
                 this.retiredNonAirChunks.add(work.coordinate());
-                this.addFurnaceXpCleanupCandidateIfNeeded(currentBlockState, position.blockPos());
+                this.addFurnaceXpCleanupCandidateIfNeeded(currentBlockState, LvcBlockPositions.of(position.worldPos()));
             }
         }
     }
@@ -123,10 +125,10 @@ public final class LvcRemoteSparseTargetPlanner
     private boolean blockEntityMatchesTrackedPayload(LvcIntPosition worldPos, @Nullable byte[] targetBlockEntity) throws IOException
     {
         byte[] targetTrackedNbt = targetBlockEntity == null ? null :
-                LvcChunkCodec.encodeTrackedBlockEntityContent(targetBlockEntity);
+                LvcMinecraftTrackedInventoryReader.INSTANCE.trackedContent(targetBlockEntity);
         byte[] currentBlockEntity = this.reader.blockEntityNbtAt(worldPos);
         byte[] currentTrackedNbt = currentBlockEntity == null ? null :
-                LvcChunkCodec.encodeTrackedBlockEntityContent(currentBlockEntity);
+                LvcMinecraftTrackedInventoryReader.INSTANCE.trackedContent(currentBlockEntity);
 
         return Arrays.equals(currentTrackedNbt, targetTrackedNbt);
     }

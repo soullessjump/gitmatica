@@ -32,15 +32,15 @@ import fi.dy.masa.litematica.schematic.container.LitematicaBlockStateContainer;
 import fi.dy.masa.litematica.selection.AreaSelection;
 import fi.dy.masa.litematica.util.BlockUtils;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
-import me.arnavpmr.lvc.capture.LvcCapturePlanner;
+import me.arnavpmr.lvc.core.capture.LvcCapturePlanner;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.core.model.LvcSitePlacement;
-import me.arnavpmr.lvc.storage.LvcChunkCodec;
+import me.arnavpmr.lvc.core.storage.LvcChunkCodec;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
-import me.arnavpmr.lvc.util.LvcEntityNbt;
+import me.arnavpmr.lvc.mc.nbt.LvcEntityNbt;
 import me.arnavpmr.lvc.util.LvcLootTablePreview;
 
 public final class LvcSemanticSchematicBuilder

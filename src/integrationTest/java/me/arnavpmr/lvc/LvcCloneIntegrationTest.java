@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc;
 
+import me.arnavpmr.lvc.mc.git.LvcMinecraftBranchMerge;
 import static me.arnavpmr.lvc.LvcRepositoryTestSupport.*;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -127,7 +128,7 @@ final class LvcCloneIntegrationTest
     private static String pullStatus(Path repoDir) throws Exception
     {
         String tracking = LvcGitRemoteOps.fetchCurrentBranch(repoDir);
-        return me.arnavpmr.lvc.git.LvcBranchMergeOps.mergeBranch(repoDir, tracking, LvcIntegrationFixtures.player("CloneCheck")).status().name();
+        return LvcMinecraftBranchMerge.mergeBranch(repoDir, tracking, LvcIntegrationFixtures.player("CloneCheck")).status().name();
     }
 
     private static Path pushToNewRemote(Path repoDir) throws Exception

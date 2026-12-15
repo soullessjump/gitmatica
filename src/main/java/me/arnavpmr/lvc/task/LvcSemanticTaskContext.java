@@ -1,13 +1,13 @@
 package me.arnavpmr.lvc.task;
 
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Objects;
 import net.minecraft.world.level.Level;
 import me.arnavpmr.lvc.core.LvcUserActionException;
-import me.arnavpmr.lvc.capture.LvcMinecraftWorldReader;
+import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.core.model.LvcSitePlacement;
 

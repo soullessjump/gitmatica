@@ -1,6 +1,6 @@
 package me.arnavpmr.lvc;
 
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
 import me.arnavpmr.lvc.core.git.LvcBranchMergeConflictResolution;
 import me.arnavpmr.lvc.project.LvcProjectPaths;
@@ -12,9 +12,9 @@ import java.nio.file.Path;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
-import me.arnavpmr.lvc.storage.LvcChunkCodec;
+import me.arnavpmr.lvc.core.storage.LvcChunkCodec;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
-import me.arnavpmr.lvc.task.LvcOperationJournal;
+import me.arnavpmr.lvc.core.task.LvcOperationJournal;
 
 final class LvcRepositoryTestSupport
 {

@@ -1,4 +1,4 @@
-package me.arnavpmr.lvc.git;
+package me.arnavpmr.lvc.core.git;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -17,16 +17,13 @@ import javax.annotation.Nullable;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
-import me.arnavpmr.lvc.capture.LvcCapturePlanner;
+import me.arnavpmr.lvc.core.capture.LvcCapturePlanner;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
-import me.arnavpmr.lvc.storage.LvcChunkCodec;
+import me.arnavpmr.lvc.core.storage.LvcChunkCodec;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
-import me.arnavpmr.lvc.core.git.LvcBranchMergeConflictResolution;
-import me.arnavpmr.lvc.core.git.LvcEntityPositionReader;
-import me.arnavpmr.lvc.core.git.LvcMergeConflictException;
 
 final class LvcRegionMergeEngine
 {
@@ -44,7 +41,7 @@ final class LvcRegionMergeEngine
                                       LvcManifest.Site baseSite, LvcManifest.Site currentSite,
                                       LvcManifest.Site sourceSite,
                                       @Nullable LvcBranchMergeConflictResolution resolution,
-                                      LvcEntityPositionReader entityPositions)
+                                      LvcMergeNbtReaders nbtReaders)
             throws IOException
     {
         Side base = Side.read(repository, baseCommit, baseSite);
@@ -68,7 +65,7 @@ final class LvcRegionMergeEngine
         );
 
         return mergeTrackedContents(
-                repositoryDirectory, mergedSite, base, current, source, resolution, entityPositions);
+                repositoryDirectory, mergedSite, base, current, source, resolution, nbtReaders);
     }
 
     private static Map<String, SelectedRegion> mergeRegionDefinitions(
@@ -160,12 +157,12 @@ final class LvcRegionMergeEngine
             Path repositoryDirectory, LvcManifest.Site mergedSite,
             Side base, Side current, Side source,
             @Nullable LvcBranchMergeConflictResolution resolution,
-            LvcEntityPositionReader entityPositions)
+            LvcMergeNbtReaders nbtReaders)
             throws IOException
     {
         Map<LvcChunkCoordinate, BitSet> mergedMasks = LvcCapturePlanner.planSite(mergedSite);
         validateMergedPayloads(
-                mergedMasks, mergedSite.regions(), base, current, source, resolution, entityPositions);
+                mergedMasks, mergedSite.regions(), base, current, source, resolution, nbtReaders);
         TreeMap<String, String> fullHashes = new TreeMap<>();
         TreeMap<String, String> trackedHashes = new TreeMap<>();
 
@@ -207,7 +204,7 @@ final class LvcRegionMergeEngine
                     currentChunk.entities(),
                     sourceChunk.entities(),
                     resolution,
-                    entityPositions
+                    nbtReaders
             );
             LvcChunk mergedChunk = LvcChunk.fromTrackedContent(
                     CHUNK_SIZE,
@@ -221,7 +218,7 @@ final class LvcRegionMergeEngine
             byte[] hashContentBytes = LvcChunkCodec.encodeHashContent(mergedChunk);
             String fullHash = LvcChunkStore.objectId(hashContentBytes);
             String trackedHash =
-                    LvcChunkStore.objectId(LvcChunkCodec.encodeTrackedContent(mergedChunk));
+                    LvcChunkStore.objectId(LvcChunkCodec.encodeTrackedContent(mergedChunk, nbtReaders.trackedInventory()));
             LvcChunkStore.writeObjectIfMissing(
                     repositoryDirectory,
                     fullHash,
@@ -245,7 +242,7 @@ final class LvcRegionMergeEngine
             List<LvcManifest.Region> mergedRegions,
             Side base, Side current, Side source,
             @Nullable LvcBranchMergeConflictResolution resolution,
-            LvcEntityPositionReader entityPositions)
+            LvcMergeNbtReaders nbtReaders)
             throws IOException
     {
         for (Map.Entry<LvcChunkCoordinate, BitSet> entry : mergedMasks.entrySet())
@@ -277,7 +274,7 @@ final class LvcRegionMergeEngine
                     currentChunk.entities(),
                     sourceChunk.entities(),
                     resolution,
-                    entityPositions
+                    nbtReaders
             );
         }
     }
@@ -396,14 +393,14 @@ final class LvcRegionMergeEngine
             List<LvcChunk.EntityRecord> currentEntities,
             List<LvcChunk.EntityRecord> sourceEntities,
             @Nullable LvcBranchMergeConflictResolution resolution,
-            LvcEntityPositionReader entityPositions)
+            LvcMergeNbtReaders nbtReaders)
             throws IOException
     {
-        List<LvcChunk.EntityRecord> base = entitiesWithinRegions(baseEntities, mergedRegions, entityPositions);
+        List<LvcChunk.EntityRecord> base = entitiesWithinRegions(baseEntities, mergedRegions, nbtReaders);
         List<LvcChunk.EntityRecord> current =
-                entitiesWithinRegions(currentEntities, mergedRegions, entityPositions);
+                entitiesWithinRegions(currentEntities, mergedRegions, nbtReaders);
         List<LvcChunk.EntityRecord> source =
-                entitiesWithinRegions(sourceEntities, mergedRegions, entityPositions);
+                entitiesWithinRegions(sourceEntities, mergedRegions, nbtReaders);
 
         if (entityPayloadEquals(current, source))
         {
@@ -439,13 +436,13 @@ final class LvcRegionMergeEngine
     private static List<LvcChunk.EntityRecord> entitiesWithinRegions(
             List<LvcChunk.EntityRecord> entities,
             List<LvcManifest.Region> regions,
-            LvcEntityPositionReader entityPositions) throws IOException
+            LvcMergeNbtReaders nbtReaders) throws IOException
     {
         List<LvcChunk.EntityRecord> filtered = new ArrayList<>();
 
         for (LvcChunk.EntityRecord entity : entities)
         {
-            LvcEntityPositionReader.Position position = entityPositions.position(entity.canonicalNbt());
+            LvcEntityPositionReader.Position position = nbtReaders.entityPositions().position(entity.canonicalNbt());
 
             if (regions.stream().anyMatch(region -> contains(region, position)))
             {

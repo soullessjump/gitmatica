@@ -10,7 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
-import me.arnavpmr.lvc.capture.LvcMinecraftWorldReader;
+import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.util.StringUtils;
 import me.arnavpmr.lvc.core.task.LvcOperationHandle;

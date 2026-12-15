@@ -16,7 +16,7 @@ import me.arnavpmr.lvc.task.LvcSemanticInitProjectTask;
 import me.arnavpmr.lvc.task.LvcTaskCallbacks;
 import me.arnavpmr.lvc.task.LvcTaskRegistry;
 import me.arnavpmr.lvc.task.LvcTaskScheduling;
-import me.arnavpmr.lvc.world.LvcWorldAccess;
+import me.arnavpmr.lvc.mc.world.LvcWorldAccess;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.gui.GuiSchematicSaveBase;
 import fi.dy.masa.litematica.selection.AreaSelection;

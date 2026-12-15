@@ -1,7 +1,7 @@
 package me.arnavpmr.lvc;
 
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
-import me.arnavpmr.lvc.git.LvcGitHistoryOps;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.git.LvcGitHistoryOps;
 import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
 import me.arnavpmr.lvc.core.git.LvcGitUndoOps;
 import me.arnavpmr.lvc.core.git.LvcLatestCommitUndoResult;

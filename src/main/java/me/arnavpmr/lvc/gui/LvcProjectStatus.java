@@ -21,7 +21,7 @@ import me.arnavpmr.lvc.task.LvcSemanticScanTask;
 import me.arnavpmr.lvc.task.LvcTaskCallbacks;
 import me.arnavpmr.lvc.task.LvcTaskRegistry;
 import me.arnavpmr.lvc.task.LvcTaskScheduling;
-import me.arnavpmr.lvc.world.LvcWorldAccess;
+import me.arnavpmr.lvc.mc.world.LvcWorldAccess;
 
 import fi.dy.masa.malilib.util.GuiUtils;
 import fi.dy.masa.malilib.util.StringUtils;

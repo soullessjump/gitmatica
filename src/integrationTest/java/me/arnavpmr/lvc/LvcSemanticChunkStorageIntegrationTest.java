@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc;
 
+import me.arnavpmr.lvc.mc.nbt.LvcMinecraftTrackedInventoryReader;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.bootstrapMinecraft;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.inventoryBlockEntity;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.itemList;
@@ -22,14 +23,14 @@ import net.minecraft.world.level.block.RepeaterBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import fi.dy.masa.malilib.util.nbt.NbtUtils;
-import me.arnavpmr.lvc.capture.LvcMinecraftWorldReader;
+import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.mc.nbt.LvcCanonicalNbt;
-import me.arnavpmr.lvc.storage.LvcChunkCodec;
+import me.arnavpmr.lvc.core.storage.LvcChunkCodec;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 import me.arnavpmr.lvc.core.storage.LvcHashIndexCodec;
-import me.arnavpmr.lvc.util.LvcEntityNbt;
+import me.arnavpmr.lvc.mc.nbt.LvcEntityNbt;
 
 final class LvcSemanticChunkStorageIntegrationTest
 {
@@ -88,7 +89,7 @@ final class LvcSemanticChunkStorageIntegrationTest
         IntegrationTestSupport.assertEquals(1, decoded.entities().size(), "decoded entity count");
         IntegrationTestSupport.assertTrue(Arrays.equals(entityNbt, decoded.entities().get(0).canonicalNbt()), "decoded entity bytes");
 
-        LvcChunk trackedView = LvcChunkCodec.decode(LvcChunkCodec.encodeStorageBytes(LvcChunkCodec.encodeTrackedContent(chunk)));
+        LvcChunk trackedView = LvcChunkCodec.decode(LvcChunkCodec.encodeStorageBytes(LvcChunkCodec.encodeTrackedContent(chunk, LvcMinecraftTrackedInventoryReader.INSTANCE)));
         IntegrationTestSupport.assertEquals(1, trackedView.blockEntities().size(), "tracked view should include projected inventory block entity NBT");
         CompoundTag trackedBlockEntity = LvcCanonicalNbt.decodeUnnamedCompound(trackedView.blockEntities().get(0).canonicalNbt());
         CompoundTag trackedItem = trackedBlockEntity.getListOrEmpty("Items").getCompoundOrEmpty(0);
@@ -332,32 +333,32 @@ final class LvcSemanticChunkStorageIntegrationTest
         LvcChunk second = singleBlockEntityChunk(secondBlockEntity);
 
         IntegrationTestSupport.assertTrue(!Arrays.equals(LvcChunkCodec.encodeHashContent(first), LvcChunkCodec.encodeHashContent(second)), "canonical full content bytes should keep inventory payload");
-        IntegrationTestSupport.assertTrue(!Arrays.equals(LvcChunkCodec.encodeTrackedContent(first), LvcChunkCodec.encodeTrackedContent(second)), "tracked bytes should include inventory payload");
+        IntegrationTestSupport.assertTrue(!Arrays.equals(LvcChunkCodec.encodeTrackedContent(first, LvcMinecraftTrackedInventoryReader.INSTANCE), LvcChunkCodec.encodeTrackedContent(second, LvcMinecraftTrackedInventoryReader.INSTANCE)), "tracked bytes should include inventory payload");
 
         CompoundTag countBlockEntity = inventoryBlockEntity("minecraft:dirt", "Tracked Name");
         countBlockEntity.put("Items", itemList(2, "minecraft:dirt"));
         LvcChunk count = singleBlockEntityChunk(countBlockEntity);
-        IntegrationTestSupport.assertTrue(!Arrays.equals(LvcChunkCodec.encodeTrackedContent(second), LvcChunkCodec.encodeTrackedContent(count)), "tracked bytes should include inventory item counts");
+        IntegrationTestSupport.assertTrue(!Arrays.equals(LvcChunkCodec.encodeTrackedContent(second, LvcMinecraftTrackedInventoryReader.INSTANCE), LvcChunkCodec.encodeTrackedContent(count, LvcMinecraftTrackedInventoryReader.INSTANCE)), "tracked bytes should include inventory item counts");
 
         CompoundTag movedBlockEntity = inventoryBlockEntity("minecraft:dirt", "Tracked Name");
         movedBlockEntity.getListOrEmpty("Items").getCompoundOrEmpty(0).putByte("Slot", (byte) 1);
         LvcChunk moved = singleBlockEntityChunk(movedBlockEntity);
-        IntegrationTestSupport.assertTrue(!Arrays.equals(LvcChunkCodec.encodeTrackedContent(second), LvcChunkCodec.encodeTrackedContent(moved)), "tracked bytes should include inventory item slots");
+        IntegrationTestSupport.assertTrue(!Arrays.equals(LvcChunkCodec.encodeTrackedContent(second, LvcMinecraftTrackedInventoryReader.INSTANCE), LvcChunkCodec.encodeTrackedContent(moved, LvcMinecraftTrackedInventoryReader.INSTANCE)), "tracked bytes should include inventory item slots");
 
         CompoundTag itemNbtBlockEntity = inventoryBlockEntity("minecraft:dirt", "Tracked Name");
         itemNbtBlockEntity.getListOrEmpty("Items").getCompoundOrEmpty(0).putString("custom_data", "not shown by verifier");
         LvcChunk itemNbt = singleBlockEntityChunk(itemNbtBlockEntity);
-        IntegrationTestSupport.assertTrue(Arrays.equals(LvcChunkCodec.encodeTrackedContent(second), LvcChunkCodec.encodeTrackedContent(itemNbt)), "tracked bytes should ignore item NBT that verifier does not report");
+        IntegrationTestSupport.assertTrue(Arrays.equals(LvcChunkCodec.encodeTrackedContent(second, LvcMinecraftTrackedInventoryReader.INSTANCE), LvcChunkCodec.encodeTrackedContent(itemNbt, LvcMinecraftTrackedInventoryReader.INSTANCE)), "tracked bytes should ignore item NBT that verifier does not report");
 
         CompoundTag timerBlockEntity = inventoryBlockEntity("minecraft:dirt", "Tracked Name");
         timerBlockEntity.putInt("CookTime", 42);
         timerBlockEntity.putInt("BurnTime", 12);
         LvcChunk timer = singleBlockEntityChunk(timerBlockEntity);
-        IntegrationTestSupport.assertTrue(Arrays.equals(LvcChunkCodec.encodeTrackedContent(second), LvcChunkCodec.encodeTrackedContent(timer)), "tracked bytes should ignore non-inventory block entity NBT");
+        IntegrationTestSupport.assertTrue(Arrays.equals(LvcChunkCodec.encodeTrackedContent(second, LvcMinecraftTrackedInventoryReader.INSTANCE), LvcChunkCodec.encodeTrackedContent(timer, LvcMinecraftTrackedInventoryReader.INSTANCE)), "tracked bytes should ignore non-inventory block entity NBT");
 
         CompoundTag renamedBlockEntity = inventoryBlockEntity("minecraft:dirt", "Renamed");
         LvcChunk renamed = singleBlockEntityChunk(renamedBlockEntity);
-        IntegrationTestSupport.assertTrue(Arrays.equals(LvcChunkCodec.encodeTrackedContent(second), LvcChunkCodec.encodeTrackedContent(renamed)), "tracked bytes should ignore custom names that verifier does not report");
+        IntegrationTestSupport.assertTrue(Arrays.equals(LvcChunkCodec.encodeTrackedContent(second, LvcMinecraftTrackedInventoryReader.INSTANCE), LvcChunkCodec.encodeTrackedContent(renamed, LvcMinecraftTrackedInventoryReader.INSTANCE)), "tracked bytes should ignore custom names that verifier does not report");
         IntegrationTestSupport.assertTrue(!Arrays.equals(LvcChunkCodec.encodeHashContent(second), LvcChunkCodec.encodeHashContent(renamed)), "full content bytes should still store non-inventory block entity NBT");
 
         CompoundTag componentBlockEntity = new CompoundTag();
@@ -375,7 +376,7 @@ final class LvcSemanticChunkStorageIntegrationTest
         componentBlockEntity.putString("id", "minecraft:furnace");
         componentBlockEntity.put("components", components);
         LvcChunk component = singleBlockEntityChunk(componentBlockEntity);
-        IntegrationTestSupport.assertTrue(Arrays.equals(LvcChunkCodec.encodeTrackedContent(second), LvcChunkCodec.encodeTrackedContent(component)), "tracked bytes should normalize component-backed inventories");
+        IntegrationTestSupport.assertTrue(Arrays.equals(LvcChunkCodec.encodeTrackedContent(second, LvcMinecraftTrackedInventoryReader.INSTANCE), LvcChunkCodec.encodeTrackedContent(component, LvcMinecraftTrackedInventoryReader.INSTANCE)), "tracked bytes should normalize component-backed inventories");
     }
 
     private static void trackedChunkHashNormalizesStoredAirVariants() throws Exception
@@ -385,9 +386,9 @@ final class LvcSemanticChunkStorageIntegrationTest
         LvcChunk air = LvcChunk.fromTrackedBlockStates(mask, List.of("minecraft:air"));
         LvcChunk caveAir = LvcChunk.fromTrackedBlockStates(mask, List.of("minecraft:cave_air"));
         LvcChunk voidAir = LvcChunk.fromTrackedBlockStates(mask, List.of("minecraft:void_air"));
-        byte[] airBytes = LvcChunkCodec.encodeTrackedContent(air);
+        byte[] airBytes = LvcChunkCodec.encodeTrackedContent(air, LvcMinecraftTrackedInventoryReader.INSTANCE);
 
-        IntegrationTestSupport.assertTrue(Arrays.equals(airBytes, LvcChunkCodec.encodeTrackedContent(caveAir)), "tracked content should treat cave_air as air");
-        IntegrationTestSupport.assertTrue(Arrays.equals(airBytes, LvcChunkCodec.encodeTrackedContent(voidAir)), "tracked content should treat void_air as air");
+        IntegrationTestSupport.assertTrue(Arrays.equals(airBytes, LvcChunkCodec.encodeTrackedContent(caveAir, LvcMinecraftTrackedInventoryReader.INSTANCE)), "tracked content should treat cave_air as air");
+        IntegrationTestSupport.assertTrue(Arrays.equals(airBytes, LvcChunkCodec.encodeTrackedContent(voidAir, LvcMinecraftTrackedInventoryReader.INSTANCE)), "tracked content should treat void_air as air");
     }
 }

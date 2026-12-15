@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc.task;
 
+import me.arnavpmr.lvc.mc.nbt.LvcMinecraftTrackedInventoryReader;
 import me.arnavpmr.lvc.semantic.LvcSemanticScanMismatch;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -13,15 +14,15 @@ import java.util.TreeSet;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import me.arnavpmr.lvc.capture.LvcCaptureEngine;
-import me.arnavpmr.lvc.capture.LvcCapturePlanner;
-import me.arnavpmr.lvc.capture.LvcMinecraftWorldReader;
-import me.arnavpmr.lvc.capture.LvcSiteWorkPlan;
+import me.arnavpmr.lvc.core.capture.LvcCaptureEngine;
+import me.arnavpmr.lvc.core.capture.LvcCapturePlanner;
+import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
+import me.arnavpmr.lvc.core.capture.LvcSiteWorkPlan;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.core.model.LvcSitePlacement;
-import me.arnavpmr.lvc.storage.LvcChunkCodec;
+import me.arnavpmr.lvc.core.storage.LvcChunkCodec;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 
 public final class LvcSemanticScanMismatchSampler
@@ -208,7 +209,7 @@ public final class LvcSemanticScanMismatchSampler
             samples.add(new LvcSemanticScanMismatch(
                     work.coordinate().key(),
                     "<chunk>",
-                    "<tracked hash " + LvcChunkStore.objectId(LvcChunkCodec.encodeTrackedContent(chunk)) + ">",
+                    "<tracked hash " + LvcChunkStore.objectId(LvcChunkCodec.encodeTrackedContent(chunk, LvcMinecraftTrackedInventoryReader.INSTANCE)) + ">",
                     "<captured tracked hash differs but no block-state sample was found>"
             ));
         }

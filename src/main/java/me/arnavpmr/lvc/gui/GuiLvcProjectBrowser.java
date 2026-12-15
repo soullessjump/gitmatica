@@ -14,7 +14,7 @@ import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.core.LvcFriendlyErrors.Operation;
-import me.arnavpmr.lvc.capture.LvcMinecraftWorldReader;
+import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
 import me.arnavpmr.lvc.gui.widgets.WidgetLvcProjectRepositoryBrowser;
 import me.arnavpmr.lvc.LvcReference;
 import fi.dy.masa.litematica.gui.GuiMainMenu;

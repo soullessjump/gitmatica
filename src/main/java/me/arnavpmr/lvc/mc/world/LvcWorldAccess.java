@@ -1,4 +1,4 @@
-package me.arnavpmr.lvc.world;
+package me.arnavpmr.lvc.mc.world;
 
 import java.io.IOException;
 import java.util.concurrent.CompletionException;

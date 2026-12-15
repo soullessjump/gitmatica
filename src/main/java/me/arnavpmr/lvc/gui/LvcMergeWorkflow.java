@@ -1,6 +1,6 @@
 package me.arnavpmr.lvc.gui;
 
-import me.arnavpmr.lvc.git.LvcBranchMergeOps;
+import me.arnavpmr.lvc.mc.git.LvcMinecraftBranchMerge;
 import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
 import me.arnavpmr.lvc.core.git.LvcGitRemoteOps;
 import me.arnavpmr.lvc.core.git.LvcBranchMergeResult;
@@ -17,15 +17,15 @@ import me.arnavpmr.lvc.core.LvcFriendlyErrors.Operation;
 import me.arnavpmr.lvc.core.LvcPlayerIdentity;
 import me.arnavpmr.lvc.core.git.LvcMergeConflictException;
 import me.arnavpmr.lvc.core.task.LvcOperationHandle;
-import me.arnavpmr.lvc.task.LvcOperationJournal;
+import me.arnavpmr.lvc.core.task.LvcOperationJournal;
 import me.arnavpmr.lvc.task.LvcRemoteServerApplyTask;
 import me.arnavpmr.lvc.task.LvcSemanticDiscardTask;
 import me.arnavpmr.lvc.task.LvcSemanticScanTask;
 import me.arnavpmr.lvc.task.LvcTaskCallbacks;
 import me.arnavpmr.lvc.task.LvcTaskRegistry;
 import me.arnavpmr.lvc.task.LvcTaskScheduling;
-import me.arnavpmr.lvc.world.LvcWorldAccess;
-import me.arnavpmr.lvc.world.LvcWorldBackend;
+import me.arnavpmr.lvc.mc.world.LvcWorldAccess;
+import me.arnavpmr.lvc.litematica.world.LvcWorldBackend;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.util.StringUtils;
@@ -165,7 +165,7 @@ final class LvcMergeWorkflow
 
             LvcPlayerIdentity identity = new LvcPlayerIdentity(player.getName().getString(), player.getUUID());
             validateRemoteMergeApplyReady(restoreWorld);
-            LvcBranchMergeResult result = LvcBranchMergeOps.mergeBranch(
+            LvcBranchMergeResult result = LvcMinecraftBranchMerge.mergeBranch(
                     controller.gui.repositoryDirectory, sourceBranch, identity);
 
             if (result.status() == LvcBranchMergeStatus.UP_TO_DATE)
@@ -229,7 +229,7 @@ final class LvcMergeWorkflow
 
             LvcPlayerIdentity identity = new LvcPlayerIdentity(player.getName().getString(), player.getUUID());
             validateRemoteMergeApplyReady(restoreWorld);
-            LvcBranchMergeResult result = LvcBranchMergeOps.mergeBranch(
+            LvcBranchMergeResult result = LvcMinecraftBranchMerge.mergeBranch(
                     controller.gui.repositoryDirectory, sourceBranch, identity, resolution);
 
             if (result.status() == LvcBranchMergeStatus.UP_TO_DATE)

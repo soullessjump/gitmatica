@@ -4,13 +4,13 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import me.arnavpmr.lvc.capture.LvcRetiredCoveragePlan;
-import me.arnavpmr.lvc.capture.LvcSiteWorkPlan;
+import me.arnavpmr.lvc.core.capture.LvcRetiredCoveragePlan;
+import me.arnavpmr.lvc.core.capture.LvcSiteWorkPlan;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
-import me.arnavpmr.lvc.semantic.LvcTrackedBlockCursor;
+import me.arnavpmr.lvc.core.capture.LvcTrackedBlockCursor;
 
 final class LvcRetiredCoverageIntegrationTest
 {

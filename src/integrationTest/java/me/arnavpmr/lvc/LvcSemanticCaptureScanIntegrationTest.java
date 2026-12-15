@@ -1,6 +1,7 @@
 package me.arnavpmr.lvc;
 
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.mc.nbt.LvcMinecraftTrackedInventoryReader;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.semantic.LvcSemanticScanResult;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.inventoryBlockEntity;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.objectId;
@@ -14,8 +15,8 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.Blocks;
-import me.arnavpmr.lvc.capture.LvcCaptureEngine;
-import me.arnavpmr.lvc.capture.LvcMinecraftWorldReader;
+import me.arnavpmr.lvc.core.capture.LvcCaptureEngine;
+import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
@@ -237,7 +238,8 @@ final class LvcSemanticCaptureScanIntegrationTest
                 staleManifestSite.trackedHashesForComparison(),
                 scan
         );
-        Map<String, String> recomputedTrackedHashes = LvcSemanticRepository.computeTrackedHashesFromFullObjects(repoDir, staleManifestSite);
+        Map<String, String> recomputedTrackedHashes = LvcSemanticRepository.computeTrackedHashesFromFullObjects(repoDir, staleManifestSite,
+                LvcMinecraftTrackedInventoryReader.INSTANCE);
         LvcSemanticScanResult canonicalComparison = LvcSemanticScanResult.compare(
                 "main",
                 recomputedTrackedHashes,

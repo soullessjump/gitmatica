@@ -1,12 +1,12 @@
 package me.arnavpmr.lvc.gui;
 
-import me.arnavpmr.lvc.git.LvcGitHistoryOps;
+import me.arnavpmr.lvc.core.git.LvcGitHistoryOps;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import me.arnavpmr.lvc.task.LvcOperationJournal;
+import me.arnavpmr.lvc.core.task.LvcOperationJournal;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
 import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.util.KeyCodes;

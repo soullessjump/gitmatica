@@ -9,7 +9,7 @@ import org.eclipse.jgit.revwalk.RevCommit;
 import org.eclipse.jgit.revwalk.RevWalk;
 import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
 import me.arnavpmr.lvc.core.model.LvcManifest;
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.util.LvcLitematicExportFiles;
 
 public record LvcVersionExportTarget(Path repositoryDirectory, String commitId, String siteId, String projectName)

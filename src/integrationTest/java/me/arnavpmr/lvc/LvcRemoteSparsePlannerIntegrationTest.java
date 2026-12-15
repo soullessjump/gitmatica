@@ -16,18 +16,18 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.level.block.Blocks;
-import me.arnavpmr.lvc.capture.LvcMinecraftWorldReader;
-import me.arnavpmr.lvc.capture.LvcRetiredCoveragePlan;
-import me.arnavpmr.lvc.capture.LvcSiteWorkPlan;
+import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
+import me.arnavpmr.lvc.core.capture.LvcRetiredCoveragePlan;
+import me.arnavpmr.lvc.core.capture.LvcSiteWorkPlan;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.semantic.LvcSemanticSchematicBuilder;
 import me.arnavpmr.lvc.mc.nbt.LvcCanonicalNbt;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.task.LvcRemoteSparseTargetPlanner;
-import me.arnavpmr.lvc.world.LvcWorldBackend;
+import me.arnavpmr.lvc.litematica.world.LvcWorldBackend;
 
 final class LvcRemoteSparsePlannerIntegrationTest
 {

@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc.task;
 
+import me.arnavpmr.lvc.core.task.LvcOperationJournal;
 import me.arnavpmr.lvc.semantic.LvcSemanticWorldClearResult;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -13,7 +14,7 @@ import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.core.LvcUserActionException;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
-import me.arnavpmr.lvc.storage.LvcChunkCodec;
+import me.arnavpmr.lvc.core.storage.LvcChunkCodec;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.util.StringUtils;

@@ -1,5 +1,10 @@
-package me.arnavpmr.lvc.capture;
+package me.arnavpmr.lvc.mc.capture;
 
+import me.arnavpmr.lvc.mc.nbt.LvcMinecraftTrackedInventoryReader;
+import me.arnavpmr.lvc.core.storage.LvcTrackedInventoryReader;
+import net.minecraft.world.entity.player.Player;
+import me.arnavpmr.lvc.core.capture.LvcCapturePlanner;
+import me.arnavpmr.lvc.core.capture.LvcWorldReader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.BitSet;
@@ -22,12 +27,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.AABB;
-import fi.dy.masa.litematica.util.EntityUtils;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.mc.nbt.LvcCanonicalNbt;
-import me.arnavpmr.lvc.util.LvcEntityNbt;
+import me.arnavpmr.lvc.mc.nbt.LvcEntityNbt;
 
 public final class LvcMinecraftWorldReader implements LvcWorldReader
 {
@@ -37,6 +41,12 @@ public final class LvcMinecraftWorldReader implements LvcWorldReader
     public LvcMinecraftWorldReader(Level world)
     {
         this.world = Objects.requireNonNull(world, "world");
+    }
+
+    @Override
+    public LvcTrackedInventoryReader trackedInventoryReader()
+    {
+        return LvcMinecraftTrackedInventoryReader.INSTANCE;
     }
 
     @Override
@@ -74,7 +84,7 @@ public final class LvcMinecraftWorldReader implements LvcWorldReader
         LvcIntPosition chunkMinWorld = origin.offset(chunkMinProject);
         AABB bounds = new AABB(chunkMinWorld.x(), chunkMinWorld.y(), chunkMinWorld.z(),
                 chunkMinWorld.x() + sizeX, chunkMinWorld.y() + sizeY, chunkMinWorld.z() + sizeZ);
-        List<Entity> entities = this.world.getEntities((Entity) null, bounds, EntityUtils.NOT_PLAYER);
+        List<Entity> entities = this.world.getEntities((Entity) null, bounds, entity -> !(entity instanceof Player));
         List<LvcChunk.EntityRecord> records = new ArrayList<>();
         Set<UUID> captured = new HashSet<>();
 

@@ -1,5 +1,7 @@
 package me.arnavpmr.lvc.semantic;
 
+import me.arnavpmr.lvc.mc.world.LvcBlockPositions;
+import me.arnavpmr.lvc.core.capture.LvcTrackedBlockCursor;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -33,7 +35,7 @@ import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.core.model.LvcSitePlacement;
 import me.arnavpmr.lvc.mc.nbt.LvcCanonicalNbt;
-import me.arnavpmr.lvc.util.LvcEntityNbt;
+import me.arnavpmr.lvc.mc.nbt.LvcEntityNbt;
 import fi.dy.masa.litematica.schematic.LitematicaSchematic;
 import fi.dy.masa.litematica.util.BlockUtils;
 import fi.dy.masa.litematica.util.EntityUtils;
@@ -61,15 +63,15 @@ public final class LvcSemanticWorldApplier
 
             try
             {
-                validateRestoreTarget(world, block.blockPos());
+                validateRestoreTarget(world, LvcBlockPositions.of(block.worldPos()));
                 blockState = block.blockState();
                 parseBlockState(blockState);
-                decodeBlockEntity(blockEntityNbt, block.blockPos());
+                decodeBlockEntity(blockEntityNbt, LvcBlockPositions.of(block.worldPos()));
             }
             catch (Exception e)
             {
                 throw withPositionContext("validate", block.coordinate(), block.maskIndex(), block.trackedOrdinal(),
-                        block.projectPos(), block.blockPos(), blockState, blockEntityNbt, e);
+                        block.projectPos(), LvcBlockPositions.of(block.worldPos()), blockState, blockEntityNbt, e);
             }
         }
     }
@@ -96,14 +98,14 @@ public final class LvcSemanticWorldApplier
                 {
                     blockState = block.blockState();
                     BlockState state = parseRestoreBlockState(blockState);
-                    CompoundTag blockEntityNbt = decodeBlockEntity(blockEntityBytes, block.blockPos());
+                    CompoundTag blockEntityNbt = decodeBlockEntity(blockEntityBytes, LvcBlockPositions.of(block.worldPos()));
 
-                    restoreBlock(world, block.blockPos(), state, blockEntityNbt, false, forceClientSync);
+                    restoreBlock(world, LvcBlockPositions.of(block.worldPos()), state, blockEntityNbt, false, forceClientSync);
                 }
                 catch (Exception e)
                 {
                     throw withPositionContext("restore", block.coordinate(), block.maskIndex(), block.trackedOrdinal(),
-                            block.projectPos(), block.blockPos(), blockState, blockEntityBytes, e);
+                            block.projectPos(), LvcBlockPositions.of(block.worldPos()), blockState, blockEntityBytes, e);
                 }
 
                 restoredBlocks++;

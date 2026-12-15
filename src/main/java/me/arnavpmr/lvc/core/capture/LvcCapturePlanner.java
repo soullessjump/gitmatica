@@ -1,4 +1,4 @@
-package me.arnavpmr.lvc.capture;
+package me.arnavpmr.lvc.core.capture;
 
 import java.util.BitSet;
 import java.util.Map;

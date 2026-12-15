@@ -14,7 +14,7 @@ import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 import me.arnavpmr.lvc.core.storage.LvcRepository;
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 
 /** Opens a bounded, chunk-at-a-time structural diff build against HEAD. */
 public final class LvcSubRegionStructuralDiffLoader implements AutoCloseable

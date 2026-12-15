@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import me.arnavpmr.lvc.capture.LvcCaptureEngine;
+import me.arnavpmr.lvc.core.capture.LvcCaptureEngine;
 
 public record LvcSemanticScanResult(String siteId, int unchangedChunks, int changedChunks, int addedChunks,
                                     int removedChunks, int unknownChunks, List<LvcSemanticScanMismatch> samples)

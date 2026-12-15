@@ -1,12 +1,10 @@
-package me.arnavpmr.lvc.semantic;
+package me.arnavpmr.lvc.core.capture;
 
 import java.util.BitSet;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import javax.annotation.Nullable;
-import net.minecraft.core.BlockPos;
-import me.arnavpmr.lvc.capture.LvcCapturePlanner;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
@@ -42,8 +40,7 @@ public final class LvcTrackedBlockCursor
                 LvcIntPosition worldPos = origin.offset(projectPos);
                 this.nextIndex = cursorMask.nextSetBit(maskIndex + 1);
                 this.ordinal++;
-                return new Position(coordinate, maskIndex, trackedOrdinal, projectPos, worldPos,
-                        new BlockPos(worldPos.x(), worldPos.y(), worldPos.z()));
+                return new Position(coordinate, maskIndex, trackedOrdinal, projectPos, worldPos);
             }
         };
     }
@@ -73,7 +70,6 @@ public final class LvcTrackedBlockCursor
                         position.trackedOrdinal(),
                         position.projectPos(),
                         position.worldPos(),
-                        position.blockPos(),
                         chunk.blockStateAtTrackedOrdinal(position.trackedOrdinal()),
                         blockEntities.get(position.maskIndex())
                 );
@@ -94,12 +90,12 @@ public final class LvcTrackedBlockCursor
     }
 
     public record Position(LvcChunkCoordinate coordinate, int maskIndex, int trackedOrdinal,
-                           LvcIntPosition projectPos, LvcIntPosition worldPos, BlockPos blockPos)
+                           LvcIntPosition projectPos, LvcIntPosition worldPos)
     {
     }
 
     public record StoredBlock(LvcChunkCoordinate coordinate, int maskIndex, int trackedOrdinal,
-                              LvcIntPosition projectPos, LvcIntPosition worldPos, BlockPos blockPos,
+                              LvcIntPosition projectPos, LvcIntPosition worldPos,
                               String blockState, @Nullable byte[] blockEntityBytes)
     {
         @Override

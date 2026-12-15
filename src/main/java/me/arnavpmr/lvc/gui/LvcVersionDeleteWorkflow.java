@@ -8,18 +8,18 @@ import fi.dy.masa.malilib.gui.Message.MessageType;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.core.LvcFriendlyErrors.Operation;
 import me.arnavpmr.lvc.core.git.LvcCommitInfo;
-import me.arnavpmr.lvc.git.LvcGitHistoryOps;
+import me.arnavpmr.lvc.core.git.LvcGitHistoryOps;
 import me.arnavpmr.lvc.core.git.LvcGitUndoOps;
 import me.arnavpmr.lvc.core.git.LvcLatestCommitUndoResult;
 import me.arnavpmr.lvc.core.git.LvcLatestCommitUndoTarget;
 import me.arnavpmr.lvc.core.task.LvcOperationHandle;
-import me.arnavpmr.lvc.task.LvcOperationJournal;
+import me.arnavpmr.lvc.core.task.LvcOperationJournal;
 import me.arnavpmr.lvc.task.LvcRemoteServerApplyTask;
 import me.arnavpmr.lvc.task.LvcSemanticCheckoutTask;
 import me.arnavpmr.lvc.task.LvcTaskCallbacks;
 import me.arnavpmr.lvc.task.LvcTaskRegistry;
-import me.arnavpmr.lvc.world.LvcWorldAccess;
-import me.arnavpmr.lvc.world.LvcWorldBackend;
+import me.arnavpmr.lvc.mc.world.LvcWorldAccess;
+import me.arnavpmr.lvc.litematica.world.LvcWorldBackend;
 
 final class LvcVersionDeleteWorkflow
 {

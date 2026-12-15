@@ -17,7 +17,7 @@ import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 import me.arnavpmr.lvc.task.LvcSemanticCommitTask;
 import me.arnavpmr.lvc.task.LvcTaskCallbacks;
 import me.arnavpmr.lvc.task.LvcTaskRegistry;
-import me.arnavpmr.lvc.world.LvcWorldAccess;
+import me.arnavpmr.lvc.mc.world.LvcWorldAccess;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.selection.AreaSelection;
 import fi.dy.masa.malilib.gui.Message.MessageType;

@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc.semantic;
 
+import me.arnavpmr.lvc.mc.nbt.LvcMinecraftTrackedInventoryReader;
 import java.io.IOException;
 import java.util.Arrays;
 import javax.annotation.Nullable;
@@ -7,7 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import me.arnavpmr.lvc.mc.nbt.LvcCanonicalNbt;
-import me.arnavpmr.lvc.storage.LvcChunkCodec;
+import me.arnavpmr.lvc.core.storage.LvcChunkCodec;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 
 public final class LvcTrackedBlockEntityPayload
@@ -49,7 +50,7 @@ public final class LvcTrackedBlockEntityPayload
     @Nullable
     private static byte[] trackedContent(@Nullable byte[] canonicalNbt) throws IOException
     {
-        return canonicalNbt == null ? null : LvcChunkCodec.encodeTrackedBlockEntityContent(canonicalNbt);
+        return canonicalNbt == null ? null : LvcMinecraftTrackedInventoryReader.INSTANCE.trackedContent(canonicalNbt);
     }
 
     @Nullable

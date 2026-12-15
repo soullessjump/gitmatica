@@ -1,0 +1,37 @@
+package me.arnavpmr.lvc.mc.git;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import javax.annotation.Nullable;
+import me.arnavpmr.lvc.core.LvcPlayerIdentity;
+import me.arnavpmr.lvc.core.git.LvcBranchMergeConflictResolution;
+import me.arnavpmr.lvc.core.git.LvcBranchMergeOps;
+import me.arnavpmr.lvc.core.git.LvcBranchMergeResult;
+import me.arnavpmr.lvc.core.git.LvcMergeNbtReaders;
+import me.arnavpmr.lvc.mc.nbt.LvcMinecraftEntityPositionReader;
+import me.arnavpmr.lvc.mc.nbt.LvcMinecraftTrackedInventoryReader;
+import org.eclipse.jgit.api.errors.GitAPIException;
+
+public final class LvcMinecraftBranchMerge
+{
+    public static final LvcMergeNbtReaders NBT_READERS = new LvcMergeNbtReaders(
+            LvcMinecraftEntityPositionReader.INSTANCE, LvcMinecraftTrackedInventoryReader.INSTANCE);
+
+    private LvcMinecraftBranchMerge()
+    {
+    }
+
+    public static LvcBranchMergeResult mergeBranch(Path repositoryDirectory, String sourceBranch,
+                                                   LvcPlayerIdentity player) throws IOException, GitAPIException
+    {
+        return mergeBranch(repositoryDirectory, sourceBranch, player, null);
+    }
+
+    public static LvcBranchMergeResult mergeBranch(Path repositoryDirectory, String sourceBranch,
+                                                   LvcPlayerIdentity player,
+                                                   @Nullable LvcBranchMergeConflictResolution conflictResolution)
+            throws IOException, GitAPIException
+    {
+        return LvcBranchMergeOps.mergeBranch(repositoryDirectory, sourceBranch, player, conflictResolution, NBT_READERS);
+    }
+}

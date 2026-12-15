@@ -15,7 +15,7 @@ import me.arnavpmr.lvc.core.model.LvcSitePlacement;
 import me.arnavpmr.lvc.semantic.LvcExportResult;
 import me.arnavpmr.lvc.semantic.LvcSemanticSchematicBuilder;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.util.LvcLitematicExportFiles;
 import me.arnavpmr.lvc.util.LvcLitematicExportFiles.LitematicExportFile;
 import fi.dy.masa.litematica.schematic.LitematicaSchematic;

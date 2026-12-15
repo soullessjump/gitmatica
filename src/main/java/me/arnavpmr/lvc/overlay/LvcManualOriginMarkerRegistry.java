@@ -18,7 +18,7 @@ import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.config.LvcConfigs;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.core.storage.LvcRepository;
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 
 /** Caches working and HEAD manual origins for loaded tracking placements. */
 public final class LvcManualOriginMarkerRegistry

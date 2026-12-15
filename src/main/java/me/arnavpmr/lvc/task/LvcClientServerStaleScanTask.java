@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc.task;
 
+import me.arnavpmr.lvc.mc.world.LvcBlockPositions;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.Objects;
@@ -9,12 +10,12 @@ import javax.annotation.Nullable;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.client.multiplayer.ClientLevel;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
-import me.arnavpmr.lvc.capture.LvcCaptureEngine;
-import me.arnavpmr.lvc.capture.LvcCaptureSession;
-import me.arnavpmr.lvc.capture.LvcMinecraftWorldReader;
-import me.arnavpmr.lvc.capture.LvcSiteWorkPlan;
+import me.arnavpmr.lvc.core.capture.LvcCaptureEngine;
+import me.arnavpmr.lvc.core.capture.LvcCaptureSession;
+import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
+import me.arnavpmr.lvc.core.capture.LvcSiteWorkPlan;
 import me.arnavpmr.lvc.core.model.LvcChunk;
-import me.arnavpmr.lvc.semantic.LvcTrackedBlockCursor;
+import me.arnavpmr.lvc.core.capture.LvcTrackedBlockCursor;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.util.StringUtils;
 import me.arnavpmr.lvc.core.task.LvcOperationHandle;
@@ -151,7 +152,7 @@ final class LvcClientServerStaleScanTask extends LvcChunkedTaskBase<LvcClientSer
         {
             if (reader.canReadAt(tracked.worldPos()))
             {
-                this.clientStates.put(tracked.blockPos().asLong(), reader.blockStateAt(tracked.worldPos()));
+                this.clientStates.put(LvcBlockPositions.of(tracked.worldPos()).asLong(), reader.blockStateAt(tracked.worldPos()));
             }
         }
     }

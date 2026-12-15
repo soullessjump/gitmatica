@@ -1,5 +1,7 @@
 package me.arnavpmr.lvc;
 
+import me.arnavpmr.lvc.mc.nbt.LvcMinecraftTrackedInventoryReader;
+import me.arnavpmr.lvc.core.storage.LvcTrackedInventoryReader;
 import java.io.IOException;
 import java.util.BitSet;
 import java.util.HashMap;
@@ -8,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.nbt.CompoundTag;
-import me.arnavpmr.lvc.capture.LvcWorldReader;
+import me.arnavpmr.lvc.core.capture.LvcWorldReader;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
@@ -69,6 +71,12 @@ final class FakeWorldReader implements LvcWorldReader
     void resetEntityReadCount()
     {
         this.entityReadCount = 0;
+    }
+
+    @Override
+    public LvcTrackedInventoryReader trackedInventoryReader()
+    {
+        return LvcMinecraftTrackedInventoryReader.INSTANCE;
     }
 
     @Override

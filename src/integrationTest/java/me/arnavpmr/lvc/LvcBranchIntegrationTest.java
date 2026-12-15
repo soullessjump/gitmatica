@@ -1,7 +1,7 @@
 package me.arnavpmr.lvc;
 
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
-import me.arnavpmr.lvc.git.LvcGitHistoryOps;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.git.LvcGitHistoryOps;
 import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
 import me.arnavpmr.lvc.core.git.LvcCommitInfo;
 import me.arnavpmr.lvc.project.LvcProjectCatalog;
@@ -278,7 +278,7 @@ final class LvcBranchIntegrationTest
             git.checkout().setName(org.eclipse.jgit.lib.Repository.shortenRefName(current)).call();
         }
 
-        java.util.List<me.arnavpmr.lvc.core.git.LvcCommitInfo> graph = me.arnavpmr.lvc.git.LvcGitHistoryOps.listGraph(repo.path());
+        java.util.List<me.arnavpmr.lvc.core.git.LvcCommitInfo> graph = me.arnavpmr.lvc.core.git.LvcGitHistoryOps.listGraph(repo.path());
         java.util.Map<String, Integer> order = new java.util.HashMap<>();
 
         for (int i = 0; i < graph.size(); i++)

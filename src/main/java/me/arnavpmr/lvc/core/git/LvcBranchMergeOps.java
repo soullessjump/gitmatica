@@ -1,7 +1,6 @@
-package me.arnavpmr.lvc.git;
+package me.arnavpmr.lvc.core.git;
 
-import me.arnavpmr.lvc.mc.nbt.LvcMinecraftEntityPositionReader;
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
@@ -24,12 +23,7 @@ import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 import me.arnavpmr.lvc.core.storage.LvcHashIndexCodec;
 import me.arnavpmr.lvc.core.storage.LvcRepository;
 import me.arnavpmr.lvc.core.storage.LvcSemanticObjectPruner;
-import me.arnavpmr.lvc.task.LvcOperationJournal;
-import me.arnavpmr.lvc.core.git.LvcBranchMergeConflictResolution;
-import me.arnavpmr.lvc.core.git.LvcBranchMergeResult;
-import me.arnavpmr.lvc.core.git.LvcBranchMergeStatus;
-import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
-import me.arnavpmr.lvc.core.git.LvcMergeConflictException;
+import me.arnavpmr.lvc.core.task.LvcOperationJournal;
 
 public final class LvcBranchMergeOps
 {
@@ -38,15 +32,11 @@ public final class LvcBranchMergeOps
     }
 
     public static LvcBranchMergeResult mergeBranch(Path repositoryDirectory, String sourceBranch,
-                                                   LvcPlayerIdentity player) throws IOException, GitAPIException
-    {
-        return mergeBranch(repositoryDirectory, sourceBranch, player, null);
-    }
-
-    public static LvcBranchMergeResult mergeBranch(Path repositoryDirectory, String sourceBranch,
                                                    LvcPlayerIdentity player,
-                                                   @Nullable LvcBranchMergeConflictResolution conflictResolution) throws IOException, GitAPIException
+                                                   @Nullable LvcBranchMergeConflictResolution conflictResolution,
+                                                   LvcMergeNbtReaders nbtReaders) throws IOException, GitAPIException
     {
+        Objects.requireNonNull(nbtReaders, "nbtReaders");
         Objects.requireNonNull(repositoryDirectory, "repositoryDirectory");
         Objects.requireNonNull(player, "player");
         String normalizedSourceBranch = LvcGitBranchOps.normalizeLocalBranchName(sourceBranch);
@@ -147,7 +137,7 @@ public final class LvcBranchMergeOps
             LvcManifest currentManifest = LvcSemanticRepository.readCommitManifest(repository, currentCommit);
             LvcSemanticMergeResult semanticMerge = LvcSemanticMergeEngine.merge(
                     repositoryDirectory, repository, mergeBase, currentCommit, sourceCommit, conflictResolution,
-                    LvcMinecraftEntityPositionReader.INSTANCE);
+                    nbtReaders);
             writeMergeJournal(repositoryDirectory, null, targetBranch, normalizedSourceBranch, currentCommit.getName(),
                     LvcOperationJournal.PHASE_MERGE_GIT);
             LvcSemanticRepository.writeVersionedProjectFiles(repositoryDirectory, semanticMerge.manifest());

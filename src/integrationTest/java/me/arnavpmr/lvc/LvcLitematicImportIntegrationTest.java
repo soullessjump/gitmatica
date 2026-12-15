@@ -24,7 +24,7 @@ import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.project.LvcProjectPaths;
 import me.arnavpmr.lvc.semantic.LvcProjectCreationResult;
 import me.arnavpmr.lvc.semantic.LvcSemanticProjectOperations;
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 
 import fi.dy.masa.litematica.schematic.LitematicaSchematic;
 import fi.dy.masa.litematica.selection.AreaSelection;

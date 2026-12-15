@@ -1,6 +1,8 @@
 package me.arnavpmr.lvc.task;
 
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.task.LvcOperationJournal;
+import me.arnavpmr.lvc.mc.world.LvcBlockPositions;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
 import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
 import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
@@ -27,8 +29,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.core.LvcUserActionException;
-import me.arnavpmr.lvc.capture.LvcMinecraftWorldReader;
-import me.arnavpmr.lvc.capture.LvcRetiredCoveragePlan;
+import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
+import me.arnavpmr.lvc.core.capture.LvcRetiredCoveragePlan;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
@@ -36,9 +38,9 @@ import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.core.model.LvcSitePlacement;
 import me.arnavpmr.lvc.semantic.LvcSemanticWorldApplier;
 import me.arnavpmr.lvc.semantic.LvcTrackedBlockEntityPayload;
-import me.arnavpmr.lvc.semantic.LvcTrackedBlockCursor;
+import me.arnavpmr.lvc.core.capture.LvcTrackedBlockCursor;
 import me.arnavpmr.lvc.mc.nbt.LvcCanonicalNbt;
-import me.arnavpmr.lvc.storage.LvcChunkCodec;
+import me.arnavpmr.lvc.core.storage.LvcChunkCodec;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 import me.arnavpmr.lvc.core.storage.LvcRepository;
 import fi.dy.masa.malilib.gui.GuiBase;
@@ -326,10 +328,10 @@ public final class LvcSemanticCheckoutTask
 
                     try
                     {
-                        LvcSemanticWorldApplier.validateRestoreTarget(checkout.world, block.blockPos());
+                        LvcSemanticWorldApplier.validateRestoreTarget(checkout.world, LvcBlockPositions.of(block.worldPos()));
                         blockState = block.blockState();
                         BlockState targetState = LvcSemanticWorldApplier.parseRestoreBlockState(blockState);
-                        BlockState currentState = checkout.world.getBlockState(block.blockPos());
+                        BlockState currentState = checkout.world.getBlockState(LvcBlockPositions.of(block.worldPos()));
 
                         if (!LvcSemanticWorldApplier.isRestoredStateAcceptable(currentState, targetState))
                         {
@@ -338,34 +340,34 @@ public final class LvcSemanticCheckoutTask
                                     label,
                                     "block-state",
                                     chunkKey,
-                                    block.blockPos(),
+                                    LvcBlockPositions.of(block.worldPos()),
                                     blockState,
                                     LvcMinecraftWorldReader.blockStateString(currentState)));
 
                             if (syncStateMismatches)
                             {
-                                stats.addClientSyncPosition(block.blockPos());
+                                stats.addClientSyncPosition(LvcBlockPositions.of(block.worldPos()));
                             }
 
                             dirtyChunk = true;
                         }
-                        else if (detectBlockEntityOnlyChanges && !LvcTrackedBlockEntityPayload.matches(checkout.world, block.blockPos(), blockEntityBytes))
+                        else if (detectBlockEntityOnlyChanges && !LvcTrackedBlockEntityPayload.matches(checkout.world, LvcBlockPositions.of(block.worldPos()), blockEntityBytes))
                         {
                             stats.blockEntityMismatches++;
                             stats.addSample(new PreflightMismatchSample(
                                     label,
                                     "block-entity",
                                     chunkKey,
-                                    block.blockPos(),
+                                    LvcBlockPositions.of(block.worldPos()),
                                     LvcTrackedBlockEntityPayload.describeStored(blockEntityBytes),
-                                    LvcTrackedBlockEntityPayload.describeWorld(checkout.world, block.blockPos())));
+                                    LvcTrackedBlockEntityPayload.describeWorld(checkout.world, LvcBlockPositions.of(block.worldPos()))));
                             dirtyChunk = true;
                         }
                     }
                     catch (Exception e)
                     {
                         throw LvcSemanticWorldApplier.withPositionContext("checkout preflight " + label,
-                                coordinate, block.maskIndex(), block.trackedOrdinal(), block.projectPos(), block.blockPos(),
+                                coordinate, block.maskIndex(), block.trackedOrdinal(), block.projectPos(), LvcBlockPositions.of(block.worldPos()),
                                 blockState, blockEntityBytes, e);
                     }
                 }

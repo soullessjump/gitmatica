@@ -1,4 +1,4 @@
-package me.arnavpmr.lvc.capture;
+package me.arnavpmr.lvc.core.capture;
 
 import java.io.IOException;
 import java.util.BitSet;
@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.storage.LvcTrackedInventoryReader;
 
 public interface LvcWorldReader
 {
@@ -14,6 +15,8 @@ public interface LvcWorldReader
     {
         return true;
     }
+
+    LvcTrackedInventoryReader trackedInventoryReader();
 
     String blockStateAt(LvcIntPosition worldPos) throws IOException;
 

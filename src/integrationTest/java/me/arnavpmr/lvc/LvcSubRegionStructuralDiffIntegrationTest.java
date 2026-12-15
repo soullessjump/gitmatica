@@ -16,7 +16,7 @@ import me.arnavpmr.lvc.diff.LvcSubRegionStructuralDiff.BoundsStatus;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
-import me.arnavpmr.lvc.storage.LvcChunkCodec;
+import me.arnavpmr.lvc.core.storage.LvcChunkCodec;
 
 final class LvcSubRegionStructuralDiffIntegrationTest
 {

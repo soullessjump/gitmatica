@@ -1,6 +1,8 @@
 package me.arnavpmr.lvc.task;
 
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.task.LvcOperationJournal;
+import me.arnavpmr.lvc.mc.nbt.LvcMinecraftTrackedInventoryReader;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.semantic.LvcSemanticScanResult;
 import me.arnavpmr.lvc.semantic.LvcSemanticScanMismatch;
 import java.nio.file.Path;
@@ -13,14 +15,14 @@ import net.minecraft.world.level.Level;
 import org.eclipse.jgit.revwalk.RevCommit;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.core.LvcPlayerIdentity;
-import me.arnavpmr.lvc.capture.LvcCaptureEngine;
-import me.arnavpmr.lvc.capture.LvcCaptureSession;
-import me.arnavpmr.lvc.capture.LvcMinecraftWorldReader;
-import me.arnavpmr.lvc.capture.LvcSiteWorkPlan;
+import me.arnavpmr.lvc.core.capture.LvcCaptureEngine;
+import me.arnavpmr.lvc.core.capture.LvcCaptureSession;
+import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
+import me.arnavpmr.lvc.core.capture.LvcSiteWorkPlan;
 import me.arnavpmr.lvc.core.model.LvcManifest;
-import me.arnavpmr.lvc.storage.LvcChunkCodec;
+import me.arnavpmr.lvc.core.storage.LvcChunkCodec;
 import me.arnavpmr.lvc.core.storage.LvcChunkStagingStore;
-import me.arnavpmr.lvc.world.LvcWorldBackend;
+import me.arnavpmr.lvc.litematica.world.LvcWorldBackend;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.util.StringUtils;
 import me.arnavpmr.lvc.core.task.LvcOperationHandle;
@@ -130,7 +132,8 @@ public final class LvcSemanticCommitTask extends LvcChunkedTaskBase<LvcSemanticC
                 this.logSaveVersionMismatchSamples(this.captureResult);
 
                 if (LvcSemanticRepository.saveVersionHasNoCommitChanges(
-                        this.repositoryDirectory, this.captureSite(), this.captureResult.trackedHashes()))
+                        this.repositoryDirectory, this.captureSite(), this.captureResult.trackedHashes(),
+                        LvcMinecraftTrackedInventoryReader.INSTANCE))
                 {
                     this.phase = Phase.DONE;
                     return true;
@@ -311,7 +314,7 @@ public final class LvcSemanticCommitTask extends LvcChunkedTaskBase<LvcSemanticC
     {
         LvcSemanticTaskContext.ActiveProject currentProject = Objects.requireNonNull(this.project, "project");
         Map<String, String> expectedTrackedHashes = LvcSemanticRepository.computeTrackedHashesFromFullObjects(
-                this.repositoryDirectory, this.captureSite());
+                this.repositoryDirectory, this.captureSite(), LvcMinecraftTrackedInventoryReader.INSTANCE);
         LvcSemanticScanResult scanResult = LvcSemanticScanResult.compare(
                 currentProject.siteId(), expectedTrackedHashes, capture);
 

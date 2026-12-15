@@ -10,7 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import me.arnavpmr.lvc.core.LvcPlayerIdentity;
-import me.arnavpmr.lvc.capture.LvcMinecraftWorldReader;
+import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
 import me.arnavpmr.lvc.importer.LvcLitematicImportException;
 import me.arnavpmr.lvc.importer.LvcLitematicImportSource;
 import me.arnavpmr.lvc.importer.LvcLitematicProjectImport;
@@ -18,7 +18,7 @@ import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
 import me.arnavpmr.lvc.project.LvcProjectPaths;
 import me.arnavpmr.lvc.project.LvcProjectSelectionStorage;
 import me.arnavpmr.lvc.semantic.LvcProjectCreationResult;
-import me.arnavpmr.lvc.world.LvcWorldAccess;
+import me.arnavpmr.lvc.mc.world.LvcWorldAccess;
 
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.schematic.LitematicaSchematic;

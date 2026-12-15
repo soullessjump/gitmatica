@@ -19,7 +19,7 @@ import me.arnavpmr.lvc.overlay.LvcSubRegionStructuralDiffRegistry;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayRevision;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
 import me.arnavpmr.lvc.core.storage.LvcRepository;
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 
 /** Restores runtime-only structural diff state for a persisted placement. */

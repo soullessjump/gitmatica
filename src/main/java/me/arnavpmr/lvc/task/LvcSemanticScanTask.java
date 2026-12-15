@@ -1,6 +1,8 @@
 package me.arnavpmr.lvc.task;
 
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.mc.world.LvcBlockPositions;
+import me.arnavpmr.lvc.mc.nbt.LvcMinecraftTrackedInventoryReader;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.semantic.LvcSemanticScanResult;
 import me.arnavpmr.lvc.semantic.LvcSemanticScanMismatch;
 import java.nio.file.Path;
@@ -11,10 +13,10 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
-import me.arnavpmr.lvc.capture.LvcCaptureEngine;
-import me.arnavpmr.lvc.capture.LvcCaptureSession;
-import me.arnavpmr.lvc.capture.LvcSiteWorkPlan;
-import me.arnavpmr.lvc.world.LvcWorldBackend;
+import me.arnavpmr.lvc.core.capture.LvcCaptureEngine;
+import me.arnavpmr.lvc.core.capture.LvcCaptureSession;
+import me.arnavpmr.lvc.core.capture.LvcSiteWorkPlan;
+import me.arnavpmr.lvc.litematica.world.LvcWorldBackend;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.util.StringUtils;
 import me.arnavpmr.lvc.core.task.LvcOperationHandle;
@@ -108,7 +110,8 @@ public final class LvcSemanticScanTask extends LvcChunkedTaskBase<LvcSemanticSca
         LvcCaptureEngine.Result scanResult = currentSession.result();
         this.scanResult = scanResult;
         Map<String, String> expectedTrackedHashes = LvcSemanticRepository.computeTrackedHashesFromFullObjects(
-                this.repositoryDirectory, currentProject.site(), this.requireBackend().capturesBlockEntities());
+                this.repositoryDirectory, currentProject.site(), LvcMinecraftTrackedInventoryReader.INSTANCE,
+                this.requireBackend().capturesBlockEntities());
         this.result = LvcSemanticScanResult.compare(
                 currentProject.siteId(),
                 expectedTrackedHashes,
@@ -162,7 +165,7 @@ public final class LvcSemanticScanTask extends LvcChunkedTaskBase<LvcSemanticSca
 
     public List<BlockPos> furnaceXpCleanupCandidates()
     {
-        return this.requireSession().furnaceXpCleanupCandidates();
+        return LvcBlockPositions.of(this.requireSession().furnaceXpCleanupCandidates());
     }
 
     @Override

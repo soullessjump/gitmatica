@@ -1,6 +1,7 @@
 package me.arnavpmr.lvc.semantic;
 
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.mc.nbt.LvcMinecraftTrackedInventoryReader;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
 import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
 import me.arnavpmr.lvc.project.LvcProjectSelectionStorage;
@@ -23,22 +24,22 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
-import me.arnavpmr.lvc.capture.LvcCaptureEngine;
+import me.arnavpmr.lvc.core.capture.LvcCaptureEngine;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
-import me.arnavpmr.lvc.storage.LvcChunkCodec;
+import me.arnavpmr.lvc.core.storage.LvcChunkCodec;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.core.model.LvcSitePlacement;
-import me.arnavpmr.lvc.capture.LvcMinecraftWorldReader;
+import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
 import me.arnavpmr.lvc.core.LvcPlayerIdentity;
 import me.arnavpmr.lvc.core.LvcUserActionException;
 import me.arnavpmr.lvc.project.LvcProjectPositions;
 import me.arnavpmr.lvc.task.LvcAuthoritativeClientSyncTask;
 import me.arnavpmr.lvc.task.LvcSemanticRestoreEngine;
 import me.arnavpmr.lvc.task.LvcSemanticScanMismatchSampler;
-import me.arnavpmr.lvc.world.LvcWorldAccess;
-import me.arnavpmr.lvc.world.LvcWorldBackend;
+import me.arnavpmr.lvc.mc.world.LvcWorldAccess;
+import me.arnavpmr.lvc.litematica.world.LvcWorldBackend;
 import me.arnavpmr.lvc.util.LvcLitematicExportFiles;
 import fi.dy.masa.litematica.schematic.LitematicaSchematic;
 import fi.dy.masa.litematica.selection.AreaSelection;
@@ -169,7 +170,7 @@ public final class LvcSemanticProjectOperations
             LvcCaptureEngine.Result scan = LvcCaptureEngine.scanSite(site, placement,
                     backend.createReader(authoritativeWorld));
             Map<String, String> expectedTrackedHashes = LvcSemanticRepository.computeTrackedHashesFromFullObjects(
-                    repositoryDirectory, site, backend.capturesBlockEntities());
+                    repositoryDirectory, site, LvcMinecraftTrackedInventoryReader.INSTANCE, backend.capturesBlockEntities());
             return LvcSemanticScanResult.compare(siteId, expectedTrackedHashes, scan);
         });
     }
@@ -299,7 +300,8 @@ public final class LvcSemanticProjectOperations
         return LvcWorldAccess.runOnSemanticCaptureWorld(restoreWorld, authoritativeWorld ->
         {
             LvcCaptureEngine.Result scan = LvcCaptureEngine.scanSite(project.site(), project.placement(), new LvcMinecraftWorldReader(authoritativeWorld));
-            Map<String, String> expectedTrackedHashes = LvcSemanticRepository.computeTrackedHashesFromFullObjects(repositoryDirectory, project.site());
+            Map<String, String> expectedTrackedHashes = LvcSemanticRepository.computeTrackedHashesFromFullObjects(repositoryDirectory, project.site(),
+                    LvcMinecraftTrackedInventoryReader.INSTANCE);
             LvcSemanticScanResult result = LvcSemanticScanResult.compare(project.siteId(), expectedTrackedHashes, scan);
 
             if (!result.clean() && result.unknownChunks() == 0)

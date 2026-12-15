@@ -1,4 +1,4 @@
-package me.arnavpmr.lvc.capture;
+package me.arnavpmr.lvc.core.capture;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -9,12 +9,10 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
-import net.minecraft.core.BlockPos;
 import me.arnavpmr.lvc.core.LvcUserActionException;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
-import me.arnavpmr.lvc.semantic.LvcTrackedBlockCursor;
-import me.arnavpmr.lvc.storage.LvcChunkCodec;
+import me.arnavpmr.lvc.core.storage.LvcChunkCodec;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 
 public final class LvcCaptureSession
@@ -28,7 +26,7 @@ public final class LvcCaptureSession
     private final Map<String, String> fullHashes = new TreeMap<>();
     private final Map<String, String> trackedHashes = new TreeMap<>();
     private final Set<String> unknownChunks = new TreeSet<>();
-    private final List<BlockPos> furnaceXpCleanupCandidates = new ArrayList<>();
+    private final List<LvcIntPosition> furnaceXpCleanupCandidates = new ArrayList<>();
     private int nextChunkIndex;
     private long fullHashContentBytes;
     private long storedObjectBytes;
@@ -93,7 +91,7 @@ public final class LvcCaptureSession
         return this.blockEntityRecords;
     }
 
-    public List<BlockPos> furnaceXpCleanupCandidates()
+    public List<LvcIntPosition> furnaceXpCleanupCandidates()
     {
         return List.copyOf(this.furnaceXpCleanupCandidates);
     }
@@ -172,7 +170,7 @@ public final class LvcCaptureSession
 
             if (this.collectFurnaceXpCleanupCandidates && isFurnaceLikeBlockState(blockState))
             {
-                this.furnaceXpCleanupCandidates.add(tracked.blockPos());
+                this.furnaceXpCleanupCandidates.add(worldPos);
             }
 
             this.blockEntityReadAttempts++;
@@ -206,7 +204,7 @@ public final class LvcCaptureSession
                 blockEntities,
                 entities
         );
-        String trackedHash = LvcChunkStore.objectId(LvcChunkCodec.encodeTrackedContent(chunk));
+        String trackedHash = LvcChunkStore.objectId(LvcChunkCodec.encodeTrackedContent(chunk, this.worldReader.trackedInventoryReader()));
         this.trackedHashes.put(chunkKey, trackedHash);
 
         if (this.computeFullHashes)

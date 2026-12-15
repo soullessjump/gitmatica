@@ -1,4 +1,4 @@
-package me.arnavpmr.lvc.storage;
+package me.arnavpmr.lvc.core.storage;
 
 import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
 import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
@@ -16,17 +16,12 @@ import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
-import me.arnavpmr.lvc.capture.LvcCaptureEngine;
-import me.arnavpmr.lvc.capture.LvcWorldReader;
+import me.arnavpmr.lvc.core.capture.LvcCaptureEngine;
+import me.arnavpmr.lvc.core.capture.LvcWorldReader;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.core.model.LvcSitePlacement;
 import me.arnavpmr.lvc.core.LvcPlayerIdentity;
-import me.arnavpmr.lvc.core.storage.LvcChunkStore;
-import me.arnavpmr.lvc.core.storage.LvcHashIndexCodec;
-import me.arnavpmr.lvc.core.storage.LvcManifestJsonCodec;
-import me.arnavpmr.lvc.core.storage.LvcRepository;
-import me.arnavpmr.lvc.core.storage.LvcSemanticObjectPruner;
 
 public final class LvcSemanticRepository
 {
@@ -135,7 +130,8 @@ public final class LvcSemanticRepository
         LvcManifest.Site site = manifest.site(siteId);
         LvcCaptureEngine.Result scan = LvcCaptureEngine.scanSite(site, placement, worldReader);
 
-        if (scan.unknownChunks().isEmpty() && saveVersionHasNoCommitChanges(repositoryDirectory, site, scan.trackedHashes()))
+        if (scan.unknownChunks().isEmpty() && saveVersionHasNoCommitChanges(repositoryDirectory, site, scan.trackedHashes(),
+                worldReader.trackedInventoryReader()))
         {
             return new CommitResult(manifest, null);
         }
@@ -319,14 +315,18 @@ public final class LvcSemanticRepository
         return new LvcManifest(manifest.format(), manifest.name(), manifest.content(), sites).validate();
     }
 
-    public static Map<String, String> computeTrackedHashesFromFullObjects(Path repositoryDirectory, LvcManifest.Site site) throws IOException
+    public static Map<String, String> computeTrackedHashesFromFullObjects(Path repositoryDirectory, LvcManifest.Site site,
+                                                                          LvcTrackedInventoryReader inventoryReader)
+            throws IOException
     {
-        return computeTrackedHashesFromFullObjects(repositoryDirectory, site, true);
+        return computeTrackedHashesFromFullObjects(repositoryDirectory, site, inventoryReader, true);
     }
 
     public static Map<String, String> computeTrackedHashesFromFullObjects(Path repositoryDirectory, LvcManifest.Site site,
+                                                                          LvcTrackedInventoryReader inventoryReader,
                                                                           boolean includeBlockEntities) throws IOException
     {
+        Objects.requireNonNull(inventoryReader, "inventoryReader");
         Objects.requireNonNull(repositoryDirectory, "repositoryDirectory");
         Objects.requireNonNull(site, "site");
         Map<String, String> trackedHashes = new java.util.TreeMap<>();
@@ -340,7 +340,7 @@ public final class LvcSemanticRepository
             {
                 LvcChunk chunk = LvcChunkCodec.decode(LvcChunkStore.readObject(repositoryDirectory, entry.getValue()));
                 byte[] trackedContent = includeBlockEntities ?
-                        LvcChunkCodec.encodeTrackedContent(chunk) :
+                        LvcChunkCodec.encodeTrackedContent(chunk, inventoryReader) :
                         LvcChunkCodec.encodeTrackedBlockStateContent(chunk);
                 trackedHash = LvcChunkStore.objectId(trackedContent);
                 trackedHashesByFullObjectId.put(entry.getValue(), trackedHash);
@@ -375,14 +375,15 @@ public final class LvcSemanticRepository
     }
 
     public static boolean saveVersionHasNoCommitChanges(Path repositoryDirectory, LvcManifest.Site site,
-                                                        Map<String, String> capturedTrackedHashes)
+                                                        Map<String, String> capturedTrackedHashes,
+                                                        LvcTrackedInventoryReader inventoryReader)
             throws IOException, GitAPIException
     {
         Objects.requireNonNull(repositoryDirectory, "repositoryDirectory");
         Objects.requireNonNull(site, "site");
         Objects.requireNonNull(capturedTrackedHashes, "capturedTrackedHashes");
 
-        Map<String, String> expectedTrackedHashes = computeTrackedHashesFromFullObjects(repositoryDirectory, site);
+        Map<String, String> expectedTrackedHashes = computeTrackedHashesFromFullObjects(repositoryDirectory, site, inventoryReader);
         boolean trackedMatches = Objects.equals(expectedTrackedHashes, capturedTrackedHashes);
         boolean hasGitChanges = LvcGitBranchOps.hasUncommittedChanges(repositoryDirectory);
 

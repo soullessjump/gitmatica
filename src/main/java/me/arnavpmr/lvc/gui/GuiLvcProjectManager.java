@@ -2,7 +2,7 @@ package me.arnavpmr.lvc.gui;
 
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlay;
 import me.arnavpmr.lvc.core.git.LvcGitRemoteOps;
-import me.arnavpmr.lvc.git.LvcGitHistoryOps;
+import me.arnavpmr.lvc.core.git.LvcGitHistoryOps;
 import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
 import me.arnavpmr.lvc.core.git.LvcCommitGraph;
 import me.arnavpmr.lvc.core.git.LvcCommitInfo;

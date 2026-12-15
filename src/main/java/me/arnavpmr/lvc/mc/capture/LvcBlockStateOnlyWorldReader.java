@@ -1,5 +1,8 @@
-package me.arnavpmr.lvc.capture;
+package me.arnavpmr.lvc.mc.capture;
 
+import me.arnavpmr.lvc.mc.nbt.LvcMinecraftTrackedInventoryReader;
+import me.arnavpmr.lvc.core.storage.LvcTrackedInventoryReader;
+import me.arnavpmr.lvc.core.capture.LvcWorldReader;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -17,6 +20,12 @@ public final class LvcBlockStateOnlyWorldReader implements LvcWorldReader
     public LvcBlockStateOnlyWorldReader(Level world)
     {
         this.world = Objects.requireNonNull(world, "world");
+    }
+
+    @Override
+    public LvcTrackedInventoryReader trackedInventoryReader()
+    {
+        return LvcMinecraftTrackedInventoryReader.INSTANCE;
     }
 
     @Override

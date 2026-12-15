@@ -1,14 +1,14 @@
-package me.arnavpmr.lvc.world;
+package me.arnavpmr.lvc.litematica.world;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.data.EntityDataManager;
-import me.arnavpmr.lvc.capture.LvcBlockStateOnlyWorldReader;
-import me.arnavpmr.lvc.capture.LvcMinecraftWorldReader;
-import me.arnavpmr.lvc.capture.LvcServuxWorldReader;
-import me.arnavpmr.lvc.capture.LvcWorldReader;
+import me.arnavpmr.lvc.mc.capture.LvcBlockStateOnlyWorldReader;
+import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
+import me.arnavpmr.lvc.litematica.capture.LvcServuxWorldReader;
+import me.arnavpmr.lvc.core.capture.LvcWorldReader;
 
 public enum LvcWorldBackend
 {

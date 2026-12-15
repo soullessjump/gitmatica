@@ -1,7 +1,7 @@
 package me.arnavpmr.lvc;
 
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
-import me.arnavpmr.lvc.git.LvcBranchMergeOps;
+import me.arnavpmr.lvc.mc.git.LvcMinecraftBranchMerge;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
 import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
 import me.arnavpmr.lvc.core.git.LvcBranchMergeResult;
@@ -28,7 +28,7 @@ import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 import me.arnavpmr.lvc.core.storage.LvcRepository;
-import me.arnavpmr.lvc.task.LvcOperationJournal;
+import me.arnavpmr.lvc.core.task.LvcOperationJournal;
 
 final class LvcMergeIntegrationTest
 {
@@ -61,7 +61,7 @@ final class LvcMergeIntegrationTest
 
         LvcGitBranchOps.checkoutBranchToWorkingTree(repo.path(), LvcGitBranchOps.DEFAULT_BRANCH);
 
-        LvcBranchMergeResult result = LvcBranchMergeOps.mergeBranch(repo.path(), branchName, player("FastForwardMerger"));
+        LvcBranchMergeResult result = LvcMinecraftBranchMerge.mergeBranch(repo.path(), branchName, player("FastForwardMerger"));
 
         IntegrationTestSupport.assertEquals(LvcBranchMergeStatus.FAST_FORWARD, result.status(), "merge should fast-forward when current branch is an ancestor");
         IntegrationTestSupport.assertEquals(featureCommit.commit().getName(), result.commitId(), "fast-forward result commit");
@@ -93,7 +93,7 @@ final class LvcMergeIntegrationTest
         LvcSemanticRepository.CommitResult mainCommit = commitCurrent(repoDir, reader, "MergeMain", "main changes first block");
         String mainObject = mainCommit.manifest().site("main").fullHashes().get("0,0,0");
 
-        LvcBranchMergeResult result = LvcBranchMergeOps.mergeBranch(repoDir, branchName, player("SemanticMerger"));
+        LvcBranchMergeResult result = LvcMinecraftBranchMerge.mergeBranch(repoDir, branchName, player("SemanticMerger"));
 
         IntegrationTestSupport.assertEquals(LvcBranchMergeStatus.MERGED, result.status(), "diverged branches should create a merge commit");
         IntegrationTestSupport.assertEquals(1, result.mergedChunks(), "different block edits in the same LVC chunk should merge semantically");
@@ -138,7 +138,7 @@ final class LvcMergeIntegrationTest
 
         try
         {
-            LvcBranchMergeOps.mergeBranch(repoDir, branchName, player("ConflictMerger"));
+            LvcMinecraftBranchMerge.mergeBranch(repoDir, branchName, player("ConflictMerger"));
             throw new AssertionError("merge should be canceled when the same tracked block changed differently");
         }
         catch (LvcMergeConflictException expected)
@@ -173,7 +173,7 @@ final class LvcMergeIntegrationTest
 
         try
         {
-            LvcBranchMergeOps.mergeBranch(repoDir, branchName, player("InventoryConflictMerger"));
+            LvcMinecraftBranchMerge.mergeBranch(repoDir, branchName, player("InventoryConflictMerger"));
             throw new AssertionError("merge should be canceled when the same inventory changed differently");
         }
         catch (LvcMergeConflictException expected)
@@ -210,7 +210,7 @@ final class LvcMergeIntegrationTest
             reader.setBlock(new LvcIntPosition(1, 0, 0), "minecraft:stone");
             LvcSemanticRepository.CommitResult mainCommit = commitCurrent(repoDir, reader, "ResolveMain" + resolution, "main changes conflicting block");
 
-            LvcBranchMergeResult result = LvcBranchMergeOps.mergeBranch(repoDir, branchName, player("ResolveMerger" + resolution), resolution);
+            LvcBranchMergeResult result = LvcMinecraftBranchMerge.mergeBranch(repoDir, branchName, player("ResolveMerger" + resolution), resolution);
 
             IntegrationTestSupport.assertEquals(LvcBranchMergeStatus.MERGED, result.status(), "resolved conflict should create a merge commit");
 
@@ -245,7 +245,7 @@ final class LvcMergeIntegrationTest
         renameRegionInWorkingManifest(repoDir, "Left", "Current Left");
         commitCurrent(repoDir, reader, "RegionRenameMain", "rename left");
 
-        LvcBranchMergeResult result = LvcBranchMergeOps.mergeBranch(
+        LvcBranchMergeResult result = LvcMinecraftBranchMerge.mergeBranch(
                 repoDir, branchName, player("RegionRenameMerger"));
         List<String> names = LvcSemanticRepository.readManifest(repoDir).site("main").regions().stream()
                 .map(LvcManifest.Region::name)
@@ -272,7 +272,7 @@ final class LvcMergeIntegrationTest
         moveRegionInWorkingManifest(repoDir, "Left", List.of(10, 0, 0));
         commitCurrent(repoDir, reader, "RegionBoundsMain", "move left");
 
-        LvcBranchMergeResult result = LvcBranchMergeOps.mergeBranch(
+        LvcBranchMergeResult result = LvcMinecraftBranchMerge.mergeBranch(
                 repoDir, branchName, player("RegionBoundsMerger"));
         List<LvcManifest.Region> regions = LvcSemanticRepository.readManifest(repoDir)
                 .site("main")
@@ -302,7 +302,7 @@ final class LvcMergeIntegrationTest
         reader.setBlock(new LvcIntPosition(0, 0, 0), "minecraft:dirt");
         commitCurrent(repoDir, reader, "ExpandedRegionMain", "change original block");
 
-        LvcBranchMergeResult result = LvcBranchMergeOps.mergeBranch(
+        LvcBranchMergeResult result = LvcMinecraftBranchMerge.mergeBranch(
                 repoDir, branchName, player("ExpandedRegionMerger"));
         LvcManifest.Site mergedSite = LvcSemanticRepository.readManifest(repoDir).site("main");
         LvcChunk mergedChunk = readOnlyChunk(repoDir);
@@ -337,7 +337,7 @@ final class LvcMergeIntegrationTest
 
         try
         {
-            LvcBranchMergeOps.mergeBranch(repoDir, branchName, player("RegionBoundsConflictMerger"));
+            LvcMinecraftBranchMerge.mergeBranch(repoDir, branchName, player("RegionBoundsConflictMerger"));
             throw new AssertionError("different bounds changes to the same sub-region should conflict");
         }
         catch (LvcMergeConflictException expected)
@@ -369,7 +369,7 @@ final class LvcMergeIntegrationTest
         reader.setBlock(new LvcIntPosition(0, 0, 0), "minecraft:dirt");
         commitCurrent(repoDir, reader, "StructuralChoiceMain", "expand line to three and change first block");
 
-        LvcBranchMergeOps.mergeBranch(
+        LvcMinecraftBranchMerge.mergeBranch(
                 repoDir,
                 branchName,
                 player("StructuralChoiceMerger"),
@@ -406,7 +406,7 @@ final class LvcMergeIntegrationTest
         reader.setBlock(new LvcIntPosition(1, 0, 0), "minecraft:diamond_block");
         commitCurrent(repoDir, reader, "AllConflictMain", "current changes both regions");
 
-        LvcBranchMergeOps.mergeBranch(repoDir, branchName, player("AllConflictMerger"),
+        LvcMinecraftBranchMerge.mergeBranch(repoDir, branchName, player("AllConflictMerger"),
                 LvcBranchMergeConflictResolution.INCOMING);
         LvcChunk mergedChunk = readOnlyChunk(repoDir);
 
@@ -436,7 +436,7 @@ final class LvcMergeIntegrationTest
         reader.setBlock(new LvcIntPosition(0, 0, 0), "minecraft:dirt");
         commitCurrent(repoDir, reader, "OriginMain", "change tracked block");
 
-        LvcBranchMergeResult result = LvcBranchMergeOps.mergeBranch(
+        LvcBranchMergeResult result = LvcMinecraftBranchMerge.mergeBranch(
                 repoDir, branchName, player("OriginMerger"));
         LvcManifest merged = LvcSemanticRepository.readManifest(repoDir);
 
@@ -475,7 +475,7 @@ final class LvcMergeIntegrationTest
 
         try
         {
-            LvcBranchMergeOps.mergeBranch(
+            LvcMinecraftBranchMerge.mergeBranch(
                     repoDir, branchName, player("OriginConflictMerger"));
             throw new AssertionError(
                     "different manual-origin changes should conflict");

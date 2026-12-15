@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import net.minecraft.nbt.CompoundTag;
 
 import fi.dy.masa.litematica.network.ServuxLitematicaHandler;
-import me.arnavpmr.lvc.capture.LvcServuxBulkEntityCache;
+import me.arnavpmr.lvc.mc.capture.LvcServuxBulkEntityCache;
 
 @Mixin(ServuxLitematicaHandler.class)
 abstract class MixinServuxLitematicaHandler

@@ -1,10 +1,8 @@
 # Packages written before the layers existed. Only remove lines; never add one (doc/agent/16-layers.md).
 me.arnavpmr.lvc
-me.arnavpmr.lvc.capture
 me.arnavpmr.lvc.config
 me.arnavpmr.lvc.diff
 me.arnavpmr.lvc.export
-me.arnavpmr.lvc.git
 me.arnavpmr.lvc.gui
 me.arnavpmr.lvc.gui.widgets
 me.arnavpmr.lvc.importer
@@ -18,7 +16,5 @@ me.arnavpmr.lvc.integration.modmenu
 me.arnavpmr.lvc.overlay
 me.arnavpmr.lvc.project
 me.arnavpmr.lvc.semantic
-me.arnavpmr.lvc.storage
 me.arnavpmr.lvc.task
 me.arnavpmr.lvc.util
-me.arnavpmr.lvc.world

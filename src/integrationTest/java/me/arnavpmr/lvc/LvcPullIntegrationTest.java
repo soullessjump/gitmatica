@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc;
 
+import me.arnavpmr.lvc.mc.git.LvcMinecraftBranchMerge;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.placementAt;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.player;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.twoBlockSite;
@@ -12,7 +13,6 @@ import org.eclipse.jgit.api.ResetCommand;
 import org.eclipse.jgit.lib.Constants;
 import org.eclipse.jgit.revwalk.RevCommit;
 import org.eclipse.jgit.revwalk.RevWalk;
-import me.arnavpmr.lvc.git.LvcBranchMergeOps;
 import me.arnavpmr.lvc.core.git.LvcBranchMergeResult;
 import me.arnavpmr.lvc.core.git.LvcBranchMergeStatus;
 import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
@@ -20,7 +20,7 @@ import me.arnavpmr.lvc.core.git.LvcGitRemoteOps;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.storage.LvcRepository;
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 
 final class LvcPullIntegrationTest
 {
@@ -45,7 +45,7 @@ final class LvcPullIntegrationTest
         resetHard(repo.path(), repo.first().commit());
 
         String tracking = LvcGitRemoteOps.fetchCurrentBranch(repo.path());
-        LvcBranchMergeResult result = LvcBranchMergeOps.mergeBranch(repo.path(), tracking, player("PullFastForward"));
+        LvcBranchMergeResult result = LvcMinecraftBranchMerge.mergeBranch(repo.path(), tracking, player("PullFastForward"));
 
         IntegrationTestSupport.assertEquals(TRACKING_BRANCH, tracking, "fetch should name the remote-tracking branch");
         IntegrationTestSupport.assertEquals(LvcBranchMergeStatus.FAST_FORWARD, result.status(), "pull should fast-forward when only the remote moved");
@@ -68,7 +68,7 @@ final class LvcPullIntegrationTest
         LvcSemanticRepository.CommitResult localCommit = commitCurrent(repoDir, reader, "PullLocal", "local changes first block");
 
         String tracking = LvcGitRemoteOps.fetchCurrentBranch(repoDir);
-        LvcBranchMergeResult result = LvcBranchMergeOps.mergeBranch(repoDir, tracking, player("PullMerger"));
+        LvcBranchMergeResult result = LvcMinecraftBranchMerge.mergeBranch(repoDir, tracking, player("PullMerger"));
 
         IntegrationTestSupport.assertEquals(LvcBranchMergeStatus.MERGED, result.status(), "pull should merge diverged histories");
         assertMergeRestoreJournal(repoDir, result.commitId(), LvcGitBranchOps.DEFAULT_BRANCH, tracking, localCommit.commit().getName());
@@ -93,7 +93,7 @@ final class LvcPullIntegrationTest
         pushToNewRemote(repo.path());
 
         String tracking = LvcGitRemoteOps.fetchCurrentBranch(repo.path());
-        LvcBranchMergeResult result = LvcBranchMergeOps.mergeBranch(repo.path(), tracking, player("PullUpToDate"));
+        LvcBranchMergeResult result = LvcMinecraftBranchMerge.mergeBranch(repo.path(), tracking, player("PullUpToDate"));
 
         IntegrationTestSupport.assertEquals(LvcBranchMergeStatus.UP_TO_DATE, result.status(), "pull right after push should be up to date");
         IntegrationTestSupport.assertEquals(repo.second().commit().getId(), LvcRepository.resolveHead(repo.path()), "up-to-date pull should not move HEAD");
