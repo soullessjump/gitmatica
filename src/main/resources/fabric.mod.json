@@ -28,7 +28,8 @@
     ]
   },
   "mixins": [
-    "gitmatica.mixins.json"
+    "gitmatica-mc.mixins.json",
+    "gitmatica-litematica.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=${fabric_loader_version}",
