@@ -179,6 +179,20 @@ public final class LvcEntityNbt
         return LvcCanonicalNbt.encodeUnnamed(tag);
     }
 
+    @Nullable
+    public static byte[] canonicalFromSchematicRegion(CompoundTag regionTag, LvcIntPosition regionPosition) throws IOException
+    {
+        if (!regionTag.contains("id") || !regionTag.contains("Pos"))
+        {
+            return null;
+        }
+
+        CompoundTag tag = regionTag.copy();
+        stripRuntimeEntityFields(tag);
+        offsetEntityTree(tag, regionPosition.x(), regionPosition.y(), regionPosition.z());
+        return LvcCanonicalNbt.encodeUnnamed(tag);
+    }
+
     public static CompoundTag materializeForWorld(byte[] canonicalNbt, LvcIntPosition origin) throws IOException
     {
         CompoundTag tag = LvcCanonicalNbt.decodeUnnamedCompound(canonicalNbt);

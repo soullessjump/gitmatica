@@ -16,6 +16,7 @@ import fi.dy.masa.malilib.gui.widgets.WidgetListEntryBase;
 import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.util.StringUtils;
 import me.arnavpmr.lvc.gui.GitmaticaIcons;
+import me.arnavpmr.lvc.gui.LvcImportProjectAction;
 import me.arnavpmr.lvc.gui.LvcSchematicPlacementRowActions;
 
 @Mixin(WidgetSchematicEntry.class)
@@ -50,6 +51,12 @@ abstract class MixinWidgetSchematicEntry extends WidgetListEntryBase<LitematicaS
     {
         if (!LvcSchematicPlacementRowActions.isLvcTrackingOverlay(schematic))
         {
+            this.buttonsStartX -= this.gitmatica$addButton(
+                    this.buttonsStartX,
+                    y + 1,
+                    "gitmatica.gui.button.loaded_schematics.lvc_create_project",
+                    () -> LvcImportProjectAction.promptFromLoadedSchematic(
+                            this.schematic, fi.dy.masa.malilib.util.GuiUtils.getCurrentScreen()));
             return;
         }
 

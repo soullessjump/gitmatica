@@ -81,6 +81,7 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
         {
             return new ButtonListener.Type[] {
                     ButtonListener.Type.CLONE_PROJECT,
+                    ButtonListener.Type.IMPORT_LITEMATIC,
                     ButtonListener.Type.OPEN_PROJECT,
                     ButtonListener.Type.DELETE_PROJECT,
                     ButtonListener.Type.LITEMATICA_MENU
@@ -89,6 +90,7 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
 
         return new ButtonListener.Type[] {
                 ButtonListener.Type.CLONE_PROJECT,
+                ButtonListener.Type.IMPORT_LITEMATIC,
                 ButtonListener.Type.LITEMATICA_MENU
         };
     }
@@ -487,6 +489,7 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
             {
                 case CREATE_PROJECT -> this.gui.showNotImplemented("gitmatica.message.lvc_project_manager.create_project_not_implemented");
                 case CLONE_PROJECT -> this.gui.promptCloneProject();
+                case IMPORT_LITEMATIC -> GuiLvcImportLitematic.open(this.gui);
                 case OPEN_PROJECT -> this.gui.openSelectedProject();
                 case DELETE_PROJECT -> this.gui.confirmDeleteSelectedProject();
                 case LITEMATICA_MENU -> GuiBase.openGui(new GuiMainMenu());
@@ -497,6 +500,7 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
         {
             CREATE_PROJECT("gitmatica.gui.button.lvc_project.create_short"),
             CLONE_PROJECT("gitmatica.gui.button.lvc_project.clone"),
+            IMPORT_LITEMATIC("gitmatica.gui.button.lvc_project.import_litematic"),
             OPEN_PROJECT("gitmatica.gui.button.lvc_project.open_project"),
             DELETE_PROJECT("gitmatica.gui.button.lvc_project.delete"),
             LITEMATICA_MENU("gitmatica.gui.button.lvc_project.litematica_menu");

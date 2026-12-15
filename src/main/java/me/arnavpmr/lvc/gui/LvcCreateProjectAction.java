@@ -184,7 +184,7 @@ public final class LvcCreateProjectAction
     }
 
     @Nullable
-    private static String validateProjectName(Path gameRunDirectory, @Nullable String projectName)
+    static String validateProjectName(Path gameRunDirectory, @Nullable String projectName)
     {
         if (projectName == null || projectName.isBlank())
         {

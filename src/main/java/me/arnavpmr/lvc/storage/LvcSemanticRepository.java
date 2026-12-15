@@ -42,6 +42,13 @@ public final class LvcSemanticRepository
                                            LvcSitePlacement placement, LvcWorldReader worldReader,
                                            LvcPlayerIdentity player) throws IOException, GitAPIException
     {
+        return initProject(repositoryDirectory, projectName, site, placement, worldReader, player, INITIAL_COMMIT_MESSAGE);
+    }
+
+    public static CommitResult initProject(Path repositoryDirectory, String projectName, LvcManifest.Site site,
+                                           LvcSitePlacement placement, LvcWorldReader worldReader,
+                                           LvcPlayerIdentity player, String commitMessage) throws IOException, GitAPIException
+    {
         Objects.requireNonNull(repositoryDirectory, "repositoryDirectory");
         Objects.requireNonNull(site, "site");
         Objects.requireNonNull(placement, "placement");
@@ -54,7 +61,7 @@ public final class LvcSemanticRepository
 
         writeVersionedProjectFiles(repositoryDirectory, capturedManifest);
         RevCommit commit = commitSemanticFiles(
-                repositoryDirectory, player, INITIAL_COMMIT_MESSAGE, true);
+                repositoryDirectory, player, commitMessage, true);
 
         if (commit == null)
         {

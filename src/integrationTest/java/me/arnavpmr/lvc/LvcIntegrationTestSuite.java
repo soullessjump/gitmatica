@@ -26,6 +26,7 @@ final class LvcIntegrationTestSuite
         LvcOperationRecoveryIntegrationTest.runAll();
         LvcSemanticStorageIntegrationTest.runAll();
         LvcVersionExportIntegrationTest.runAll();
+        LvcLitematicImportIntegrationTest.runAll();
         LvcGitHubAuthIntegrationTest.runAll();
     }
 }
