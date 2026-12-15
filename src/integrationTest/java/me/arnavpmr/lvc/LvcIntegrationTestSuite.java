@@ -4,6 +4,7 @@ import me.arnavpmr.lvc.diff.LvcSpatialDiffGroupsIntegrationTest;
 import me.arnavpmr.lvc.git.auth.LvcGitHubAuthIntegrationTest;
 import me.arnavpmr.lvc.integration.litematica.selection.LvcEditDraftGuardIntegrationTest;
 import me.arnavpmr.lvc.integration.litematica.selection.LvcTransientSubRegionSelectionIntegrationTest;
+import me.arnavpmr.lvc.integration.litematica.verifier.VerifierInventoryComponentIntegrationTest;
 import fi.dy.masa.litematica.schematic.verifier.LvcVerifierHiddenMismatchIntegrationTest;
 
 final class LvcIntegrationTestSuite
@@ -28,5 +29,6 @@ final class LvcIntegrationTestSuite
         LvcVersionExportIntegrationTest.runAll();
         LvcLitematicImportIntegrationTest.runAll();
         LvcGitHubAuthIntegrationTest.runAll();
+        VerifierInventoryComponentIntegrationTest.runAll();
     }
 }

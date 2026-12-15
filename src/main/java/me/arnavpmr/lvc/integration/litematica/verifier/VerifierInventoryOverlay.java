@@ -360,6 +360,7 @@ public class VerifierInventoryOverlay
             {
                 hash = 31 * hash + System.identityHashCode(stack.getItem());
                 hash = 31 * hash + stack.getCount();
+                hash = 31 * hash + stack.getComponentsPatch().hashCode();
             }
         }
 

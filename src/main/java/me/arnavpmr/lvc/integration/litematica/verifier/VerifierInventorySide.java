@@ -51,12 +51,12 @@ public class VerifierInventorySide
 
     public static VerifierInventorySide ofContainer(Container inventory, InventoryOverlayType type)
     {
-        return new VerifierInventorySide(inventory, type, new CompoundData(), Set.of());
+        return new VerifierInventorySide(copyInventory(inventory), type, new CompoundData(), Set.of());
     }
 
     public static VerifierInventorySide ofContainer(Container inventory, VerifierInventorySide template)
     {
-        return new VerifierInventorySide(inventory, template.type, template.data, template.disabledSlots);
+        return new VerifierInventorySide(copyInventory(inventory), template.type, template.data, template.disabledSlots);
     }
 
     private static Container copyInventory(Container inventory)

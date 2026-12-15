@@ -50,7 +50,7 @@ public class VerifierInventoryPreview
         return side.inventory().getItem(slot);
     }
 
-    private static VerifierInventorySlotDiff classify(ItemStack expectedStack, ItemStack foundStack)
+    static VerifierInventorySlotDiff classify(ItemStack expectedStack, ItemStack foundStack)
     {
         if (expectedStack.isEmpty() && foundStack.isEmpty() == false)
         {
@@ -61,7 +61,8 @@ public class VerifierInventoryPreview
             return VerifierInventorySlotDiff.REMOVED;
         }
         else if (expectedStack.isEmpty() == false &&
-                 (expectedStack.getItem() != foundStack.getItem() || expectedStack.getCount() != foundStack.getCount()))
+                 (expectedStack.getCount() != foundStack.getCount() ||
+                  ItemStack.isSameItemSameComponents(expectedStack, foundStack) == false))
         {
             return VerifierInventorySlotDiff.CHANGED;
         }
