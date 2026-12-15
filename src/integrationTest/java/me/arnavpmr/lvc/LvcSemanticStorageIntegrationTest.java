@@ -9,6 +9,7 @@ final class LvcSemanticStorageIntegrationTest
     static void runAll() throws Exception
     {
         LvcSemanticChunkStorageIntegrationTest.runAll();
+        LvcCoreNbtInterfaceIntegrationTest.runAll();
         LvcSemanticManifestIntegrationTest.runAll();
         LvcSemanticCaptureScanIntegrationTest.runAll();
         LvcSemanticRepositoryLifecycleIntegrationTest.runAll();

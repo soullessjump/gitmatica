@@ -1,4 +1,4 @@
-package me.arnavpmr.lvc.semantic;
+package me.arnavpmr.lvc.litematica.world;
 
 import me.arnavpmr.lvc.mc.world.LvcBlockPositions;
 import me.arnavpmr.lvc.core.capture.LvcTrackedBlockCursor;

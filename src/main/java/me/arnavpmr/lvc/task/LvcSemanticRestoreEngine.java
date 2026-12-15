@@ -1,5 +1,7 @@
 package me.arnavpmr.lvc.task;
 
+import me.arnavpmr.lvc.core.world.LvcWorldWriter;
+import me.arnavpmr.lvc.litematica.world.LvcLitematicaWorldWriter;
 import me.arnavpmr.lvc.mc.world.LvcBlockPositions;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -15,7 +17,6 @@ import javax.annotation.Nullable;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -30,7 +31,7 @@ import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
-import me.arnavpmr.lvc.semantic.LvcSemanticWorldApplier;
+import me.arnavpmr.lvc.litematica.world.LvcSemanticWorldApplier;
 import me.arnavpmr.lvc.semantic.LvcTrackedBlockEntityPayload;
 import me.arnavpmr.lvc.core.capture.LvcTrackedBlockCursor;
 import me.arnavpmr.lvc.mc.nbt.LvcCanonicalNbt;
@@ -42,6 +43,7 @@ public final class LvcSemanticRestoreEngine
     private static final int MISMATCH_SAMPLE_LIMIT = 8;
 
     private final ServerLevel world;
+    private final LvcWorldWriter worldWriter;
     private final LvcManifest.Site targetSite;
     private final LvcIntPosition origin;
     private final List<Map.Entry<String, String>> chunkRefs;
@@ -91,6 +93,7 @@ public final class LvcSemanticRestoreEngine
                                     Options options)
     {
         this.world = Objects.requireNonNull(world, "world");
+        this.worldWriter = new LvcLitematicaWorldWriter(world);
         this.targetSite = Objects.requireNonNull(targetSite, "targetSite");
         this.origin = Objects.requireNonNull(origin, "origin");
         this.chunkRefs = List.copyOf(Objects.requireNonNull(chunkRefs, "chunkRefs"));
@@ -399,7 +402,7 @@ public final class LvcSemanticRestoreEngine
     {
         if (target.clearTarget())
         {
-            if (LvcSemanticWorldApplier.clearBlock(this.world, target.blockPos()))
+            if (this.worldWriter.clearBlock(target.worldPos()))
             {
                 this.restoredBlocks++;
                 this.markRewrittenTarget(target);
@@ -408,10 +411,7 @@ public final class LvcSemanticRestoreEngine
             return;
         }
 
-        CompoundTag blockEntityNbt = LvcSemanticWorldApplier.decodeBlockEntity(target.blockEntityBytes(), target.blockPos());
-        boolean forceBlockEntityRefresh = target.blockEntityBytes() != null;
-        LvcSemanticWorldApplier.restoreBlock(this.world, target.blockPos(), target.state(), blockEntityNbt,
-                forceBlockEntityRefresh, true);
+        this.worldWriter.restoreBlock(target.worldPos(), target.blockState(), target.blockEntityBytes());
         this.restoredBlocks++;
 
         if (target.blockEntityBytes() != null)
@@ -457,10 +457,7 @@ public final class LvcSemanticRestoreEngine
 
     private int clearLiveEntities(String reason) throws IOException
     {
-        int removed = LvcSemanticWorldApplier.clearLiveEntitiesInTrackedArea(
-                this.targetSite,
-                this.origin,
-                this.world,
+        int removed = this.worldWriter.clearLiveEntities(this.targetSite, this.origin,
                 () -> this.notifyWorldMutation("clear live entities"));
 
         if (removed > 0)
@@ -515,8 +512,8 @@ public final class LvcSemanticRestoreEngine
             }
 
             chunksWithEntities++;
-            this.spawnedEntities += LvcSemanticWorldApplier.spawnStoredEntitiesForChunk(
-                    this.world, this.origin, chunk, this.restoredEntityUuids);
+            this.spawnedEntities += this.worldWriter.spawnStoredEntities(
+                    this.origin, chunk, this.restoredEntityUuids);
         }
 
         LvcDiagnostics.debug("semantic {} entity restore complete commit={} chunksWithEntities={} clearedEntities={} spawnedEntities={}",
@@ -667,5 +664,9 @@ public final class LvcSemanticRestoreEngine
                                  LvcIntPosition projectPos, BlockPos blockPos, String blockState,
                                  @Nullable byte[] blockEntityBytes, BlockState state, boolean clearTarget)
     {
+        private LvcIntPosition worldPos()
+        {
+            return new LvcIntPosition(this.blockPos.getX(), this.blockPos.getY(), this.blockPos.getZ());
+        }
     }
 }

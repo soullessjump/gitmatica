@@ -14,7 +14,7 @@ import net.minecraft.util.Util;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.Level;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
-import me.arnavpmr.lvc.semantic.LvcSemanticWorldApplier;
+import me.arnavpmr.lvc.litematica.world.LvcSemanticWorldApplier;
 
 import fi.dy.masa.litematica.scheduler.tasks.TaskBase;
 import fi.dy.masa.malilib.interfaces.ICompletionListener;

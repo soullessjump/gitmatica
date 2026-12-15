@@ -18,7 +18,7 @@ import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
-import me.arnavpmr.lvc.semantic.LvcSemanticWorldApplier;
+import me.arnavpmr.lvc.litematica.world.LvcSemanticWorldApplier;
 import me.arnavpmr.lvc.core.storage.LvcChunkCodec;
 
 /**
