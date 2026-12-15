@@ -15,6 +15,7 @@ import java.util.stream.Stream;
 final class LvcLayerBoundaryIntegrationTest
 {
     static final Path SOURCE_ROOT = Path.of("src/main/java");
+    static final Path CORE_SOURCE_ROOT = Path.of("core/src/main/java");
     static final Path LEGACY_PACKAGES = Path.of("src/integrationTest/layer-boundaries/legacy-packages.txt");
     static final Path ALLOWED_VIOLATIONS = Path.of("src/integrationTest/layer-boundaries/allowed-violations.txt");
 
@@ -61,6 +62,8 @@ final class LvcLayerBoundaryIntegrationTest
                 LvcLayerBoundaryIntegrationTest::noNewCrossLayerReferences);
         IntegrationTestSupport.run("layer boundaries: no new code outside the layers",
                 LvcLayerBoundaryIntegrationTest::noNewCodeOutsideTheLayers);
+        IntegrationTestSupport.run("layer boundaries: core code lives only in the core subproject",
+                LvcLayerBoundaryIntegrationTest::coreCodeLivesOnlyInTheCoreSubproject);
     }
 
     private static void layerRulesClassifyReferences()
@@ -142,7 +145,7 @@ final class LvcLayerBoundaryIntegrationTest
     private static void noNewCodeOutsideTheLayers() throws Exception
     {
         Set<String> actual = new TreeSet<>();
-        for (Path file : javaFiles())
+        for (Path file : javaFiles(SOURCE_ROOT))
         {
             String pkg = packageOf(Files.readString(file, StandardCharsets.UTF_8));
             if (layerOf(pkg) == Layer.LEGACY)
@@ -170,10 +173,35 @@ final class LvcLayerBoundaryIntegrationTest
         failOn(problems, "See doc/agent/16-layers.md for where new code goes.");
     }
 
+    // The core subproject has no Minecraft or Litematica on its classpath, so the compiler checks its references.
+    private static void coreCodeLivesOnlyInTheCoreSubproject() throws Exception
+    {
+        List<String> problems = new ArrayList<>();
+        for (Path file : javaFiles(SOURCE_ROOT))
+        {
+            String pkg = packageOf(Files.readString(file, StandardCharsets.UTF_8));
+            if (layerOf(pkg) == Layer.CORE)
+            {
+                problems.add("core code outside the core subproject, move it to " + CORE_SOURCE_ROOT + ": " + file);
+            }
+        }
+        List<Path> coreFiles = javaFiles(CORE_SOURCE_ROOT);
+        IntegrationTestSupport.assertTrue(!coreFiles.isEmpty(), "core subproject sources found");
+        for (Path file : coreFiles)
+        {
+            String pkg = packageOf(Files.readString(file, StandardCharsets.UTF_8));
+            if (layerOf(pkg) != Layer.CORE)
+            {
+                problems.add("only " + CORE + " belongs in the core subproject: " + file);
+            }
+        }
+        failOn(problems, "See doc/agent/16-layers.md for where new code goes.");
+    }
+
     static List<Violation> scan() throws IOException
     {
         List<Violation> violations = new ArrayList<>();
-        for (Path file : javaFiles())
+        for (Path file : javaFiles(SOURCE_ROOT))
         {
             String source = Files.readString(file, StandardCharsets.UTF_8);
             Layer layer = layerOf(packageOf(source));
@@ -246,9 +274,9 @@ final class LvcLayerBoundaryIntegrationTest
         return references;
     }
 
-    private static List<Path> javaFiles() throws IOException
+    private static List<Path> javaFiles(Path root) throws IOException
     {
-        try (Stream<Path> files = Files.walk(SOURCE_ROOT))
+        try (Stream<Path> files = Files.walk(root))
         {
             return files.filter(file -> file.toString().endsWith(".java")).sorted().toList();
         }

@@ -3,6 +3,8 @@ plugins {
     id "maven-publish"
 }
 
+evaluationDependsOn(":core")
+
 repositories {
     mavenCentral()
     mavenLocal()
@@ -34,8 +36,8 @@ dependencies {
     implementation "me.fallenbreath:conditional-mixin-fabric:0.6.4"
     compileOnly "org.jetbrains:annotations:26.0.2"
 
-    implementation "org.eclipse.jgit:org.eclipse.jgit:7.6.0.202603022253-r"
-    include "org.eclipse.jgit:org.eclipse.jgit:7.6.0.202603022253-r"
+    implementation project(":core")
+    include "org.eclipse.jgit:org.eclipse.jgit:${project.jgit_version}"
     include "com.googlecode.javaewah:JavaEWAH:1.2.3"
 
     compileOnly "com.terraformersmc:modmenu:${project.mod_menu_version}"
@@ -112,8 +114,13 @@ java {
     withSourcesJar()
 }
 
+sourcesJar {
+    from(project(":core").sourceSets.main.allSource)
+}
+
 jar {
     archiveClassifier = "dev"
+    from(project(":core").sourceSets.main.output)
     from("LICENSE.txt") {
         rename { "${it}_${base.archivesName.get()}" }
     }
