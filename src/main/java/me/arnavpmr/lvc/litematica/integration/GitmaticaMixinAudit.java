@@ -34,7 +34,7 @@ public final class GitmaticaMixinAudit
             "fi.dy.masa.malilib.render.InventoryOverlay",
             "net.minecraft.client.gui.Gui",
             "net.minecraft.client.gui.GuiGraphicsExtractor",
-            "net.minecraft.client.gui.screens.inventory.AbstractContainerScreen",
+            "net.minecraft.client.gui.components.inventory.SlotWidget",
             "net.minecraft.client.multiplayer.ClientPacketListener",
             "net.minecraft.client.multiplayer.MultiPlayerGameMode"
     };

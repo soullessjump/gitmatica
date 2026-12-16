@@ -18,7 +18,7 @@ import me.arnavpmr.lvc.litematica.integration.verifier.VerifierInventoryOverlay;
 abstract class MixinInventoryOverlayVerifierEmptySlots
 {
     @Redirect(
-            method = "renderInventoryStacks(Lfi/dy/masa/malilib/render/GuiContext;Lfi/dy/masa/malilib/render/InventoryOverlayType;Lnet/minecraft/world/Container;IIIIILjava/util/Set;DD)V",
+            method = "renderItemStacks(Lfi/dy/masa/malilib/render/GuiContext;Lnet/minecraft/world/Container;IIIIILjava/util/Set;)V",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/world/item/ItemStack;isEmpty()Z"),

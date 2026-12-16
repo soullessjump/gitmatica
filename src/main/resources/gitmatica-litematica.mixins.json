@@ -13,7 +13,7 @@
     "gui.widget.MixinWidgetSchematicPlacement",
     "hotkey.MixinKeyCallbackHotkeys",
     "hotkey.MixinKeyCallbackToggleMessage",
-    "inventory.MixinAbstractContainerScreenInventory",
+    "inventory.MixinSlotWidgetInventory",
     "inventory.MixinClientPacketListenerInventory",
     "inventory.MixinGuiGraphicsExtractorVerifierInventory",
     "inventory.MixinGuiRendererVerifierInventory",
