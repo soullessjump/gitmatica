@@ -28,6 +28,8 @@ import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 
 import fi.dy.masa.litematica.schematic.LitematicaSchematic;
 import fi.dy.masa.litematica.selection.AreaSelection;
+import fi.dy.masa.malilib.util.data.tag.CompoundData;
+import fi.dy.masa.malilib.util.data.tag.converter.DataConverterNbt;
 import fi.dy.masa.malilib.util.nbt.NbtUtils;
 
 final class LvcLitematicImportIntegrationTest
@@ -76,7 +78,7 @@ final class LvcLitematicImportIntegrationTest
         LitematicaSchematic rebuilt = LvcSemanticProjectOperations.buildSemanticCommitSchematic(
                 result.repositoryDirectory(), result.commitId());
 
-        CompoundTag furnace = rebuilt.getBlockEntityMapForRegion("Hall").get(new BlockPos(1, 0, 0));
+        CompoundTag furnace = DataConverterNbt.toVanillaCompound(rebuilt.getBlockEntityMapForRegion("Hall").get(new BlockPos(1, 0, 0)));
         IntegrationTestSupport.assertNotNull(furnace, "imported block entity");
         IntegrationTestSupport.assertEquals("Imported furnace", furnace.getStringOr("CustomName", ""),
                 "block entity data");
@@ -116,9 +118,9 @@ final class LvcLitematicImportIntegrationTest
         LitematicaSchematic schematic = twoRegionSchematic();
         CompoundTag noType = new CompoundTag();
         noType.putString("CustomName", "Mystery");
-        schematic.getBlockEntityMapForRegion("Hall").put(new BlockPos(0, 1, 0), noType);
+        schematic.getBlockEntityMapForRegion("Hall").put(new BlockPos(0, 1, 0), DataConverterNbt.fromVanillaCompound(noType));
         schematic.getEntityListForRegion("Hall").add(new LitematicaSchematic.EntityInfo(new Vec3(0.5D, 0D, 0.5D),
-                new CompoundTag()));
+                new CompoundData()));
         LvcLitematicImportSource source = LvcLitematicImportSource.read(schematic);
 
         IntegrationTestSupport.assertEquals(List.of(
@@ -175,11 +177,11 @@ final class LvcLitematicImportIntegrationTest
         schematic.getSubRegionContainer("Hall").set(1, 0, 0, Blocks.FURNACE.defaultBlockState());
         schematic.getSubRegionContainer("Tower").set(0, 2, 0, Blocks.GOLD_BLOCK.defaultBlockState());
         CompoundTag furnace = inventoryBlockEntity("minecraft:coal", "Imported furnace");
-        schematic.getBlockEntityMapForRegion("Hall").put(new BlockPos(1, 0, 0), furnace);
+        schematic.getBlockEntityMapForRegion("Hall").put(new BlockPos(1, 0, 0), DataConverterNbt.fromVanillaCompound(furnace));
         CompoundTag stand = new CompoundTag();
         stand.putString("id", "minecraft:armor_stand");
         NbtUtils.putVec3dCodec(stand, new Vec3(0.5D, -1.0D, 0.5D), "Pos");
-        schematic.getEntityListForRegion("Tower").add(new LitematicaSchematic.EntityInfo(new Vec3(0.5D, -1.0D, 0.5D), stand));
+        schematic.getEntityListForRegion("Tower").add(new LitematicaSchematic.EntityInfo(new Vec3(0.5D, -1.0D, 0.5D), DataConverterNbt.fromVanillaCompound(stand)));
         return schematic;
     }
 

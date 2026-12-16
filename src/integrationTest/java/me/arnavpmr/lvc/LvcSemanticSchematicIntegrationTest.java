@@ -16,6 +16,7 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import fi.dy.masa.malilib.util.data.tag.converter.DataConverterNbt;
 import net.minecraft.world.level.block.Blocks;
 import org.eclipse.jgit.api.Git;
 import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
@@ -131,8 +132,7 @@ final class LvcSemanticSchematicIntegrationTest
         LvcSemanticRepository.CommitResult init = LvcSemanticRepository.initProject(repoDir, "Semantic NBT Schematic", singleLineSite(1), placementAt(0, 0, 0), reader, player("SemanticSchematicNbt"));
 
         fi.dy.masa.litematica.schematic.LitematicaSchematic schematic = LvcSemanticSchematicBuilder.buildWorkingTreeSchematic(repoDir, init.manifest(), "main", placementAt(0, 0, 0));
-        Map<BlockPos, CompoundTag> blockEntities = schematic.getBlockEntityMapForRegion("Line");
-        CompoundTag restored = blockEntities.get(new BlockPos(0, 0, 0));
+        CompoundTag restored = DataConverterNbt.toVanillaCompound(schematic.getBlockEntityMapForRegion("Line").get(new BlockPos(0, 0, 0)));
 
         IntegrationTestSupport.assertNotNull(restored, "semantic schematic should restore block entity NBT");
         IntegrationTestSupport.assertEquals("minecraft:chest", restored.getStringOr("id", ""), "semantic schematic block entity id");
@@ -167,7 +167,7 @@ final class LvcSemanticSchematicIntegrationTest
         LvcSemanticRepository.CommitResult init = LvcSemanticRepository.initProject(repoDir, "Semantic Component Inventory", singleLineSite(1), placementAt(0, 0, 0), reader, player("SemanticComponentInventory"));
 
         fi.dy.masa.litematica.schematic.LitematicaSchematic schematic = LvcSemanticSchematicBuilder.buildWorkingTreeSchematic(repoDir, init.manifest(), "main", placementAt(0, 0, 0));
-        CompoundTag restored = schematic.getBlockEntityMapForRegion("Line").get(new BlockPos(0, 0, 0));
+        CompoundTag restored = DataConverterNbt.toVanillaCompound(schematic.getBlockEntityMapForRegion("Line").get(new BlockPos(0, 0, 0)));
 
         IntegrationTestSupport.assertNotNull(restored, "semantic schematic should restore component-backed block entity NBT");
         ListTag items = restored.getListOrEmpty("Items");
