@@ -8,8 +8,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import fi.dy.masa.litematica.render.infohud.InfoHud;
 import fi.dy.masa.litematica.render.infohud.ToolHud;
-import me.arnavpmr.lvc.integration.litematica.tool.LvcEditProjectToolHud;
-import me.arnavpmr.lvc.integration.litematica.tool.LvcToolModes;
+import me.arnavpmr.lvc.litematica.integration.tool.LvcEditProjectToolHud;
+import me.arnavpmr.lvc.litematica.integration.tool.LvcToolModes;
 
 @Mixin(ToolHud.class)
 abstract class MixinToolHud extends InfoHud

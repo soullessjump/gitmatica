@@ -5,7 +5,7 @@ import me.arnavpmr.lvc.core.task.LvcTaskRegistry;
 import javax.annotation.Nullable;
 import fi.dy.masa.litematica.scheduler.TaskScheduler;
 import fi.dy.masa.malilib.interfaces.ICompletionListener;
-import me.arnavpmr.lvc.integration.litematica.task.GitmaticaTaskSchedulers;
+import me.arnavpmr.lvc.litematica.integration.task.GitmaticaTaskSchedulers;
 
 public final class LvcTaskWorldFence
 {

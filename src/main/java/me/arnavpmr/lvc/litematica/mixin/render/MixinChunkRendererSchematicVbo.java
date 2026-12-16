@@ -31,9 +31,9 @@ import fi.dy.masa.litematica.schematic.verifier.SchematicVerifier;
 import fi.dy.masa.litematica.util.OverlayType;
 import fi.dy.masa.malilib.util.data.Color4f;
 import fi.dy.masa.malilib.util.position.IntBoundingBox;
-import me.arnavpmr.lvc.integration.litematica.verifier.GitmaticaVerifiers;
-import me.arnavpmr.lvc.overlay.LvcSubRegionStructuralDiffRegistry;
-import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
+import me.arnavpmr.lvc.litematica.integration.verifier.GitmaticaVerifiers;
+import me.arnavpmr.lvc.litematica.overlay.LvcSubRegionStructuralDiffRegistry;
+import me.arnavpmr.lvc.litematica.overlay.LvcTrackingOverlayService;
 
 /**
  * Adds Gitmatica semantics to Litematica's existing overlay mesh build without

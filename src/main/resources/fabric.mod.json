@@ -21,10 +21,10 @@
   "environment": "client",
   "entrypoints": {
     "main": [
-      "me.arnavpmr.lvc.Gitmatica"
+      "me.arnavpmr.lvc.litematica.Gitmatica"
     ],
     "modmenu": [
-      "me.arnavpmr.lvc.integration.modmenu.GitmaticaModMenuIntegration"
+      "me.arnavpmr.lvc.litematica.modmenu.GitmaticaModMenuIntegration"
     ]
   },
   "mixins": [

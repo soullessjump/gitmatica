@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.gui.widgets.WidgetSchematicVerificationResult.BlockMismatchInfo;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
-import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
+import me.arnavpmr.lvc.litematica.overlay.LvcTrackingOverlayService;
 
 @Mixin(BlockMismatchInfo.class)
 abstract class MixinBlockMismatchInfo

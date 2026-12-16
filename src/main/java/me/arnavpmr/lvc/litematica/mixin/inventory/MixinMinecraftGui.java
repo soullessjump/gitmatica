@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.screens.Screen;
 
-import me.arnavpmr.lvc.integration.litematica.verifier.VerifierInventoryOverlay;
+import me.arnavpmr.lvc.litematica.integration.verifier.VerifierInventoryOverlay;
 
 @Mixin(Gui.class)
 abstract class MixinMinecraftGui

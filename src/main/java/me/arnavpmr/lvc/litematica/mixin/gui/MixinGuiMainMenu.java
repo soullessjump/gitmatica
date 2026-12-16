@@ -10,8 +10,8 @@ import fi.dy.masa.litematica.gui.GuiMainMenu;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
 import fi.dy.masa.malilib.util.StringUtils;
-import me.arnavpmr.lvc.gui.GitmaticaButtonIcons;
-import me.arnavpmr.lvc.gui.GuiLvcProjectBrowser;
+import me.arnavpmr.lvc.litematica.gui.GitmaticaButtonIcons;
+import me.arnavpmr.lvc.litematica.gui.GuiLvcProjectBrowser;
 
 @Mixin(GuiMainMenu.class)
 abstract class MixinGuiMainMenu extends GuiBase

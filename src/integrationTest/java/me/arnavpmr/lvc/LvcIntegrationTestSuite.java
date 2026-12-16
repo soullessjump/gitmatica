@@ -1,10 +1,10 @@
 package me.arnavpmr.lvc;
 
-import me.arnavpmr.lvc.diff.LvcSpatialDiffGroupsIntegrationTest;
+import me.arnavpmr.lvc.litematica.diff.LvcSpatialDiffGroupsIntegrationTest;
 import me.arnavpmr.lvc.core.git.auth.LvcGitHubAuthIntegrationTest;
-import me.arnavpmr.lvc.integration.litematica.selection.LvcEditDraftGuardIntegrationTest;
-import me.arnavpmr.lvc.integration.litematica.selection.LvcTransientSubRegionSelectionIntegrationTest;
-import me.arnavpmr.lvc.integration.litematica.verifier.VerifierInventoryComponentIntegrationTest;
+import me.arnavpmr.lvc.litematica.integration.selection.LvcEditDraftGuardIntegrationTest;
+import me.arnavpmr.lvc.litematica.integration.selection.LvcTransientSubRegionSelectionIntegrationTest;
+import me.arnavpmr.lvc.litematica.integration.verifier.VerifierInventoryComponentIntegrationTest;
 import fi.dy.masa.litematica.schematic.verifier.LvcVerifierHiddenMismatchIntegrationTest;
 
 final class LvcIntegrationTestSuite

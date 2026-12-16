@@ -1,16 +1,1 @@
 # Packages written before the layers existed. Only remove lines; never add one (doc/agent/16-layers.md).
-me.arnavpmr.lvc
-me.arnavpmr.lvc.config
-me.arnavpmr.lvc.diff
-me.arnavpmr.lvc.gui
-me.arnavpmr.lvc.gui.widgets
-me.arnavpmr.lvc.integration.litematica
-me.arnavpmr.lvc.integration.litematica.placement
-me.arnavpmr.lvc.integration.litematica.selection
-me.arnavpmr.lvc.integration.litematica.task
-me.arnavpmr.lvc.integration.litematica.tool
-me.arnavpmr.lvc.integration.litematica.verifier
-me.arnavpmr.lvc.integration.modmenu
-me.arnavpmr.lvc.overlay
-me.arnavpmr.lvc.project
-me.arnavpmr.lvc.util

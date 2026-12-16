@@ -1,7 +1,7 @@
 package me.arnavpmr.lvc.litematica.task;
 
 import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
-import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
+import me.arnavpmr.lvc.litematica.overlay.LvcTrackingOverlayService;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Objects;

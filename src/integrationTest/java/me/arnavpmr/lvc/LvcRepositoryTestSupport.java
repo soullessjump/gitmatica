@@ -3,7 +3,7 @@ package me.arnavpmr.lvc;
 import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
 import me.arnavpmr.lvc.core.git.LvcBranchMergeConflictResolution;
-import me.arnavpmr.lvc.project.LvcProjectPaths;
+import me.arnavpmr.lvc.litematica.project.LvcProjectPaths;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.placementAt;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.player;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.singleLineSite;

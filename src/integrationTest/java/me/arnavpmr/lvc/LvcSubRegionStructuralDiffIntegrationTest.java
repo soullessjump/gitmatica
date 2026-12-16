@@ -10,9 +10,9 @@ import java.util.stream.Collectors;
 
 import net.minecraft.world.level.block.Blocks;
 
-import me.arnavpmr.lvc.diff.LvcSubRegionStructuralDiff;
-import me.arnavpmr.lvc.diff.LvcSubRegionStructuralDiff.Bounds;
-import me.arnavpmr.lvc.diff.LvcSubRegionStructuralDiff.BoundsStatus;
+import me.arnavpmr.lvc.litematica.diff.LvcSubRegionStructuralDiff;
+import me.arnavpmr.lvc.litematica.diff.LvcSubRegionStructuralDiff.Bounds;
+import me.arnavpmr.lvc.litematica.diff.LvcSubRegionStructuralDiff.BoundsStatus;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;

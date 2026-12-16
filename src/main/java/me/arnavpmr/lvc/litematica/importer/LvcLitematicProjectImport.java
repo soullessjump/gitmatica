@@ -16,8 +16,8 @@ import me.arnavpmr.lvc.core.LvcPlayerIdentity;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.core.model.LvcSitePlacement;
-import me.arnavpmr.lvc.project.LvcProjectPaths;
-import me.arnavpmr.lvc.project.LvcProjectSelectionStorage;
+import me.arnavpmr.lvc.litematica.project.LvcProjectPaths;
+import me.arnavpmr.lvc.litematica.project.LvcProjectSelectionStorage;
 import me.arnavpmr.lvc.core.semantic.LvcProjectCreationResult;
 import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 

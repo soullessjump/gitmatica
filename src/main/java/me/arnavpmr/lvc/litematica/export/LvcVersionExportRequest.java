@@ -3,7 +3,7 @@ package me.arnavpmr.lvc.litematica.export;
 import me.arnavpmr.lvc.mc.export.LvcExportOriginPolicy;
 import java.nio.file.Path;
 import java.util.Objects;
-import me.arnavpmr.lvc.util.LvcLitematicExportFiles.LitematicExportFile;
+import me.arnavpmr.lvc.litematica.util.LvcLitematicExportFiles.LitematicExportFile;
 
 public record LvcVersionExportRequest(LvcVersionExportTarget target, Path outputDirectory, LitematicExportFile file,
                                       boolean overwrite, LvcExportOriginPolicy originPolicy)

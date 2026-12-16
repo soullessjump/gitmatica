@@ -42,14 +42,14 @@ import fi.dy.masa.malilib.interfaces.ICompletionListener;
 import fi.dy.masa.malilib.util.GuiUtils;
 import fi.dy.masa.malilib.util.position.IntBoundingBox;
 import fi.dy.masa.litematica.world.WorldSchematic;
-import me.arnavpmr.lvc.integration.litematica.verifier.GitmaticaVerifier;
-import me.arnavpmr.lvc.integration.litematica.verifier.GitmaticaVerifierState;
-import me.arnavpmr.lvc.integration.litematica.verifier.GitmaticaVerifierStartGuard;
-import me.arnavpmr.lvc.gui.LvcVerifierStartWorkflow;
-import me.arnavpmr.lvc.integration.litematica.verifier.VerifierMismatchMetadata;
-import me.arnavpmr.lvc.integration.litematica.verifier.VerifierRenderFilter;
-import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
-import me.arnavpmr.lvc.overlay.LvcSubRegionStructuralDiffRegistry;
+import me.arnavpmr.lvc.litematica.integration.verifier.GitmaticaVerifier;
+import me.arnavpmr.lvc.litematica.integration.verifier.GitmaticaVerifierState;
+import me.arnavpmr.lvc.litematica.integration.verifier.GitmaticaVerifierStartGuard;
+import me.arnavpmr.lvc.litematica.gui.LvcVerifierStartWorkflow;
+import me.arnavpmr.lvc.litematica.integration.verifier.VerifierMismatchMetadata;
+import me.arnavpmr.lvc.litematica.integration.verifier.VerifierRenderFilter;
+import me.arnavpmr.lvc.litematica.overlay.LvcTrackingOverlayService;
+import me.arnavpmr.lvc.litematica.overlay.LvcSubRegionStructuralDiffRegistry;
 
 @Mixin(SchematicVerifier.class)
 abstract class MixinSchematicVerifier implements GitmaticaVerifier

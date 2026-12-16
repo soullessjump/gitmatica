@@ -41,7 +41,7 @@ import me.arnavpmr.lvc.core.model.LvcSitePlacement;
 import me.arnavpmr.lvc.core.storage.LvcChunkCodec;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 import me.arnavpmr.lvc.mc.nbt.LvcEntityNbt;
-import me.arnavpmr.lvc.util.LvcLootTablePreview;
+import me.arnavpmr.lvc.litematica.util.LvcLootTablePreview;
 
 public final class LvcSemanticSchematicBuilder
 {

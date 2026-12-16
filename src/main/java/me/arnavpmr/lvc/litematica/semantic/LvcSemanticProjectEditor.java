@@ -9,7 +9,7 @@ import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.core.semantic.LvcSemanticProjectEdits;
 import me.arnavpmr.lvc.mc.semantic.LvcProjectEditorState;
-import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
+import me.arnavpmr.lvc.litematica.overlay.LvcTrackingOverlayService;
 
 public final class LvcSemanticProjectEditor
 {

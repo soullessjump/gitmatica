@@ -16,8 +16,8 @@ import me.arnavpmr.lvc.core.semantic.LvcExportResult;
 import me.arnavpmr.lvc.litematica.semantic.LvcSemanticSchematicBuilder;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
-import me.arnavpmr.lvc.util.LvcLitematicExportFiles;
-import me.arnavpmr.lvc.util.LvcLitematicExportFiles.LitematicExportFile;
+import me.arnavpmr.lvc.litematica.util.LvcLitematicExportFiles;
+import me.arnavpmr.lvc.litematica.util.LvcLitematicExportFiles.LitematicExportFile;
 import fi.dy.masa.litematica.schematic.LitematicaSchematic;
 
 public final class LvcVersionExportJob implements AutoCloseable

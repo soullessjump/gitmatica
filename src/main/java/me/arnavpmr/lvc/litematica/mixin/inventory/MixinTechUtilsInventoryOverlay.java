@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import me.arnavpmr.lvc.integration.litematica.verifier.VerifierInventoryOverlay;
+import me.arnavpmr.lvc.litematica.integration.verifier.VerifierInventoryOverlay;
 
 /**
  * Prevents Tech Utils and Gitmatica from coloring the same container slot.

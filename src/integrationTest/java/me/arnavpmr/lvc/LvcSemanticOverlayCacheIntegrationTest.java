@@ -1,7 +1,7 @@
 package me.arnavpmr.lvc;
 
 import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
-import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
+import me.arnavpmr.lvc.litematica.overlay.LvcTrackingOverlayService;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.bootstrapMinecraft;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.placementAt;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.player;
@@ -20,10 +20,10 @@ import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
 import me.arnavpmr.lvc.core.git.LvcGitUndoOps;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
-import me.arnavpmr.lvc.overlay.LvcTrackingOverlayManifestResolver;
-import me.arnavpmr.lvc.overlay.LvcTrackingOverlayRevision;
-import me.arnavpmr.lvc.overlay.LvcTrackingOverlayRevisionResolver;
-import me.arnavpmr.lvc.overlay.LvcTrackingOverlayRevisionTarget;
+import me.arnavpmr.lvc.litematica.overlay.LvcTrackingOverlayManifestResolver;
+import me.arnavpmr.lvc.litematica.overlay.LvcTrackingOverlayRevision;
+import me.arnavpmr.lvc.litematica.overlay.LvcTrackingOverlayRevisionResolver;
+import me.arnavpmr.lvc.litematica.overlay.LvcTrackingOverlayRevisionTarget;
 import me.arnavpmr.lvc.litematica.semantic.LvcSemanticSchematicBuilder;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 

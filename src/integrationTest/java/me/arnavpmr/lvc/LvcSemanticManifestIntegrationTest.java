@@ -1,16 +1,16 @@
 package me.arnavpmr.lvc;
 
 import me.arnavpmr.lvc.core.storage.LvcManifestJsonCodec;
-import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
+import me.arnavpmr.lvc.litematica.overlay.LvcTrackingOverlayService;
 import me.arnavpmr.lvc.core.git.LvcGitHistoryOps;
 import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
 import me.arnavpmr.lvc.litematica.semantic.LvcSemanticProjectOperations;
 import me.arnavpmr.lvc.litematica.semantic.LvcSemanticProjectEditor;
 import me.arnavpmr.lvc.core.semantic.LvcEmptyProjectResult;
-import me.arnavpmr.lvc.project.LvcProjectSelectionStorage;
-import me.arnavpmr.lvc.project.LvcProjectCatalog;
-import me.arnavpmr.lvc.project.LvcProjectSummary;
-import me.arnavpmr.lvc.project.LvcProject;
+import me.arnavpmr.lvc.litematica.project.LvcProjectSelectionStorage;
+import me.arnavpmr.lvc.litematica.project.LvcProjectCatalog;
+import me.arnavpmr.lvc.litematica.project.LvcProjectSummary;
+import me.arnavpmr.lvc.litematica.project.LvcProject;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.areaSelectionFromBoxes;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.boxJson;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.objectId;

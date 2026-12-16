@@ -11,7 +11,7 @@ import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 
 import fi.dy.masa.litematica.schematic.verifier.SchematicVerifier;
-import me.arnavpmr.lvc.integration.litematica.verifier.VerifierInventoryOverlay;
+import me.arnavpmr.lvc.litematica.integration.verifier.VerifierInventoryOverlay;
 
 @Mixin(ClientPacketListener.class)
 abstract class MixinClientPacketListenerInventory

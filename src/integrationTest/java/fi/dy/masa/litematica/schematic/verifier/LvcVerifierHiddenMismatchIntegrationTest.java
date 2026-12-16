@@ -16,16 +16,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import fi.dy.masa.litematica.schematic.verifier.SchematicVerifier.BlockMismatch;
 import fi.dy.masa.litematica.schematic.verifier.SchematicVerifier.MismatchRenderPos;
 import fi.dy.masa.litematica.schematic.verifier.SchematicVerifier.MismatchType;
-import me.arnavpmr.lvc.diff.LvcSpatialDiffGroups;
-import me.arnavpmr.lvc.diff.LvcSpatialDiffGroups.Group;
-import me.arnavpmr.lvc.diff.LvcSpatialDiffGroups.Kind;
-import me.arnavpmr.lvc.diff.LvcSpatialDiffGroups.PositionedChange;
-import me.arnavpmr.lvc.diff.LvcVerifierDiffGroups.Entry;
-import me.arnavpmr.lvc.gui.widgets.LvcChangeEntry;
-import me.arnavpmr.lvc.integration.litematica.verifier.GitmaticaVerifierState;
-import me.arnavpmr.lvc.integration.litematica.verifier.VerifierInventoryPreview;
-import me.arnavpmr.lvc.integration.litematica.verifier.VerifierMismatchMetadata;
-import me.arnavpmr.lvc.integration.litematica.verifier.VerifierRenderFilter;
+import me.arnavpmr.lvc.litematica.diff.LvcSpatialDiffGroups;
+import me.arnavpmr.lvc.litematica.diff.LvcSpatialDiffGroups.Group;
+import me.arnavpmr.lvc.litematica.diff.LvcSpatialDiffGroups.Kind;
+import me.arnavpmr.lvc.litematica.diff.LvcSpatialDiffGroups.PositionedChange;
+import me.arnavpmr.lvc.litematica.diff.LvcVerifierDiffGroups.Entry;
+import me.arnavpmr.lvc.litematica.gui.widgets.LvcChangeEntry;
+import me.arnavpmr.lvc.litematica.integration.verifier.GitmaticaVerifierState;
+import me.arnavpmr.lvc.litematica.integration.verifier.VerifierInventoryPreview;
+import me.arnavpmr.lvc.litematica.integration.verifier.VerifierMismatchMetadata;
+import me.arnavpmr.lvc.litematica.integration.verifier.VerifierRenderFilter;
 
 /**
  * Exercises the addon-owned verifier sidecar without relying on fork-only

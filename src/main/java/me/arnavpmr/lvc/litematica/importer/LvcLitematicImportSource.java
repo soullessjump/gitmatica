@@ -23,7 +23,7 @@ import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
-import me.arnavpmr.lvc.project.LvcProjectPositions;
+import me.arnavpmr.lvc.litematica.project.LvcProjectPositions;
 import me.arnavpmr.lvc.mc.nbt.LvcCanonicalNbt;
 import me.arnavpmr.lvc.mc.nbt.LvcEntityNbt;
 

@@ -15,9 +15,9 @@ import fi.dy.masa.malilib.gui.button.ButtonGeneric;
 import fi.dy.masa.malilib.gui.widgets.WidgetListEntryBase;
 import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.util.StringUtils;
-import me.arnavpmr.lvc.gui.GitmaticaIcons;
-import me.arnavpmr.lvc.gui.LvcImportProjectAction;
-import me.arnavpmr.lvc.gui.LvcSchematicPlacementRowActions;
+import me.arnavpmr.lvc.litematica.gui.GitmaticaIcons;
+import me.arnavpmr.lvc.litematica.gui.LvcImportProjectAction;
+import me.arnavpmr.lvc.litematica.gui.LvcSchematicPlacementRowActions;
 
 @Mixin(WidgetSchematicEntry.class)
 abstract class MixinWidgetSchematicEntry extends WidgetListEntryBase<LitematicaSchematic>

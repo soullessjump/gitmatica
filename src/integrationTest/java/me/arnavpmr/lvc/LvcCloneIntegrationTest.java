@@ -12,8 +12,8 @@ import org.eclipse.jgit.lib.StoredConfig;
 import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
 import me.arnavpmr.lvc.core.git.LvcGitRemoteOps;
 import me.arnavpmr.lvc.core.git.LvcRemoteProgress;
-import me.arnavpmr.lvc.project.LvcProjectCatalog;
-import me.arnavpmr.lvc.project.LvcProjectPaths;
+import me.arnavpmr.lvc.litematica.project.LvcProjectCatalog;
+import me.arnavpmr.lvc.litematica.project.LvcProjectPaths;
 import me.arnavpmr.lvc.core.storage.LvcRepository;
 
 final class LvcCloneIntegrationTest

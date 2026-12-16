@@ -9,7 +9,7 @@ import fi.dy.masa.litematica.render.schematic.WorldRendererSchematic;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
 import fi.dy.masa.malilib.config.options.ConfigBooleanHotkeyed;
 import fi.dy.masa.malilib.hotkeys.IKeybind;
-import me.arnavpmr.lvc.integration.litematica.verifier.GitmaticaVerifiers;
+import me.arnavpmr.lvc.litematica.integration.verifier.GitmaticaVerifiers;
 
 /**
  * Keeps filtered-out changes at normal depth while the render-through hotkey is

@@ -16,7 +16,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import fi.dy.masa.litematica.Reference;
 import fi.dy.masa.litematica.scheduler.ITask;
 import fi.dy.masa.litematica.scheduler.TaskScheduler;
-import me.arnavpmr.lvc.integration.litematica.task.GitmaticaTaskScheduler;
+import me.arnavpmr.lvc.litematica.integration.task.GitmaticaTaskScheduler;
 
 @Mixin(TaskScheduler.class)
 abstract class MixinTaskScheduler implements GitmaticaTaskScheduler

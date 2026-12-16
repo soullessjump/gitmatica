@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacementManager;
-import me.arnavpmr.lvc.overlay.LvcSubRegionStructuralDiffRegistry;
+import me.arnavpmr.lvc.litematica.overlay.LvcSubRegionStructuralDiffRegistry;
 
 /** Keeps retired-only structural chunks in Litematica's normal load lifecycle. */
 @Mixin(SchematicPlacementManager.class)

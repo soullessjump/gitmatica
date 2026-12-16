@@ -9,7 +9,7 @@ import net.minecraft.world.level.ChunkPos;
 
 import fi.dy.masa.litematica.schematic.placement.PlacementManagerTask;
 import fi.dy.masa.litematica.world.WorldSchematic;
-import me.arnavpmr.lvc.integration.litematica.placement.GitmaticaPlacementTaskContext;
+import me.arnavpmr.lvc.litematica.integration.placement.GitmaticaPlacementTaskContext;
 
 @Mixin(PlacementManagerTask.class)
 abstract class MixinPlacementManagerTask implements GitmaticaPlacementTaskContext

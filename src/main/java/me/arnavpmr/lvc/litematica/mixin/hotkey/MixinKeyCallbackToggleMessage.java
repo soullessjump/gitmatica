@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import fi.dy.masa.litematica.config.Hotkeys;
 import fi.dy.masa.malilib.hotkeys.IKeybind;
 import fi.dy.masa.malilib.hotkeys.KeyAction;
-import me.arnavpmr.lvc.integration.litematica.tool.LvcToolModes;
+import me.arnavpmr.lvc.litematica.integration.tool.LvcToolModes;
 
 /** Prevents Edit Project's transient selection from changing its own shape. */
 @Mixin(targets = "fi.dy.masa.litematica.event.KeyCallbacks$KeyCallbackToggleMessage")

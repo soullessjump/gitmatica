@@ -20,12 +20,12 @@ import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
 import fi.dy.masa.litematica.schematic.verifier.SchematicVerifier.MismatchType;
 import fi.dy.masa.litematica.selection.Box;
 import fi.dy.masa.malilib.util.data.Color4f;
-import me.arnavpmr.lvc.overlay.LvcBlockInspectionPolicy;
-import me.arnavpmr.lvc.overlay.LvcManualOriginMarkerRegistry;
-import me.arnavpmr.lvc.overlay.LvcManualOriginRenderer;
-import me.arnavpmr.lvc.overlay.LvcSubRegionStructuralBoundsRenderer;
-import me.arnavpmr.lvc.overlay.LvcSubRegionStructuralDiffRegistry;
-import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
+import me.arnavpmr.lvc.litematica.overlay.LvcBlockInspectionPolicy;
+import me.arnavpmr.lvc.litematica.overlay.LvcManualOriginMarkerRegistry;
+import me.arnavpmr.lvc.litematica.overlay.LvcManualOriginRenderer;
+import me.arnavpmr.lvc.litematica.overlay.LvcSubRegionStructuralBoundsRenderer;
+import me.arnavpmr.lvc.litematica.overlay.LvcSubRegionStructuralDiffRegistry;
+import me.arnavpmr.lvc.litematica.overlay.LvcTrackingOverlayService;
 
 @Mixin(OverlayRenderer.class)
 abstract class MixinOverlayRenderer

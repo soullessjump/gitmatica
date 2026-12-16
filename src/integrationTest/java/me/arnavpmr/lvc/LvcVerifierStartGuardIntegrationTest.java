@@ -1,6 +1,6 @@
 package me.arnavpmr.lvc;
 
-import me.arnavpmr.lvc.integration.litematica.verifier.GitmaticaVerifierStartGuard;
+import me.arnavpmr.lvc.litematica.integration.verifier.GitmaticaVerifierStartGuard;
 
 final class LvcVerifierStartGuardIntegrationTest
 {

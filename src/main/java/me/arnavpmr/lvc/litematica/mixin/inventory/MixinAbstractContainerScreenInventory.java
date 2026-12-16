@@ -19,7 +19,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 import fi.dy.masa.malilib.render.GuiContext;
-import me.arnavpmr.lvc.integration.litematica.verifier.VerifierInventoryOverlay;
+import me.arnavpmr.lvc.litematica.integration.verifier.VerifierInventoryOverlay;
 
 @Mixin(AbstractContainerScreen.class)
 abstract class MixinAbstractContainerScreenInventory extends Screen

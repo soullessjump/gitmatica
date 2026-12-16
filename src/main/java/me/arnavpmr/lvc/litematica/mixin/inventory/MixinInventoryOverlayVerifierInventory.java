@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import me.arnavpmr.lvc.integration.litematica.verifier.VerifierInventoryOverlay;
+import me.arnavpmr.lvc.litematica.integration.verifier.VerifierInventoryOverlay;
 import fi.dy.masa.malilib.render.GuiContext;
 
 @Mixin(value = fi.dy.masa.malilib.render.InventoryOverlay.class)

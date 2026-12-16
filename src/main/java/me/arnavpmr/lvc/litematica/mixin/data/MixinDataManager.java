@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.tool.ToolMode;
-import me.arnavpmr.lvc.integration.litematica.selection.LvcSubRegionEditSession;
+import me.arnavpmr.lvc.litematica.integration.selection.LvcSubRegionEditSession;
 
 @Mixin(DataManager.class)
 abstract class MixinDataManager

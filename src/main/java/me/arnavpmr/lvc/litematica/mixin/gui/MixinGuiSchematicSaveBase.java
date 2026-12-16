@@ -9,7 +9,7 @@ import fi.dy.masa.litematica.gui.GuiSchematicSave;
 import fi.dy.masa.litematica.gui.GuiSchematicSaveBase;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
 import fi.dy.masa.malilib.util.StringUtils;
-import me.arnavpmr.lvc.gui.LvcCreateProjectAction;
+import me.arnavpmr.lvc.litematica.gui.LvcCreateProjectAction;
 
 @Mixin(GuiSchematicSaveBase.class)
 abstract class MixinGuiSchematicSaveBase

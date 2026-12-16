@@ -26,9 +26,9 @@ import fi.dy.masa.litematica.world.ChunkSchematicState;
 import fi.dy.masa.litematica.world.ProtoChunkSchematic;
 import fi.dy.masa.litematica.world.WorldSchematic;
 import fi.dy.masa.litematica.util.WorldUtils;
-import me.arnavpmr.lvc.integration.litematica.placement.GitmaticaPlacementDaemon;
-import me.arnavpmr.lvc.integration.litematica.placement.GitmaticaPlacementTaskContext;
-import me.arnavpmr.lvc.overlay.LvcSubRegionStructuralDiffRegistry;
+import me.arnavpmr.lvc.litematica.integration.placement.GitmaticaPlacementDaemon;
+import me.arnavpmr.lvc.litematica.integration.placement.GitmaticaPlacementTaskContext;
+import me.arnavpmr.lvc.litematica.overlay.LvcSubRegionStructuralDiffRegistry;
 
 /**
  * Prevents a delayed rebuild from publishing a chunk assembled from placements

@@ -12,11 +12,11 @@ import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.hotkeys.IKeybind;
 import fi.dy.masa.malilib.hotkeys.KeyAction;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
-import me.arnavpmr.lvc.gui.GuiLvcChangeViewer;
-import me.arnavpmr.lvc.gui.GuiLvcProjectEditor;
-import me.arnavpmr.lvc.integration.litematica.selection.LvcSubRegionEditSession;
-import me.arnavpmr.lvc.integration.litematica.tool.LvcToolModes;
-import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
+import me.arnavpmr.lvc.litematica.gui.GuiLvcChangeViewer;
+import me.arnavpmr.lvc.litematica.gui.GuiLvcProjectEditor;
+import me.arnavpmr.lvc.litematica.integration.selection.LvcSubRegionEditSession;
+import me.arnavpmr.lvc.litematica.integration.tool.LvcToolModes;
+import me.arnavpmr.lvc.litematica.overlay.LvcTrackingOverlayService;
 
 @Mixin(targets = "fi.dy.masa.litematica.event.KeyCallbacks$KeyCallbackHotkeys")
 abstract class MixinKeyCallbackHotkeys

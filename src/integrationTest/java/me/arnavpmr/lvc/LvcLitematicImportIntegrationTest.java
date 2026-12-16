@@ -21,7 +21,7 @@ import me.arnavpmr.lvc.core.importer.LvcLitematicImportException;
 import me.arnavpmr.lvc.litematica.importer.LvcLitematicImportSource;
 import me.arnavpmr.lvc.litematica.importer.LvcLitematicProjectImport;
 import me.arnavpmr.lvc.core.model.LvcManifest;
-import me.arnavpmr.lvc.project.LvcProjectPaths;
+import me.arnavpmr.lvc.litematica.project.LvcProjectPaths;
 import me.arnavpmr.lvc.core.semantic.LvcProjectCreationResult;
 import me.arnavpmr.lvc.litematica.semantic.LvcSemanticProjectOperations;
 import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;

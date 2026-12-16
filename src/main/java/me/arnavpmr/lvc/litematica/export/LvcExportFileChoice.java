@@ -3,7 +3,7 @@ package me.arnavpmr.lvc.litematica.export;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import javax.annotation.Nullable;
-import me.arnavpmr.lvc.util.LvcLitematicExportFiles.LitematicExportFile;
+import me.arnavpmr.lvc.litematica.util.LvcLitematicExportFiles.LitematicExportFile;
 import fi.dy.masa.litematica.schematic.LitematicaSchematic;
 import fi.dy.masa.malilib.util.FileNameUtils;
 

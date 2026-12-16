@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import fi.dy.masa.litematica.selection.AreaSelection;
 import fi.dy.masa.litematica.selection.SelectionManager;
 import fi.dy.masa.malilib.gui.GuiBase;
-import me.arnavpmr.lvc.integration.litematica.selection.LvcSubRegionEditSession;
-import me.arnavpmr.lvc.integration.litematica.tool.LvcToolModes;
+import me.arnavpmr.lvc.litematica.integration.selection.LvcSubRegionEditSession;
+import me.arnavpmr.lvc.litematica.integration.tool.LvcToolModes;
 
 @Mixin(SelectionManager.class)
 abstract class MixinSelectionManager

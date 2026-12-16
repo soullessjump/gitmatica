@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import fi.dy.masa.litematica.tool.ToolMode;
-import me.arnavpmr.lvc.integration.litematica.tool.LvcToolModes;
+import me.arnavpmr.lvc.litematica.integration.tool.LvcToolModes;
 
 @Mixin(ToolMode.class)
 abstract class MixinToolMode
