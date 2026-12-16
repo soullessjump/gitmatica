@@ -15,7 +15,7 @@ import fi.dy.masa.malilib.gui.widgets.WidgetBase;
 import fi.dy.masa.malilib.gui.wrappers.TextFieldType;
 import fi.dy.masa.malilib.gui.wrappers.TextFieldWrapper;
 import fi.dy.masa.malilib.render.GuiContext;
-import fi.dy.masa.malilib.util.KeyCodes;
+import fi.dy.masa.malilib.util.input.ScanCodes;
 import fi.dy.masa.malilib.util.StringUtils;
 import me.arnavpmr.lvc.litematica.gui.LvcGuiText;
 import me.arnavpmr.lvc.litematica.util.LvcGuiTextFields;
@@ -75,7 +75,7 @@ public class WidgetLvcBlockPosEditor extends WidgetBase
                 BUTTON_HEIGHT,
                 moveToPlayerLabel
         );
-        this.moveToPlayerButton.setActionListener((button, mouseButton) -> this.moveToPlayerListener.run());
+        this.moveToPlayerButton.setActionListener((button, mouseButton) -> { this.moveToPlayerListener.run(); return true; });
         this.setValue(initialValue);
     }
 
@@ -149,7 +149,7 @@ public class WidgetLvcBlockPosEditor extends WidgetBase
                 return true;
             }
 
-            handled |= field.wrapper().mouseClicked(click, doubleClick);
+            handled |= field.wrapper().onMouseClicked(click, doubleClick);
         }
 
         if (this.moveToPlayerButton.onMouseClicked(click, doubleClick))
@@ -202,7 +202,7 @@ public class WidgetLvcBlockPosEditor extends WidgetBase
                 continue;
             }
 
-            if (input.key() == KeyCodes.KEY_TAB)
+            if (input.key() == ScanCodes.SCAN_TAB)
             {
                 field.wrapper().setFocused(false);
                 int direction = input.hasShiftDown() ? -1 : 1;
@@ -237,9 +237,11 @@ public class WidgetLvcBlockPosEditor extends WidgetBase
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
-        super.render(ctx, mouseX, mouseY, selected);
+        int mouseX = ctx.mouseX();
+        int mouseY = ctx.mouseY();
+        super.render(ctx, selected);
         int textColor = this.enabled ? 0xFFFFFFFF : 0xFFAAAAAA;
         this.drawString(ctx, this.x, this.y + TITLE_TEXT_OFFSET, textColor,
                 LvcGuiText.ellipsizeToWidth(this.title, this.width, this::getStringWidth));
@@ -249,22 +251,24 @@ public class WidgetLvcBlockPosEditor extends WidgetBase
             CoordinateField field = this.fields.get(index);
             int rowY = this.getFieldRowY(index);
             this.drawString(ctx, this.x, rowY + 5, textColor, field.axis().label());
-            field.wrapper().draw(ctx, mouseX, mouseY);
-            field.nudgeButton().render(ctx, mouseX, mouseY, false);
+            field.wrapper().draw(ctx);
+            field.nudgeButton().render(ctx, false);
         }
 
-        this.moveToPlayerButton.render(ctx, mouseX, mouseY, false);
+        this.moveToPlayerButton.render(ctx, false);
     }
 
     @Override
-    public void postRenderHovered(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void postRenderHovered(GuiContext ctx, boolean selected)
     {
+        int mouseX = ctx.mouseX();
+        int mouseY = ctx.mouseY();
         for (CoordinateField field : this.fields)
         {
-            field.nudgeButton().postRenderHovered(ctx, mouseX, mouseY, false);
+            field.nudgeButton().postRenderHovered(ctx, false);
         }
 
-        this.moveToPlayerButton.postRenderHovered(ctx, mouseX, mouseY, false);
+        this.moveToPlayerButton.postRenderHovered(ctx, false);
     }
 
     private CoordinateField createField(Axis axis, int row)
@@ -288,7 +292,7 @@ public class WidgetLvcBlockPosEditor extends WidgetBase
                 Icons.BUTTON_PLUS_MINUS_16,
                 StringUtils.translate(PLUS_MINUS_HOVER)
         );
-        nudgeButton.setActionListener((button, mouseButton) -> this.nudge(axis, mouseButton));
+        nudgeButton.setActionListener((button, mouseButton) -> { this.nudge(axis, mouseButton); return true; });
         return new CoordinateField(axis, textField, wrapper, nudgeButton);
     }
 
@@ -325,7 +329,7 @@ public class WidgetLvcBlockPosEditor extends WidgetBase
             return;
         }
 
-        int amount = mouseButton == 1 ? -1 : 1;
+        int amount = mouseButton == ScanCodes.OFFSET_MOUSE_RIGHT ? -1 : 1;
 
         if (GuiBase.isCtrlDown())
         {

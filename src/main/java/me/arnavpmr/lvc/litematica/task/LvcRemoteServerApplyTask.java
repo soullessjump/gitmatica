@@ -55,7 +55,7 @@ import fi.dy.masa.litematica.data.SchematicHolder;
 import fi.dy.masa.litematica.network.ServuxLitematicaHandler;
 import fi.dy.masa.litematica.scheduler.TaskScheduler;
 import fi.dy.masa.litematica.schematic.LitematicaSchematic;
-import fi.dy.masa.litematica.schematic.LitematicaSchematic.EntityInfo;
+import fi.dy.masa.malilib.util.data.tag.converter.DataConverterNbt;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
 import fi.dy.masa.litematica.util.PasteLayerBehavior;
 import fi.dy.masa.litematica.util.ReplaceBehavior;
@@ -969,7 +969,7 @@ public final class LvcRemoteServerApplyTask extends LvcChunkedTaskBase<LvcRemote
 
     private ServuxPastePayload createServuxPastePayload(SchematicPlacement pastePlacement) throws IOException
     {
-        CompoundTag nbt = pastePlacement.toNbt(true);
+        CompoundTag nbt = DataConverterNbt.toVanillaCompound(pastePlacement.toData(true));
         nbt.putString("Task", "LitematicaPaste");
         nbt.putString("ReplaceMode", ReplaceBehavior.ALL.getStringValue());
         nbt.putString("PasteLayerBehavior", PasteLayerBehavior.ALL.getStringValue());
@@ -1314,7 +1314,7 @@ public final class LvcRemoteServerApplyTask extends LvcChunkedTaskBase<LvcRemote
 
         for (String regionName : currentSchematic.getAreas().keySet())
         {
-            Map<BlockPos, CompoundTag> blockEntityMap = currentSchematic.getBlockEntityMapForRegion(regionName);
+            Map<BlockPos, ?> blockEntityMap = currentSchematic.getBlockEntityMapForRegion(regionName);
 
             if (blockEntityMap != null)
             {
@@ -1322,7 +1322,7 @@ public final class LvcRemoteServerApplyTask extends LvcChunkedTaskBase<LvcRemote
                 blockEntityMap.clear();
             }
 
-            List<EntityInfo> entityList = currentSchematic.getEntityListForRegion(regionName);
+            List<?> entityList = currentSchematic.getEntityListForRegion(regionName);
 
             if (entityList != null)
             {

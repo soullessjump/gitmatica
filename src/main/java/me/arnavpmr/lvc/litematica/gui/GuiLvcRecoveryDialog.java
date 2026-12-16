@@ -9,7 +9,7 @@ import net.minecraft.client.input.KeyEvent;
 import me.arnavpmr.lvc.core.task.LvcOperationJournal;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
 import fi.dy.masa.malilib.render.GuiContext;
-import fi.dy.masa.malilib.util.KeyCodes;
+import fi.dy.masa.malilib.util.input.ScanCodes;
 import fi.dy.masa.malilib.util.StringUtils;
 
 class GuiLvcRecoveryDialog extends GuiLvcPanelDialog
@@ -59,7 +59,7 @@ class GuiLvcRecoveryDialog extends GuiLvcPanelDialog
     @Override
     public boolean onKeyTyped(KeyEvent input)
     {
-        if (input.key() == KeyCodes.KEY_ESCAPE)
+        if (input.key() == ScanCodes.SCAN_ESCAPE)
         {
             this.chooseAndClose(this.cancelAction);
             return true;
@@ -69,7 +69,7 @@ class GuiLvcRecoveryDialog extends GuiLvcPanelDialog
     }
 
     @Override
-    protected void drawPanelContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawPanelContents(GuiContext ctx, int mouseX, int mouseY)
     {
         int y = this.dialogTop + 28;
 
@@ -146,11 +146,11 @@ class GuiLvcRecoveryDialog extends GuiLvcPanelDialog
                 this::getStringWidth);
 
         this.addButton(buttons.next(restartLabel),
-                (button, mouseButton) -> this.chooseAndClose(this.restartAction));
+                (button, mouseButton) -> { this.chooseAndClose(this.restartAction); return true; });
         this.addButton(buttons.next(abortLabel),
-                (button, mouseButton) -> this.chooseAndClose(this.abortAction));
+                (button, mouseButton) -> { this.chooseAndClose(this.abortAction); return true; });
         this.addButton(buttons.next(cancelLabel),
-                (button, mouseButton) -> this.chooseAndClose(this.cancelAction));
+                (button, mouseButton) -> { this.chooseAndClose(this.cancelAction); return true; });
     }
 
     private void chooseAndClose(Runnable action)

@@ -1,10 +1,11 @@
 package me.arnavpmr.lvc.litematica.gui;
 
+import java.net.URI;
 import java.util.List;
+import com.mojang.blaze3d.Blaze3D;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.util.Util;
 import me.arnavpmr.lvc.litematica.config.LvcConfigs;
 import me.arnavpmr.lvc.core.git.auth.LvcGitHubAuth;
 import me.arnavpmr.lvc.core.git.auth.LvcGitHubDeviceFlow;
@@ -12,7 +13,7 @@ import me.arnavpmr.lvc.core.git.auth.LvcGitHubLoginSession;
 
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
 import fi.dy.masa.malilib.render.GuiContext;
-import fi.dy.masa.malilib.util.KeyCodes;
+import fi.dy.masa.malilib.util.input.ScanCodes;
 import fi.dy.masa.malilib.util.StringUtils;
 
 class GuiLvcGitHubLoginDialog extends GuiLvcPanelDialog
@@ -54,17 +55,17 @@ class GuiLvcGitHubLoginDialog extends GuiLvcPanelDialog
         LvcButtonRowLayout buttons = new LvcButtonRowLayout(
                 this.dialogLeft + PADDING, y, BUTTON_HEIGHT, 4, 50, 18, this::getStringWidth);
         this.openPageButton = this.addButton(buttons.next(StringUtils.translate("gitmatica.gui.button.github.open_page")),
-                (button, mouseButton) -> this.withCode(GuiLvcGitHubLoginDialog::openPage));
+                (button, mouseButton) -> { this.withCode(GuiLvcGitHubLoginDialog::openPage); return true; });
         this.copyCodeButton = this.addButton(buttons.next(StringUtils.translate("gitmatica.gui.button.github.copy_code")),
-                (button, mouseButton) -> this.withCode(GuiLvcGitHubLoginDialog::copyCode));
+                (button, mouseButton) -> { this.withCode(GuiLvcGitHubLoginDialog::copyCode); return true; });
         this.addButton(buttons.next(StringUtils.translate("gitmatica.gui.button.github.close")),
-                (button, mouseButton) -> this.closeGui(true));
+                (button, mouseButton) -> { this.closeGui(true); return true; });
     }
 
     @Override
     public boolean onKeyTyped(KeyEvent input)
     {
-        if (input.key() == KeyCodes.KEY_ESCAPE)
+        if (input.key() == ScanCodes.SCAN_ESCAPE)
         {
             this.closeGui(true);
             return true;
@@ -88,7 +89,7 @@ class GuiLvcGitHubLoginDialog extends GuiLvcPanelDialog
     }
 
     @Override
-    protected void drawPanelContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawPanelContents(GuiContext ctx, int mouseX, int mouseY)
     {
         LvcGitHubLoginSession.Snapshot snapshot = this.session.snapshot();
         boolean waiting = snapshot.phase() == LvcGitHubLoginSession.Phase.WAITING;
@@ -148,6 +149,6 @@ class GuiLvcGitHubLoginDialog extends GuiLvcPanelDialog
     private static void openPage(LvcGitHubDeviceFlow.DeviceCode code)
     {
         String uri = code.verificationUri();
-        Util.getPlatform().openUri(uri.startsWith("https://github.com/") ? uri : FALLBACK_VERIFICATION_URI);
+        Blaze3D.openUri(URI.create(uri.startsWith("https://github.com/") ? uri : FALLBACK_VERIFICATION_URI));
     }
 }

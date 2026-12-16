@@ -14,7 +14,6 @@ import fi.dy.masa.malilib.util.StringUtils;
 
 abstract class GuiLvcPanelDialog extends GuiDialogBase
 {
-    protected static final int BACKGROUND_MOUSE = Integer.MIN_VALUE;
     protected static final int PANEL_BACKGROUND_COLOR = 0xE0000000;
     protected final int panelPadding;
     @Nullable private WidgetLvcPopupHost popupHost;
@@ -29,29 +28,26 @@ abstract class GuiLvcPanelDialog extends GuiDialogBase
     }
 
     @Override
-    protected final void drawWidgets(GuiContext ctx, int mouseX, int mouseY)
+    protected final void drawWidgets(GuiContext ctx)
     {
     }
 
     @Override
-    protected final void drawButtons(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
-    {
-    }
-
-    @Override
-    protected final void drawTitle(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected final void drawTitle(GuiContext ctx)
     {
         // Panel dialogs render their title inside the outlined popup.
     }
 
     @Override
-    protected final void drawContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected final void drawContents(GuiContext ctx)
     {
+        int mouseX = ctx.mouseX();
+        int mouseY = ctx.mouseY();
         Screen parent = this.getParent();
 
         if (parent != null)
         {
-            parent.extractRenderState(ctx.getGuiGraphics(), BACKGROUND_MOUSE, BACKGROUND_MOUSE, partialTicks);
+            parent.extractRenderState(LvcGuiMouse.offScreen(ctx));
         }
 
         RenderUtils.drawOutlinedBox(
@@ -70,16 +66,10 @@ abstract class GuiLvcPanelDialog extends GuiDialogBase
                 this.dialogTop + this.titleOffsetY(),
                 COLOR_WHITE
         );
-        this.drawPanelContents(ctx, mouseX, mouseY, partialTicks);
-        super.drawWidgets(ctx, mouseX, mouseY);
-        this.drawPanelWidgets(ctx, mouseX, mouseY, partialTicks);
-        super.drawButtons(
-                ctx,
-                this.buttonMouseX(mouseX),
-                this.buttonMouseY(mouseY),
-                partialTicks
-        );
-        this.drawPanelForeground(ctx, mouseX, mouseY, partialTicks);
+        this.drawPanelContents(ctx, mouseX, mouseY);
+        super.drawWidgets(this.isPopupOpen() ? LvcGuiMouse.offScreen(ctx) : ctx);
+        this.drawPanelWidgets(ctx, mouseX, mouseY);
+        this.drawPanelForeground(ctx, mouseX, mouseY);
 
         if (this.popupHost != null)
         {
@@ -98,16 +88,6 @@ abstract class GuiLvcPanelDialog extends GuiDialogBase
         return 6;
     }
 
-    protected int buttonMouseX(int mouseX)
-    {
-        return this.isPopupOpen() ? BACKGROUND_MOUSE : mouseX;
-    }
-
-    protected int buttonMouseY(int mouseY)
-    {
-        return this.isPopupOpen() ? BACKGROUND_MOUSE : mouseY;
-    }
-
     protected final <T extends WidgetLvcSearchableListDropdown<?>> T addPopup(T popup)
     {
         this.popupHost = this.addWidget(new WidgetLvcPopupHost(popup));
@@ -124,15 +104,15 @@ abstract class GuiLvcPanelDialog extends GuiDialogBase
         return this.popupHost != null && this.popupHost.isOpen();
     }
 
-    protected void drawPanelContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawPanelContents(GuiContext ctx, int mouseX, int mouseY)
     {
     }
 
-    protected void drawPanelWidgets(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawPanelWidgets(GuiContext ctx, int mouseX, int mouseY)
     {
     }
 
-    protected void drawPanelForeground(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawPanelForeground(GuiContext ctx, int mouseX, int mouseY)
     {
     }
 }

@@ -7,7 +7,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
 import fi.dy.masa.malilib.render.GuiContext;
-import fi.dy.masa.malilib.util.KeyCodes;
+import fi.dy.masa.malilib.util.input.ScanCodes;
 import fi.dy.masa.malilib.util.StringUtils;
 
 class GuiLvcMergeConflictDialog extends GuiLvcPanelDialog
@@ -59,7 +59,7 @@ class GuiLvcMergeConflictDialog extends GuiLvcPanelDialog
     @Override
     public boolean onKeyTyped(KeyEvent input)
     {
-        if (input.key() == KeyCodes.KEY_ESCAPE)
+        if (input.key() == ScanCodes.SCAN_ESCAPE)
         {
             this.cancelAndClose();
             return true;
@@ -69,7 +69,7 @@ class GuiLvcMergeConflictDialog extends GuiLvcPanelDialog
     }
 
     @Override
-    protected void drawPanelContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawPanelContents(GuiContext ctx, int mouseX, int mouseY)
     {
         this.drawMessageLines(ctx, this.dialogTop + MESSAGE_Y);
     }
@@ -98,12 +98,12 @@ class GuiLvcMergeConflictDialog extends GuiLvcPanelDialog
                 this::getStringWidth);
 
         this.addButton(buttons.next(baseLabel),
-                (button, mouseButton) -> this.chooseAndClose(LvcBranchMergeConflictResolution.BASE));
+                (button, mouseButton) -> { this.chooseAndClose(LvcBranchMergeConflictResolution.BASE); return true; });
         this.addButton(buttons.next(incomingLabel),
-                (button, mouseButton) -> this.chooseAndClose(LvcBranchMergeConflictResolution.INCOMING));
+                (button, mouseButton) -> { this.chooseAndClose(LvcBranchMergeConflictResolution.INCOMING); return true; });
         this.addButton(buttons.next(yoursLabel),
-                (button, mouseButton) -> this.chooseAndClose(LvcBranchMergeConflictResolution.YOURS));
-        this.addButton(buttons.next(cancelLabel), (button, mouseButton) -> this.cancelAndClose());
+                (button, mouseButton) -> { this.chooseAndClose(LvcBranchMergeConflictResolution.YOURS); return true; });
+        this.addButton(buttons.next(cancelLabel), (button, mouseButton) -> { this.cancelAndClose(); return true; });
     }
 
     private void chooseAndClose(LvcBranchMergeConflictResolution resolution)

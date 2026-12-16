@@ -6,7 +6,7 @@ import net.minecraft.client.input.KeyEvent;
 
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
 import fi.dy.masa.malilib.render.GuiContext;
-import fi.dy.masa.malilib.util.KeyCodes;
+import fi.dy.masa.malilib.util.input.ScanCodes;
 import fi.dy.masa.malilib.util.StringUtils;
 
 final class GuiLvcDeleteVersionDialog extends GuiLvcPanelDialog
@@ -54,7 +54,7 @@ final class GuiLvcDeleteVersionDialog extends GuiLvcPanelDialog
     @Override
     public boolean onKeyTyped(KeyEvent input)
     {
-        if (input.key() == KeyCodes.KEY_ESCAPE)
+        if (input.key() == ScanCodes.SCAN_ESCAPE)
         {
             this.chooseAndClose(this.cancelAction);
             return true;
@@ -64,7 +64,7 @@ final class GuiLvcDeleteVersionDialog extends GuiLvcPanelDialog
     }
 
     @Override
-    protected void drawPanelContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawPanelContents(GuiContext ctx, int mouseX, int mouseY)
     {
         int y = this.dialogTop + 28;
 
@@ -87,11 +87,11 @@ final class GuiLvcDeleteVersionDialog extends GuiLvcPanelDialog
                 this::getStringWidth);
 
         this.addButton(buttons.next(keepLabel),
-                (button, mouseButton) -> this.chooseAndClose(this.keepChangesAction));
+                (button, mouseButton) -> { this.chooseAndClose(this.keepChangesAction); return true; });
         this.addButton(buttons.next(deleteLabel),
-                (button, mouseButton) -> this.chooseAndClose(this.deleteChangesAction));
+                (button, mouseButton) -> { this.chooseAndClose(this.deleteChangesAction); return true; });
         this.addButton(buttons.next(cancelLabel),
-                (button, mouseButton) -> this.chooseAndClose(this.cancelAction));
+                (button, mouseButton) -> { this.chooseAndClose(this.cancelAction); return true; });
     }
 
     private void chooseAndClose(Runnable action)

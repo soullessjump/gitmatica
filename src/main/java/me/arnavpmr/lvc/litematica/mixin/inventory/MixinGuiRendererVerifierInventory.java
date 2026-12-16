@@ -4,11 +4,10 @@ import javax.annotation.Nullable;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.state.gui.GuiItemRenderState;
 import net.minecraft.util.ARGB;
@@ -30,7 +29,7 @@ public class MixinGuiRendererVerifierInventory
 
     @WrapOperation(method = "submitBlitFromItemAtlas(Lnet/minecraft/client/renderer/state/gui/GuiItemRenderState;Lnet/minecraft/client/gui/render/GuiItemAtlas$SlotView;)V",
                    at = @At(value = "NEW", target = "Lnet/minecraft/client/renderer/state/gui/BlitRenderState;"))
-    private BlitRenderState gitmatica_makeVerifierItemAtlasTransparent(RenderPipeline pipeline,
+    private BlitRenderState gitmatica_makeVerifierItemAtlasTransparent(GuiPipeline pipeline,
                                                                         TextureSetup textureSetup,
                                                                         Matrix3x2fc pose,
                                                                         int x1,
@@ -50,7 +49,7 @@ public class MixinGuiRendererVerifierInventory
         if (VerifierInventoryOverlay.transparentItemStates.contains(state))
         {
             color = ARGB.color(Math.round(ARGB.alpha(color) * VerifierInventoryOverlay.MISSING_ITEM_ALPHA), color);
-            pipeline = RenderPipelines.GUI_TEXTURED;
+            pipeline = GuiPipeline.TEXTURED;
         }
 
         return original.call(pipeline, textureSetup, pose, x1, y1, x2, y2, u1, u2, v1, v2, color, scissorArea, bounds);

@@ -32,9 +32,11 @@ public class WidgetListLvcChangeViewerEntries
     }
 
     @Override
-    public void drawContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    public void drawContents(GuiContext ctx)
     {
-        super.drawContents(ctx, mouseX, mouseY, partialTicks);
+        int mouseX = ctx.mouseX();
+        int mouseY = ctx.mouseY();
+        super.drawContents(ctx);
 
         VerifierInventoryPreview preview = this.view.lockedInventoryPreview();
 
@@ -161,7 +163,7 @@ public class WidgetListLvcChangeViewerEntries
     @Nullable
     private VerifierInventoryPreview hoveredInventoryPreview(int mouseX, int mouseY)
     {
-        for (WidgetLvcChangeViewerEntry widget : this.listWidgets)
+        for (WidgetLvcChangeViewerEntry widget : this.activeListWidgets)
         {
             VerifierInventoryPreview preview = widget.hoveredInventoryPreview(mouseX, mouseY);
 

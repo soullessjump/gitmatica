@@ -60,7 +60,7 @@ public class WidgetLvcVerticalScrollbar extends WidgetBase
     @Override
     protected boolean onMouseClickedImpl(MouseButtonEvent click, boolean doubleClick)
     {
-        if (click.input() != 0 || !this.isMouseOver((int) click.x(), (int) click.y()))
+        if (!click.isLeftMouse() || !this.isMouseOver((int) click.x(), (int) click.y()))
         {
             return false;
         }
@@ -85,14 +85,14 @@ public class WidgetLvcVerticalScrollbar extends WidgetBase
     @Override
     public void onMouseReleasedImpl(MouseButtonEvent click)
     {
-        if (click.input() == 0)
+        if (click.isLeftMouse())
         {
             this.dragging = false;
         }
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
         if (!this.isVisible())
         {

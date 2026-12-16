@@ -31,6 +31,8 @@ import fi.dy.masa.litematica.schematic.LitematicaSchematic;
 import fi.dy.masa.litematica.schematic.container.LitematicaBlockStateContainer;
 import fi.dy.masa.litematica.selection.Box;
 import fi.dy.masa.litematica.util.PositionUtils;
+import fi.dy.masa.malilib.util.data.tag.CompoundData;
+import fi.dy.masa.malilib.util.data.tag.converter.DataConverterNbt;
 
 public final class LvcLitematicImportSource
 {
@@ -126,16 +128,16 @@ public final class LvcLitematicImportSource
         }
 
         Map<BlockPos, byte[]> blockEntities = new HashMap<>();
-        Map<BlockPos, CompoundTag> sourceBlockEntities = schematic.getBlockEntityMapForRegion(name);
+        Map<BlockPos, CompoundData> sourceBlockEntities = schematic.getBlockEntityMapForRegion(name);
 
         if (sourceBlockEntities != null)
         {
-            for (Map.Entry<BlockPos, CompoundTag> entry : sourceBlockEntities.entrySet())
+            for (Map.Entry<BlockPos, CompoundData> entry : sourceBlockEntities.entrySet())
             {
                 BlockPos local = entry.getKey();
                 BlockPos projectPos = min.offset(local);
 
-                if (!entry.getValue().contains("id"))
+                if (!entry.getValue().containsLenient("id"))
                 {
                     problems.add("Block entity in sub-region " + name + " at " + describe(projectPos) + " has no type");
                     continue;
@@ -143,7 +145,7 @@ public final class LvcLitematicImportSource
 
                 try
                 {
-                    blockEntities.put(local, LvcCanonicalNbt.encodeBlockEntity(entry.getValue()));
+                    blockEntities.put(local, LvcCanonicalNbt.encodeBlockEntity(DataConverterNbt.toVanillaCompound(entry.getValue())));
                 }
                 catch (IOException | RuntimeException e)
                 {
@@ -228,7 +230,7 @@ public final class LvcLitematicImportSource
 
             for (LitematicaSchematic.EntityInfo info : sourceEntities)
             {
-                CompoundTag tag = info.nbt();
+                CompoundTag tag = DataConverterNbt.toVanillaCompound(info.nbt());
                 String type = tag.getStringOr("id", "");
                 byte[] canonical;
 

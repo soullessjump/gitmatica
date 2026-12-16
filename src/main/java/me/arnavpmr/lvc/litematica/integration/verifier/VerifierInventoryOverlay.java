@@ -28,6 +28,7 @@ import fi.dy.masa.malilib.render.InventoryOverlayType;
 import fi.dy.masa.malilib.util.GuiUtils;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.malilib.util.data.tag.CompoundData;
+import me.arnavpmr.lvc.litematica.gui.LvcGuiMouse;
 
 public class VerifierInventoryOverlay
 {
@@ -376,8 +377,8 @@ public class VerifierInventoryOverlay
 
         InventoryOverlay.renderInventoryBackground(ctx, type, x, y, metrics.slotsPerRow(), metrics.totalSlots());
         infoOverlayInstance = new VerifierInventoryOverlay(preview, colorSlots);
-        InventoryOverlay.renderInventoryStacks(ctx, type, inventory, x + metrics.slotOffsetX(), y + metrics.slotOffsetY(),
-                metrics.slotsPerRow(), 0, inventory.getContainerSize(), disabledSlots, mouseX, mouseY);
+        InventoryOverlay.renderInventoryStacks(LvcGuiMouse.at(ctx, mouseX, mouseY), type, inventory, x + metrics.slotOffsetX(),
+                y + metrics.slotOffsetY(), metrics.slotsPerRow(), 0, inventory.getContainerSize(), disabledSlots);
         infoOverlayInstance = null;
     }
 

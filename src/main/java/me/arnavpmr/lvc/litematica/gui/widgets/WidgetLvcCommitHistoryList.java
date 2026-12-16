@@ -160,7 +160,7 @@ public class WidgetLvcCommitHistoryList extends WidgetListBase<LvcCommitInfo, Wi
     @javax.annotation.Nullable
     public LvcCommitInfo entryAt(int mouseX, int mouseY)
     {
-        for (WidgetLvcCommitHistoryEntry widget : this.listWidgets)
+        for (WidgetLvcCommitHistoryEntry widget : this.activeListWidgets)
         {
             if (widget.isMouseOver(mouseX, mouseY))
             {
@@ -263,8 +263,10 @@ public class WidgetLvcCommitHistoryList extends WidgetListBase<LvcCommitInfo, Wi
     }
 
     @Override
-    public void drawContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    public void drawContents(GuiContext ctx)
     {
+        int mouseX = ctx.mouseX();
+        int mouseY = ctx.mouseY();
         RenderUtils.drawOutlinedBox(ctx, this.posX, this.posY, this.browserWidth, this.browserHeight,
                 0xB0000000, 0xFF999999);
         this.drawHistoryContents(ctx, mouseX, mouseY);
@@ -281,32 +283,19 @@ public class WidgetLvcCommitHistoryList extends WidgetListBase<LvcCommitInfo, Wi
 
     private void drawHistoryContents(GuiContext ctx, int mouseX, int mouseY)
     {
-        WidgetBase hovered = null;
 
-        for (WidgetLvcCommitHistoryEntry widget : this.listWidgets)
+        for (WidgetLvcCommitHistoryEntry widget : this.activeListWidgets)
         {
             LvcCommitInfo entry = widget.getEntry();
             boolean selected = this.allowMultiSelection ?
                     this.selectedEntries.contains(entry) :
                     entry != null && entry.equals(this.getLastSelectedEntry());
-            widget.render(ctx, mouseX, mouseY, selected);
-
-            if (widget.isMouseOver(mouseX, mouseY))
-            {
-                hovered = widget;
-            }
+            widget.render(ctx, selected);
         }
 
         this.updateHistoryScrollbar();
-        this.historyScrollbar.render(ctx, mouseX, mouseY, false);
-        this.searchBar.render(ctx, mouseX, mouseY, false);
-
-        if (hovered == null && this.searchBar.isMouseOver(mouseX, mouseY))
-        {
-            hovered = this.searchBar;
-        }
-
-        this.hoveredWidget = hovered;
+        this.historyScrollbar.render(ctx, false);
+        this.searchBar.render(ctx, false);
     }
 
     private void updateHistoryScrollbar()
@@ -398,7 +387,7 @@ public class WidgetLvcCommitHistoryList extends WidgetListBase<LvcCommitInfo, Wi
         }
 
         @Override
-        public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+        public void render(GuiContext ctx, boolean selected)
         {
             this.guiContext = ctx;
             RenderUtils.drawOutlinedBox(ctx, this.x, this.y, this.width, this.height,
@@ -407,7 +396,7 @@ public class WidgetLvcCommitHistoryList extends WidgetListBase<LvcCommitInfo, Wi
 
             if (this.searchOpen)
             {
-                this.searchBox.extractRenderState(ctx.getGuiGraphics(), mouseX, mouseY, 0);
+                this.searchBox.extractRenderState(ctx);
             }
         }
 

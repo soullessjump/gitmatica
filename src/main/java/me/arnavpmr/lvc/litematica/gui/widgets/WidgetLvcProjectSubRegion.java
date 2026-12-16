@@ -52,8 +52,10 @@ public class WidgetLvcProjectSubRegion extends WidgetListEntryBase<LvcManifest.R
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
+        int mouseX = ctx.mouseX();
+        int mouseY = ctx.mouseY();
         selected = this.entry != null && this.entry.name().equals(this.parent.getEditorGui().getSelectedRegionName());
 
         if (selected || this.isMouseOver(mouseX, mouseY))
@@ -84,12 +86,14 @@ public class WidgetLvcProjectSubRegion extends WidgetListEntryBase<LvcManifest.R
             this.drawString(ctx, this.x + 2, this.y + 7, 0xFFFFFFFF, name);
         }
 
-        super.render(ctx, mouseX, mouseY, selected);
+        super.render(ctx, selected);
     }
 
     @Override
-    public void postRenderHovered(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void postRenderHovered(GuiContext ctx, boolean selected)
     {
+        int mouseX = ctx.mouseX();
+        int mouseY = ctx.mouseY();
         if (this.entry != null && GuiBase.isMouseOver(mouseX, mouseY, this.x, this.y, this.buttonsStartX - this.x - 10, this.height))
         {
             List<String> text = new ArrayList<>();
@@ -98,7 +102,7 @@ public class WidgetLvcProjectSubRegion extends WidgetListEntryBase<LvcManifest.R
             RenderUtils.drawHoverText(ctx, mouseX, mouseY, text);
         }
 
-        super.postRenderHovered(ctx, mouseX, mouseY, selected);
+        super.postRenderHovered(ctx, selected);
     }
 
     private String vectorText(List<Integer> vector)

@@ -208,19 +208,23 @@ public class WidgetLvcBranchControls extends fi.dy.masa.malilib.gui.widgets.Widg
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
-        this.pushButton.render(ctx, mouseX, mouseY, false);
-        this.pullButton.render(ctx, mouseX, mouseY, false);
-        this.popupHost.render(ctx, mouseX, mouseY, false);
+        int mouseX = ctx.mouseX();
+        int mouseY = ctx.mouseY();
+        this.pushButton.render(ctx, false);
+        this.pullButton.render(ctx, false);
+        this.popupHost.render(ctx, false);
     }
 
     @Override
-    public void postRenderHovered(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void postRenderHovered(GuiContext ctx, boolean selected)
     {
-        this.pushButton.postRenderHovered(ctx, mouseX, mouseY, false);
-        this.pullButton.postRenderHovered(ctx, mouseX, mouseY, false);
-        this.popupHost.postRenderHovered(ctx, mouseX, mouseY, false);
+        int mouseX = ctx.mouseX();
+        int mouseY = ctx.mouseY();
+        this.pushButton.postRenderHovered(ctx, false);
+        this.pullButton.postRenderHovered(ctx, false);
+        this.popupHost.postRenderHovered(ctx, false);
     }
 
     private boolean isDropdownButtonRightClick(MouseButtonEvent click)

@@ -54,9 +54,9 @@ final class WidgetLvcBlockStateDiffTooltip extends WidgetBase
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
-        super.render(ctx, mouseX, mouseY, selected);
+        super.render(ctx, selected);
         fi.dy.masa.litematica.render.RenderUtils.renderBackgroundMask(
                 ctx, this.x + 1, this.y + 1, this.width - 1, this.height - 1);
         RenderUtils.drawOutlinedBox(

@@ -137,13 +137,13 @@ public class WidgetLvcChangeViewerEntry extends WidgetListEntrySortable<LvcChang
     @Override
     protected boolean onMouseClickedImpl(MouseButtonEvent click, boolean doubleClick)
     {
-        if (click.input() == 1 && this.entry.type() != LvcChangeEntry.Type.HEADER && this.entry.type() != LvcChangeEntry.Type.EMPTY)
+        if (click.isRightMouse() && this.entry.type() != LvcChangeEntry.Type.HEADER && this.entry.type() != LvcChangeEntry.Type.EMPTY)
         {
             this.view.openEntryMenu(this.entry, (int) click.x(), (int) click.y());
             return true;
         }
 
-        if (click.input() == 0 && this.isOverExpansionArrow(click))
+        if (click.isLeftMouse() && this.isOverExpansionArrow(click))
         {
             this.view.toggleExpanded(this.entry);
             return true;
@@ -179,7 +179,7 @@ public class WidgetLvcChangeViewerEntry extends WidgetListEntrySortable<LvcChang
     @Override
     public boolean canSelectAt(MouseButtonEvent click)
     {
-        if (click.input() != 0 ||
+        if (!click.isLeftMouse() ||
                 this.entry.type() == LvcChangeEntry.Type.HEADER ||
                 this.entry.type() == LvcChangeEntry.Type.EMPTY ||
                 this.isOverExpansionArrow(click))
@@ -191,8 +191,10 @@ public class WidgetLvcChangeViewerEntry extends WidgetListEntrySortable<LvcChang
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
+        int mouseX = ctx.mouseX();
+        int mouseY = ctx.mouseY();
         int color = this.isOdd ? 0xA0101010 : 0xA0303030;
 
         if (selected)
@@ -237,12 +239,14 @@ public class WidgetLvcChangeViewerEntry extends WidgetListEntrySortable<LvcChang
             case DATA -> this.renderDataRow(ctx, x1, x2, x3);
         }
 
-        super.render(ctx, mouseX, mouseY, selected);
+        super.render(ctx, selected);
     }
 
     @Override
-    public void postRenderHovered(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void postRenderHovered(GuiContext ctx, boolean selected)
     {
+        int mouseX = ctx.mouseX();
+        int mouseY = ctx.mouseY();
         if (this.canShowInventoryPreview())
         {
             return;
@@ -266,7 +270,7 @@ public class WidgetLvcChangeViewerEntry extends WidgetListEntrySortable<LvcChang
             }
 
             this.mismatchTooltip.setPosition(x, y);
-            this.mismatchTooltip.render(ctx, mouseX, mouseY, false);
+            this.mismatchTooltip.render(ctx, false);
         }
     }
 
@@ -298,7 +302,7 @@ public class WidgetLvcChangeViewerEntry extends WidgetListEntrySortable<LvcChang
         IGuiIcon icon = this.isExpanded() ? Icons.ARROW_DOWN : GitmaticaIcons.ARROW_RIGHT;
         int iconX = this.x + indent;
         int iconY = this.y + (this.height - icon.getHeight()) / 2;
-        icon.renderAt(ctx, iconX, iconY, 0, true, false);
+        icon.renderAt(ctx, iconX, iconY, true, false);
         this.drawString(ctx, this.x + indent + DISCLOSURE_ICON_WIDTH + DISCLOSURE_TEXT_GAP,
                 this.y + 7, color, Objects.toString(this.entry.label(), ""));
 

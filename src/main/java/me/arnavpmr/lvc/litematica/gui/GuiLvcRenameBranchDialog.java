@@ -12,7 +12,7 @@ import me.arnavpmr.lvc.litematica.gui.widgets.WidgetLvcBranchDropdown;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
 import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.render.RenderUtils;
-import fi.dy.masa.malilib.util.KeyCodes;
+import fi.dy.masa.malilib.util.input.ScanCodes;
 import fi.dy.masa.malilib.util.StringUtils;
 
 class GuiLvcRenameBranchDialog extends GuiLvcPanelDialog
@@ -118,13 +118,13 @@ class GuiLvcRenameBranchDialog extends GuiLvcPanelDialog
             return true;
         }
 
-        if (input.key() == KeyCodes.KEY_ENTER || input.key() == KeyCodes.KEY_KP_ENTER)
+        if (input.key() == ScanCodes.SCAN_RETURN || input.key() == ScanCodes.SCAN_KP_ENTER)
         {
             this.renameSelectedBranch();
             return true;
         }
 
-        if (this.nameField != null && this.nameField.isFocused() && input.key() != KeyCodes.KEY_ESCAPE)
+        if (this.nameField != null && this.nameField.isFocused() && input.key() != ScanCodes.SCAN_ESCAPE)
         {
             return this.nameField.keyPressed(input);
         }
@@ -149,7 +149,7 @@ class GuiLvcRenameBranchDialog extends GuiLvcPanelDialog
     }
 
     @Override
-    protected void drawPanelContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawPanelContents(GuiContext ctx, int mouseX, int mouseY)
     {
         this.drawStringWithShadow(ctx, StringUtils.translate("gitmatica.gui.label.lvc_project.rename_branch_select"),
                 this.dialogLeft + PADDING, this.dialogTop + 24, COLOR_WHITE);
@@ -158,11 +158,11 @@ class GuiLvcRenameBranchDialog extends GuiLvcPanelDialog
     }
 
     @Override
-    protected void drawPanelWidgets(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawPanelWidgets(GuiContext ctx, int mouseX, int mouseY)
     {
         if (this.nameField != null)
         {
-            this.nameField.extractRenderState(ctx.getGuiGraphics(), mouseX, mouseY, partialTicks);
+            this.nameField.extractRenderState(ctx);
         }
 
         if (this.errorMessage != null && this.nameField != null)
@@ -186,9 +186,9 @@ class GuiLvcRenameBranchDialog extends GuiLvcPanelDialog
         int cancelX = renameX + renameWidth + BUTTON_GAP;
 
         this.addButton(new ButtonGeneric(renameX, y, renameWidth, BUTTON_HEIGHT, renameLabel),
-                (button, mouseButton) -> this.renameSelectedBranch());
+                (button, mouseButton) -> { this.renameSelectedBranch(); return true; });
         this.addButton(new ButtonGeneric(cancelX, y, cancelWidth, BUTTON_HEIGHT, cancelLabel),
-                (button, mouseButton) -> this.closeGui(true));
+                (button, mouseButton) -> { this.closeGui(true); return true; });
     }
 
     private int getDropdownAlignedButtonX()

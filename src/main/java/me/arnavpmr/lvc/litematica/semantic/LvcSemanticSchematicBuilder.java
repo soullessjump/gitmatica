@@ -31,6 +31,8 @@ import fi.dy.masa.litematica.schematic.LitematicaSchematic.EntityInfo;
 import fi.dy.masa.litematica.schematic.container.LitematicaBlockStateContainer;
 import fi.dy.masa.litematica.selection.AreaSelection;
 import fi.dy.masa.litematica.util.BlockUtils;
+import fi.dy.masa.malilib.util.data.tag.CompoundData;
+import fi.dy.masa.malilib.util.data.tag.converter.DataConverterNbt;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.core.capture.LvcCapturePlanner;
 import me.arnavpmr.lvc.core.model.LvcChunk;
@@ -182,7 +184,7 @@ public final class LvcSemanticSchematicBuilder
         private final List<RegionView> regions;
         private final List<Map.Entry<String, String>> chunkRefs;
         private final Map<String, LitematicaBlockStateContainer> containers;
-        private final Map<String, Map<BlockPos, CompoundTag>> blockEntityMaps;
+        private final Map<String, Map<BlockPos, CompoundData>> blockEntityMaps;
         private final Map<String, List<EntityInfo>> entityLists;
         private final Map<LvcChunkCoordinate, List<RegionView>> regionsByChunk;
         private final Map<String, BlockState> blockStateCache = new HashMap<>();
@@ -444,14 +446,14 @@ public final class LvcSemanticSchematicBuilder
         return Map.copyOf(containers);
     }
 
-    private static Map<String, Map<BlockPos, CompoundTag>> createBlockEntityMap(LitematicaSchematic schematic,
+    private static Map<String, Map<BlockPos, CompoundData>> createBlockEntityMap(LitematicaSchematic schematic,
                                                                                 List<RegionView> regions) throws IOException
     {
-        Map<String, Map<BlockPos, CompoundTag>> blockEntityMaps = new HashMap<>();
+        Map<String, Map<BlockPos, CompoundData>> blockEntityMaps = new HashMap<>();
 
         for (RegionView region : regions)
         {
-            Map<BlockPos, CompoundTag> blockEntities = schematic.getBlockEntityMapForRegion(region.schematicName());
+            Map<BlockPos, CompoundData> blockEntities = schematic.getBlockEntityMapForRegion(region.schematicName());
 
             if (blockEntities == null)
             {
@@ -486,7 +488,7 @@ public final class LvcSemanticSchematicBuilder
 
     private static BuildStats populateSchematicChunk(List<RegionView> regions,
                                                Map<String, LitematicaBlockStateContainer> containers,
-                                               Map<String, Map<BlockPos, CompoundTag>> blockEntityMaps,
+                                               Map<String, Map<BlockPos, CompoundData>> blockEntityMaps,
                                                Map<String, List<EntityInfo>> entityLists,
                                                Map<String, BlockState> blockStateCache,
                                                BlockPos worldOrigin, @javax.annotation.Nullable ServerLevel lootPreviewWorld,
@@ -570,7 +572,7 @@ public final class LvcSemanticSchematicBuilder
                     blockEntity.putInt("x", x);
                     blockEntity.putInt("y", y);
                     blockEntity.putInt("z", z);
-                    blockEntityMaps.get(region.schematicName()).put(new BlockPos(x, y, z), blockEntity);
+                    blockEntityMaps.get(region.schematicName()).put(new BlockPos(x, y, z), DataConverterNbt.fromVanillaCompound(blockEntity));
                     blockEntityCount++;
                 }
             }
@@ -601,7 +603,7 @@ public final class LvcSemanticSchematicBuilder
 
                 CompoundTag entityNbt = LvcEntityNbt.materializeForRegion(entity.canonicalNbt(), region.min());
                 Vec3 regionPos = LvcEntityNbt.position(entityNbt);
-                entityLists.get(region.schematicName()).add(new EntityInfo(regionPos, entityNbt));
+                entityLists.get(region.schematicName()).add(new EntityInfo(regionPos, DataConverterNbt.fromVanillaCompound(entityNbt)));
                 entityCount++;
                 break;
             }
@@ -617,7 +619,7 @@ public final class LvcSemanticSchematicBuilder
         for (RegionView region : regions)
         {
             LitematicaBlockStateContainer container = schematic.getSubRegionContainer(region.schematicName());
-            Map<BlockPos, CompoundTag> blockEntities = schematic.getBlockEntityMapForRegion(region.schematicName());
+            Map<BlockPos, CompoundData> blockEntities = schematic.getBlockEntityMapForRegion(region.schematicName());
 
             if (container == null || blockEntities == null)
             {
@@ -646,7 +648,7 @@ public final class LvcSemanticSchematicBuilder
                             blockEntity.putInt("x", x);
                             blockEntity.putInt("y", y);
                             blockEntity.putInt("z", z);
-                            blockEntities.put(new BlockPos(x, y, z), blockEntity);
+                            blockEntities.put(new BlockPos(x, y, z), DataConverterNbt.fromVanillaCompound(blockEntity));
                         }
                     }
                 }

@@ -9,7 +9,6 @@ import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
 import me.arnavpmr.lvc.core.git.LvcCommitGraph;
 import me.arnavpmr.lvc.core.git.LvcCommitInfo;
 import java.nio.file.Path;
-import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -192,7 +191,7 @@ public class GuiLvcProjectManager
     public boolean onMouseClicked(MouseButtonEvent click, boolean doubleClick)
     {
 
-        if (this.actionMenu == null && click.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT &&
+        if (this.actionMenu == null && click.isRightMouse() &&
                 this.openVersionMenuAt((int) click.x(), (int) click.y()))
         {
             return true;
@@ -226,16 +225,9 @@ public class GuiLvcProjectManager
     }
 
     @Override
-    protected void drawButtons(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawWidgets(GuiContext ctx)
     {
-        if (this.actionMenu != null)
-        {
-            super.drawButtons(ctx, Integer.MIN_VALUE, Integer.MIN_VALUE, partialTicks);
-        }
-        else
-        {
-            super.drawButtons(ctx, mouseX, mouseY, partialTicks);
-        }
+        super.drawWidgets(this.actionMenu != null ? LvcGuiMouse.offScreen(ctx) : ctx);
 
         if (this.saveButton != null)
         {
@@ -245,17 +237,19 @@ public class GuiLvcProjectManager
     }
 
     @Override
-    protected void drawTitle(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawTitle(GuiContext ctx)
     {
-        super.drawTitle(ctx, mouseX, mouseY, partialTicks);
+        super.drawTitle(ctx);
         this.status.retryIfWaiting();
         this.header().draw(ctx);
     }
 
     @Override
-    protected void drawHoveredWidget(GuiContext ctx, int mouseX, int mouseY)
+    protected void drawHoveredWidget(GuiContext ctx)
     {
-        super.drawHoveredWidget(ctx, mouseX, mouseY);
+        int mouseX = ctx.mouseX();
+        int mouseY = ctx.mouseY();
+        super.drawHoveredWidget(ctx);
         this.header().drawHover(ctx, mouseX, mouseY);
     }
 
@@ -267,9 +261,11 @@ public class GuiLvcProjectManager
     }
 
     @Override
-    protected void drawTextFields(GuiContext ctx, int mouseX, int mouseY)
+    public void drawContents(GuiContext ctx)
     {
-        super.drawTextFields(ctx, mouseX, mouseY);
+        int mouseX = ctx.mouseX();
+        int mouseY = ctx.mouseY();
+        super.drawContents(ctx);
 
         if (this.branchControls != null)
         {
@@ -278,7 +274,7 @@ public class GuiLvcProjectManager
 
         if (this.actionMenu != null)
         {
-            this.actionMenu.render(ctx, mouseX, mouseY, false);
+            this.actionMenu.render(ctx, false);
         }
     }
 

@@ -8,7 +8,6 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.CompoundContainer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -22,6 +21,8 @@ import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacementManager;
 import fi.dy.masa.litematica.util.PositionUtils;
 import fi.dy.masa.litematica.util.SchematicUtils;
+import fi.dy.masa.malilib.util.data.tag.CompoundData;
+import fi.dy.masa.malilib.util.data.tag.converter.DataConverterNbt;
 import me.arnavpmr.lvc.litematica.overlay.LvcTrackingOverlayService;
 
 public class VerifierInventoryLookup
@@ -78,21 +79,21 @@ public class VerifierInventoryLookup
         }
 
         LocalPlacementPos placementPos = optionalPos.get();
-        Map<BlockPos, CompoundTag> blockEntities = placementPos.placement().getSchematic().getBlockEntityMapForRegion(placementPos.region());
+        Map<BlockPos, CompoundData> blockEntities = placementPos.placement().getSchematic().getBlockEntityMapForRegion(placementPos.region());
 
         if (blockEntities == null)
         {
             return Optional.empty();
         }
 
-        CompoundTag nbt = blockEntities.get(placementPos.pos());
+        CompoundData data = blockEntities.get(placementPos.pos());
 
-        if (nbt == null || Minecraft.getInstance().level == null)
+        if (data == null || Minecraft.getInstance().level == null)
         {
             return Optional.empty();
         }
 
-        BlockEntity blockEntity = BlockEntity.loadStatic(placementPos.pos(), placementPos.blockState(), nbt,
+        BlockEntity blockEntity = BlockEntity.loadStatic(placementPos.pos(), placementPos.blockState(), DataConverterNbt.toVanillaCompound(data),
                 Minecraft.getInstance().level.registryAccess());
 
         if (blockEntity == null)

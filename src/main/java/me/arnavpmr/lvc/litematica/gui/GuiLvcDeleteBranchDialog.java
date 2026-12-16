@@ -60,7 +60,7 @@ class GuiLvcDeleteBranchDialog extends GuiLvcPanelDialog
     }
 
     @Override
-    protected void drawPanelContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawPanelContents(GuiContext ctx, int mouseX, int mouseY)
     {
         this.drawStringWithShadow(ctx, StringUtils.translate("gitmatica.gui.label.lvc_project.delete_branch_select"),
                 this.dialogLeft + PADDING, this.dialogTop + 24, COLOR_WHITE);
@@ -77,9 +77,9 @@ class GuiLvcDeleteBranchDialog extends GuiLvcPanelDialog
         int cancelX = deleteX + deleteWidth + BUTTON_GAP;
 
         this.addButton(new ButtonGeneric(deleteX, y, deleteWidth, BUTTON_HEIGHT, deleteLabel),
-                (button, mouseButton) -> this.deleteSelectedBranch());
+                (button, mouseButton) -> { this.deleteSelectedBranch(); return true; });
         this.addButton(new ButtonGeneric(cancelX, y, cancelWidth, BUTTON_HEIGHT, cancelLabel),
-                (button, mouseButton) -> this.closeGui(true));
+                (button, mouseButton) -> { this.closeGui(true); return true; });
     }
 
     private int getDropdownAlignedButtonX()

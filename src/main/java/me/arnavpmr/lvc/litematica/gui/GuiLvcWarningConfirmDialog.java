@@ -9,7 +9,7 @@ import fi.dy.masa.malilib.config.options.ConfigBoolean;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
 import fi.dy.masa.malilib.gui.widgets.WidgetCheckBox;
 import fi.dy.masa.malilib.render.GuiContext;
-import fi.dy.masa.malilib.util.KeyCodes;
+import fi.dy.masa.malilib.util.input.ScanCodes;
 import fi.dy.masa.malilib.util.StringUtils;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
 
@@ -72,7 +72,7 @@ final class GuiLvcWarningConfirmDialog extends GuiLvcPanelDialog
     @Override
     public boolean onKeyTyped(KeyEvent input)
     {
-        if (input.key() == KeyCodes.KEY_ESCAPE)
+        if (input.key() == ScanCodes.SCAN_ESCAPE)
         {
             this.chooseAndClose(this.cancelAction);
             return true;
@@ -82,7 +82,7 @@ final class GuiLvcWarningConfirmDialog extends GuiLvcPanelDialog
     }
 
     @Override
-    protected void drawPanelContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawPanelContents(GuiContext ctx, int mouseX, int mouseY)
     {
         this.drawWarningText(ctx);
     }
@@ -131,9 +131,9 @@ final class GuiLvcWarningConfirmDialog extends GuiLvcPanelDialog
                 this::getStringWidth);
 
         this.addButton(buttons.next(okLabel),
-                (button, mouseButton) -> this.confirmAndClose());
+                (button, mouseButton) -> { this.confirmAndClose(); return true; });
         this.addButton(buttons.next(cancelLabel),
-                (button, mouseButton) -> this.chooseAndClose(this.cancelAction));
+                (button, mouseButton) -> { this.chooseAndClose(this.cancelAction); return true; });
     }
 
     private void confirmAndClose()

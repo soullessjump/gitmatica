@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import me.arnavpmr.lvc.litematica.gui.LvcGuiMouse;
 import me.arnavpmr.lvc.litematica.gui.LvcGuiText;
 import me.arnavpmr.lvc.litematica.util.LvcGuiTextFields;
 
@@ -17,7 +18,7 @@ import fi.dy.masa.malilib.gui.widgets.WidgetBase;
 import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.render.RenderUtils;
 import fi.dy.masa.malilib.util.GuiUtils;
-import fi.dy.masa.malilib.util.KeyCodes;
+import fi.dy.masa.malilib.util.input.ScanCodes;
 
 public abstract class WidgetLvcSearchableListDropdown<T> extends WidgetBase
 {
@@ -133,7 +134,7 @@ public abstract class WidgetLvcSearchableListDropdown<T> extends WidgetBase
             return false;
         }
 
-        if (click.input() == 0 && this.isMouseOverScrollbar(mouseX, mouseY))
+        if (click.isLeftMouse() && this.isMouseOverScrollbar(mouseX, mouseY))
         {
             this.scrollToMouseY(mouseY);
             this.draggingScrollbar = true;
@@ -169,7 +170,7 @@ public abstract class WidgetLvcSearchableListDropdown<T> extends WidgetBase
     @Override
     public void onMouseReleasedImpl(MouseButtonEvent click)
     {
-        if (click.input() == 0)
+        if (click.isLeftMouse())
         {
             this.draggingScrollbar = false;
         }
@@ -204,7 +205,7 @@ public abstract class WidgetLvcSearchableListDropdown<T> extends WidgetBase
             return false;
         }
 
-        if (input.key() == KeyCodes.KEY_ESCAPE)
+        if (input.key() == ScanCodes.SCAN_ESCAPE)
         {
             this.setOpen(false);
             return true;
@@ -241,9 +242,9 @@ public abstract class WidgetLvcSearchableListDropdown<T> extends WidgetBase
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
-        super.render(ctx, mouseX, mouseY, selected);
+        super.render(ctx, selected);
         this.renderClosedValue(ctx);
     }
 
@@ -256,8 +257,10 @@ public abstract class WidgetLvcSearchableListDropdown<T> extends WidgetBase
     }
 
     @Override
-    public void postRenderHovered(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void postRenderHovered(GuiContext ctx, boolean selected)
     {
+        int mouseX = ctx.mouseX();
+        int mouseY = ctx.mouseY();
         List<String> lines = this.closedTooltipLines();
 
         if (!this.open && !lines.isEmpty() && this.isMouseOverButton(mouseX, mouseY))
@@ -314,9 +317,9 @@ public abstract class WidgetLvcSearchableListDropdown<T> extends WidgetBase
         if (this.open)
         {
             Icons.FILE_ICON_SEARCH.renderAt(ctx, this.x + ICON_PADDING + 1,
-                    this.y + (this.height - Icons.FILE_ICON_SEARCH.getHeight()) / 2, 0, true, false);
-            this.searchField.extractRenderState(ctx.getGuiGraphics(), 0, 0, 0f);
-            Icons.ARROW_UP.renderAt(ctx, this.getArrowX(), this.y + (this.height - Icons.ARROW_UP.getHeight()) / 2, 0, true, false);
+                    this.y + (this.height - Icons.FILE_ICON_SEARCH.getHeight()) / 2, true, false);
+            this.searchField.extractRenderState(LvcGuiMouse.at(ctx, 0, 0));
+            Icons.ARROW_UP.renderAt(ctx, this.getArrowX(), this.y + (this.height - Icons.ARROW_UP.getHeight()) / 2, true, false);
         }
         else
         {
@@ -324,7 +327,7 @@ public abstract class WidgetLvcSearchableListDropdown<T> extends WidgetBase
 
             this.renderClosedIcon(ctx, this.x + ICON_PADDING, this.y + (this.height - this.iconSize()) / 2);
             this.drawString(ctx, textX, textY, 0xFFE0E0E0, displayedLabel);
-            Icons.ARROW_DOWN.renderAt(ctx, this.getArrowX(), this.y + (this.height - Icons.ARROW_DOWN.getHeight()) / 2, 0, true, false);
+            Icons.ARROW_DOWN.renderAt(ctx, this.getArrowX(), this.y + (this.height - Icons.ARROW_DOWN.getHeight()) / 2, true, false);
         }
     }
 

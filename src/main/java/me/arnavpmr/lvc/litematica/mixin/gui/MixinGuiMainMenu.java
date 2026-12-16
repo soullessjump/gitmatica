@@ -41,6 +41,7 @@ abstract class MixinGuiMainMenu extends GuiBase
             GuiLvcProjectBrowser browser = new GuiLvcProjectBrowser();
             browser.setParent(this.getParent());
             GuiBase.openGui(browser);
+            return true;
         });
     }
 }

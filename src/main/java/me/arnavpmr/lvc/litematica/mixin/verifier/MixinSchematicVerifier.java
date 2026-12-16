@@ -243,7 +243,7 @@ abstract class MixinSchematicVerifier implements GitmaticaVerifier
             return;
         }
 
-        int maximum = Configs.InfoOverlays.VERIFIER_ERROR_HILIGHT_MAX_POSITIONS.getIntegerValue();
+        int maximum = Configs.InfoOverlays.VERIFIER_ERROR_HIGHLIGHT_MAX_POSITIONS.getIntegerValue();
         BlockPos center = BlockPos.containing(this.mc.player.position());
         callbackInfo.setReturnValue(this.gitmatica$state
                 .sortedRenderFilterPositions(center, maximum));
@@ -258,7 +258,7 @@ abstract class MixinSchematicVerifier implements GitmaticaVerifier
             return;
         }
 
-        int maximum = Configs.InfoOverlays.VERIFIER_ERROR_HILIGHT_MAX_POSITIONS.getIntegerValue();
+        int maximum = Configs.InfoOverlays.VERIFIER_ERROR_HIGHLIGHT_MAX_POSITIONS.getIntegerValue();
         BlockPos center = BlockPos.containing(this.mc.player.position());
         List<BlockPos> positions = new ArrayList<>();
 
@@ -437,7 +437,7 @@ abstract class MixinSchematicVerifier implements GitmaticaVerifier
             return;
         }
 
-        int maximum = Configs.InfoOverlays.VERIFIER_ERROR_HILIGHT_MAX_POSITIONS.getIntegerValue();
+        int maximum = Configs.InfoOverlays.VERIFIER_ERROR_HIGHLIGHT_MAX_POSITIONS.getIntegerValue();
         BlockPos center = BlockPos.containing(this.mc.player.position());
         List<MismatchRenderPos> positions = this.gitmatica$state.sortedExplicitSelection(center, maximum);
         this.mismatchPositionsForRender.clear();

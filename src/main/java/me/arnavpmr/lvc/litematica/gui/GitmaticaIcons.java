@@ -3,9 +3,9 @@ package me.arnavpmr.lvc.litematica.gui;
 import org.apache.commons.lang3.tuple.Pair;
 import org.joml.Matrix3x2f;
 
-import com.mojang.blaze3d.textures.GpuSampler;
-import com.mojang.blaze3d.textures.GpuTextureView;
-import net.minecraft.client.renderer.RenderPipelines;
+import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 import fi.dy.masa.malilib.gui.interfaces.IGuiIcon;
@@ -75,7 +75,7 @@ public enum GitmaticaIcons implements IGuiIcon
     }
 
     @Override
-    public void renderAt(GuiContext context, int x, int y, float zLevel, boolean enabled, boolean selected)
+    public void renderAt(GuiContext context, int x, int y, boolean enabled, boolean selected)
     {
         this.renderScaledAt(context, x, y, this.width, this.height);
     }
@@ -92,7 +92,7 @@ public enum GitmaticaIcons implements IGuiIcon
         float uScale = 1.0F / TEXTURE_WIDTH;
         float vScale = 1.0F / TEXTURE_HEIGHT;
         context.addSimpleElement(new MaLiLibTexturedGuiElement(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 context.setupTexture(texture),
                 new Matrix3x2f(context.pose()),
                 x,

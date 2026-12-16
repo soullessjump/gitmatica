@@ -121,7 +121,7 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
     }
 
     @Override
-    public void drawContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    public void drawContents(GuiContext ctx)
     {
         if (this.state == null)
         {
@@ -134,7 +134,7 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
         this.drawProjectInfo(ctx);
         this.drawSubRegionLabel(ctx);
         this.drawEmptySubRegionMessage(ctx);
-        super.drawContents(ctx, mouseX, mouseY, partialTicks);
+        super.drawContents(ctx);
         this.drawStatus(ctx);
     }
 
@@ -155,15 +155,17 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
     }
 
     @Override
-    protected void drawTitle(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawTitle(GuiContext ctx)
     {
         ctx.drawString(ctx.fontRenderer(), this.getRenderedScreenTitle(), LEFT, TOP, COLOR_WHITE, false);
     }
 
     @Override
-    protected void drawHoveredWidget(GuiContext ctx, int mouseX, int mouseY)
+    protected void drawHoveredWidget(GuiContext ctx)
     {
-        super.drawHoveredWidget(ctx, mouseX, mouseY);
+        int mouseX = ctx.mouseX();
+        int mouseY = ctx.mouseY();
+        super.drawHoveredWidget(ctx);
 
         String fullTitle = this.getTitleString();
         String renderedTitle = this.getRenderedScreenTitle();

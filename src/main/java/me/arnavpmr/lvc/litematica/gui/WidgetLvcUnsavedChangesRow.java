@@ -2,7 +2,6 @@ package me.arnavpmr.lvc.litematica.gui;
 
 import java.util.List;
 import net.minecraft.client.input.MouseButtonEvent;
-import org.lwjgl.glfw.GLFW;
 import me.arnavpmr.lvc.litematica.gui.widgets.WidgetLvcActionMenu;
 
 import fi.dy.masa.malilib.gui.widgets.WidgetBase;
@@ -39,7 +38,7 @@ class WidgetLvcUnsavedChangesRow extends WidgetBase
     @Override
     protected boolean onMouseClickedImpl(MouseButtonEvent click, boolean doubleClick)
     {
-        if (click.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT)
+        if (click.isRightMouse())
         {
             this.gui.selectUnsavedChanges();
             this.gui.openContextMenu((int) click.x(), (int) click.y(), menuEntries(), this.gui::runProjectAction);
@@ -65,8 +64,10 @@ class WidgetLvcUnsavedChangesRow extends WidgetBase
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
+        int mouseX = ctx.mouseX();
+        int mouseY = ctx.mouseY();
         boolean hovered = this.isMouseOver(mouseX, mouseY);
         RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, hovered ? HOVER_BACKGROUND : BACKGROUND);
 

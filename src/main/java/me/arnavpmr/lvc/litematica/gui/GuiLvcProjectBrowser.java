@@ -243,7 +243,6 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
 
     private void reCreateGuiElements()
     {
-        this.clearButtons();
         this.clearWidgets();
         this.createElements();
     }

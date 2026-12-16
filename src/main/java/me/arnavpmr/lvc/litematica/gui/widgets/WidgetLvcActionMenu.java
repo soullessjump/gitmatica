@@ -56,9 +56,11 @@ public class WidgetLvcActionMenu<T> extends WidgetBase
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
-        super.render(ctx, mouseX, mouseY, selected);
+        int mouseX = ctx.mouseX();
+        int mouseY = ctx.mouseY();
+        super.render(ctx, selected);
         RenderUtils.drawOutlinedBox(ctx, this.x, this.y, this.width, this.height, 0xF0101010, 0xFFE0E0E0);
 
         int y = this.y + PANEL_PADDING;
@@ -67,7 +69,7 @@ public class WidgetLvcActionMenu<T> extends WidgetBase
         {
             ButtonGeneric button = new ButtonGeneric(this.x + PANEL_PADDING, y, this.width - PANEL_PADDING * 2, ROW_HEIGHT,
                     entry.label(), (IGuiIcon) null);
-            button.render(ctx, mouseX, mouseY, button.isMouseOver(mouseX, mouseY));
+            button.render(ctx, button.isMouseOver(mouseX, mouseY));
 
             if (entry.warning())
             {

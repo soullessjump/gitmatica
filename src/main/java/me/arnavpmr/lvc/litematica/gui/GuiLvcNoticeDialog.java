@@ -6,7 +6,7 @@ import net.minecraft.client.input.KeyEvent;
 
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
 import fi.dy.masa.malilib.render.GuiContext;
-import fi.dy.masa.malilib.util.KeyCodes;
+import fi.dy.masa.malilib.util.input.ScanCodes;
 import fi.dy.masa.malilib.util.StringUtils;
 
 class GuiLvcNoticeDialog extends GuiLvcPanelDialog
@@ -56,13 +56,13 @@ class GuiLvcNoticeDialog extends GuiLvcPanelDialog
         int y = this.dialogTop + this.dialogHeight - this.padding - BUTTON_HEIGHT;
         LvcButtonRowLayout buttons = new LvcButtonRowLayout(
                 x, y, BUTTON_HEIGHT, 0, 50, 18, this::getStringWidth);
-        this.addButton(buttons.next(okLabel), (button, mouseButton) -> this.closeGui(true));
+        this.addButton(buttons.next(okLabel), (button, mouseButton) -> { this.closeGui(true); return true; });
     }
 
     @Override
     public boolean onKeyTyped(KeyEvent input)
     {
-        if (input.key() == KeyCodes.KEY_ESCAPE)
+        if (input.key() == ScanCodes.SCAN_ESCAPE)
         {
             this.closeGui(true);
             return true;
@@ -72,7 +72,7 @@ class GuiLvcNoticeDialog extends GuiLvcPanelDialog
     }
 
     @Override
-    protected void drawPanelContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawPanelContents(GuiContext ctx, int mouseX, int mouseY)
     {
         int y = this.dialogTop + 28;
 

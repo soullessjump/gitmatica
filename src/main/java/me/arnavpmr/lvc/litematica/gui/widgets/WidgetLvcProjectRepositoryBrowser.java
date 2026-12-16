@@ -96,7 +96,7 @@ public class WidgetLvcProjectRepositoryBrowser extends WidgetFileBrowserBase imp
     @Override
     public boolean onMouseClicked(MouseButtonEvent click, boolean doubleClick)
     {
-        if (click.input() == 0 && this.isMouseOverScrollbar((int) click.x(), (int) click.y()))
+        if (click.isLeftMouse() && this.isMouseOverScrollbar((int) click.x(), (int) click.y()))
         {
             this.scrollToMouseY((int) click.y());
             this.draggingScrollbar = true;
@@ -114,7 +114,7 @@ public class WidgetLvcProjectRepositoryBrowser extends WidgetFileBrowserBase imp
             click.x() >= this.getBrowserEntryVisualX() &&
             click.x() < this.getBrowserEntryVisualX() + this.getBrowserEntryVisualWidth())
         {
-            for (WidgetDirectoryEntry widget : this.listWidgets)
+            for (WidgetDirectoryEntry widget : this.activeListWidgets)
             {
                 if (widget.isMouseOver((int) click.x(), (int) click.y()))
                 {
@@ -125,7 +125,7 @@ public class WidgetLvcProjectRepositoryBrowser extends WidgetFileBrowserBase imp
                         if (entryIndex >= 0 && entryIndex < this.listContents.size())
                         {
                             DirectoryEntry entry = this.listContents.get(entryIndex);
-                            boolean doubleClicked = click.button() == 0 && this.doubleClicks.click(entry.getFullPath(), click);
+                            boolean doubleClicked = click.isLeftMouse() && this.doubleClicks.click(entry.getFullPath(), click);
                             this.onEntryClicked(entry, entryIndex);
 
                             if (doubleClicked)
@@ -161,7 +161,7 @@ public class WidgetLvcProjectRepositoryBrowser extends WidgetFileBrowserBase imp
     {
         boolean handled = false;
 
-        if (click.input() == 0 && this.draggingScrollbar)
+        if (click.isLeftMouse() && this.draggingScrollbar)
         {
             this.draggingScrollbar = false;
             handled = true;
@@ -171,28 +171,22 @@ public class WidgetLvcProjectRepositoryBrowser extends WidgetFileBrowserBase imp
     }
 
     @Override
-    public void drawContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    public void drawContents(GuiContext ctx)
     {
         RenderUtils.drawOutlinedBox(ctx, this.posX, this.posY, this.browserWidth, this.browserHeight, 0xB0000000, COLOR_HORIZONTAL_BAR);
-        this.drawBrowserContents(ctx, mouseX, mouseY, partialTicks);
-        this.drawAdditionalContents(ctx, mouseX, mouseY);
+        this.drawBrowserContents(ctx, ctx.mouseX(), ctx.mouseY());
+        this.drawAdditionalContents(ctx);
     }
 
-    private void drawBrowserContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    private void drawBrowserContents(GuiContext ctx, int mouseX, int mouseY)
     {
-        WidgetBase hovered = null;
         boolean drawScrollbar = this.hasScrollableEntries();
 
-        for (WidgetDirectoryEntry widget : this.listWidgets)
+        for (WidgetDirectoryEntry widget : this.activeListWidgets)
         {
             DirectoryEntry entry = widget.getEntry();
             boolean isSelected = this.allowMultiSelection ? this.selectedEntries.contains(entry) : entry != null && entry.equals(this.getLastSelectedEntry());
-            widget.render(ctx, mouseX, mouseY, isSelected);
-
-            if (widget.isMouseOver(mouseX, mouseY))
-            {
-                hovered = widget;
-            }
+            widget.render(ctx, isSelected);
         }
 
         if (drawScrollbar)
@@ -201,7 +195,7 @@ public class WidgetLvcProjectRepositoryBrowser extends WidgetFileBrowserBase imp
             int totalHeight = Math.max(this.getEntriesTotalHeight(), scrollbarHeight);
             int scrollBarX = this.getScrollbarX();
             int scrollBarY = this.browserEntriesStartY + this.browserEntriesOffsetY;
-            this.scrollBar.render(ctx, mouseX, mouseY, partialTicks, scrollBarX, scrollBarY, SCROLLBAR_WIDTH, scrollbarHeight, totalHeight);
+            this.scrollBar.render(ctx, scrollBarX, scrollBarY, SCROLLBAR_WIDTH, scrollbarHeight, totalHeight);
 
             if (this.scrollBar.getValue() != this.lastScrollbarPosition)
             {
@@ -217,15 +211,8 @@ public class WidgetLvcProjectRepositoryBrowser extends WidgetFileBrowserBase imp
 
         if (this.widgetSearchBar != null)
         {
-            this.widgetSearchBar.render(ctx, mouseX, mouseY, false);
+            this.widgetSearchBar.render(ctx, false);
         }
-
-        if (hovered == null && this.widgetSearchBar != null && this.widgetSearchBar.isMouseOver(mouseX, mouseY))
-        {
-            hovered = this.widgetSearchBar;
-        }
-
-        this.hoveredWidget = hovered;
     }
 
     private boolean hasScrollableEntries()
@@ -330,11 +317,11 @@ public class WidgetLvcProjectRepositoryBrowser extends WidgetFileBrowserBase imp
 
                     if (LvcProjectCatalog.isProjectRepository(entry))
                     {
-                        projects.add(new DirectoryEntry(DirectoryEntryType.FILE, this.currentDirectory, name, null));
+                        projects.add(new DirectoryEntry(DirectoryEntryType.FILE, this.currentDirectory, name, null, this.displayHoverInfo()));
                     }
                     else
                     {
-                        directories.add(new DirectoryEntry(DirectoryEntryType.DIRECTORY, this.currentDirectory, name, null));
+                        directories.add(new DirectoryEntry(DirectoryEntryType.DIRECTORY, this.currentDirectory, name, null, this.displayHoverInfo()));
                     }
                 }
             }
@@ -405,7 +392,7 @@ public class WidgetLvcProjectRepositoryBrowser extends WidgetFileBrowserBase imp
     }
 
     @Override
-    protected void drawAdditionalContents(GuiContext ctx, int mouseX, int mouseY)
+    protected void drawAdditionalContents(GuiContext ctx)
     {
         this.drawSelectedProjectInfo(ctx, this.selectedProject, this.selectedSummary);
     }

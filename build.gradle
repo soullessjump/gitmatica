@@ -1,5 +1,5 @@
 plugins {
-    id "net.fabricmc.fabric-loom" version "1.17.+"
+    id "net.fabricmc.fabric-loom" version "1.20.2"
     id "maven-publish"
 }
 
@@ -27,12 +27,12 @@ dependencies {
     implementation "net.fabricmc:fabric-loader:${project.fabric_loader_version}"
     implementation "com.google.code.findbugs:jsr305:3.0.2"
 
-    // sakura-ryoko maven dropped these 26.2 versions; Modrinth jars carry no pom, so their transitive deps are listed here.
-    implementation "maven.modrinth:malilib:${project.malilib_version}"
-    implementation "maven.modrinth:litematica:${project.litematica_version}"
-    implementation "net.fabricmc.fabric-api:fabric-api-base:2.0.4+ece063239e"
-    implementation "net.fabricmc.fabric-api:fabric-networking-api-v1:6.3.3+72073ef09e"
-    implementation "net.fabricmc.fabric-api:fabric-resource-loader-v1:2.0.13+9edec1269e"
+    // Modrinth jars carry no pom, so their transitive deps are listed here.
+    implementation "maven.modrinth:malilib:${project.malilib_modrinth_id}"
+    implementation "maven.modrinth:litematica:${project.litematica_modrinth_id}"
+    implementation "net.fabricmc.fabric-api:fabric-api-base:2.1.2+59cb0b3b72"
+    implementation "net.fabricmc.fabric-api:fabric-networking-api-v1:6.4.9+baf6b6fc72"
+    implementation "net.fabricmc.fabric-api:fabric-resource-loader-v1:3.1.8+3a27814372"
     implementation "me.fallenbreath:conditional-mixin-fabric:0.6.4"
     compileOnly "org.jetbrains:annotations:26.0.2"
 

@@ -38,6 +38,6 @@ abstract class MixinGuiSchematicSaveBase
         gui.addButton(
                 button,
                 (pressed, mouseButton) ->
-                        LvcCreateProjectAction.promptFromSaveGui(gui));
+                        { LvcCreateProjectAction.promptFromSaveGui(gui); return true; });
     }
 }

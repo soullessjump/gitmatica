@@ -99,14 +99,18 @@ public class WidgetLvcPopupHost extends WidgetBase
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
-        this.dropdown.render(ctx, mouseX, mouseY, selected);
+        int mouseX = ctx.mouseX();
+        int mouseY = ctx.mouseY();
+        this.dropdown.render(ctx, selected);
     }
 
     @Override
-    public void postRenderHovered(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void postRenderHovered(GuiContext ctx, boolean selected)
     {
-        this.dropdown.postRenderHovered(ctx, mouseX, mouseY, selected);
+        int mouseX = ctx.mouseX();
+        int mouseY = ctx.mouseY();
+        this.dropdown.postRenderHovered(ctx, selected);
     }
 }

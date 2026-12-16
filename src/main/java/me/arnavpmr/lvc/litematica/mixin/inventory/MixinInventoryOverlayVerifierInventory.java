@@ -18,7 +18,8 @@ import fi.dy.masa.malilib.render.GuiContext;
 @Mixin(value = fi.dy.masa.malilib.render.InventoryOverlay.class)
 public class MixinInventoryOverlayVerifierInventory
 {
-    @WrapOperation(method = "renderInventoryStacks(Lfi/dy/masa/malilib/render/GuiContext;Lfi/dy/masa/malilib/render/InventoryOverlayType;Lnet/minecraft/world/Container;IIIIILjava/util/Set;DD)V",
+    @WrapOperation(method = {"renderInventoryStacks(Lfi/dy/masa/malilib/render/GuiContext;Lfi/dy/masa/malilib/render/InventoryOverlayType;Lnet/minecraft/world/Container;IIIIILjava/util/Set;)V",
+                             "renderItemStacks(Lfi/dy/masa/malilib/render/GuiContext;Lnet/minecraft/world/Container;IIIIILjava/util/Set;)V"},
                    at = @At(value = "INVOKE", target = "Lnet/minecraft/world/Container;getItem(I)Lnet/minecraft/world/item/ItemStack;"))
     private static ItemStack gitmatica_shareVerifierInventorySlot(Container instance, int i, Operation<ItemStack> original, @Share("slotIndex") LocalIntRef slotIndex)
     {
@@ -26,24 +27,25 @@ public class MixinInventoryOverlayVerifierInventory
         return original.call(instance, i);
     }
 
-    @WrapOperation(method = "renderInventoryStacks(Lfi/dy/masa/malilib/render/GuiContext;Lfi/dy/masa/malilib/render/InventoryOverlayType;Lnet/minecraft/world/Container;IIIIILjava/util/Set;DD)V",
-                   at = @At(value = "INVOKE", target = "Lfi/dy/masa/malilib/render/InventoryOverlay;renderStackAt(Lfi/dy/masa/malilib/render/GuiContext;Lnet/minecraft/world/item/ItemStack;FFFDD)V"))
-    private static void gitmatica_drawVerifierInventoryOverlay(GuiContext ctx, ItemStack stack, float x, float y, float scale, double mouseX, double mouseY,
+    @WrapOperation(method = {"renderInventoryStacks(Lfi/dy/masa/malilib/render/GuiContext;Lfi/dy/masa/malilib/render/InventoryOverlayType;Lnet/minecraft/world/Container;IIIIILjava/util/Set;)V",
+                             "renderItemStacks(Lfi/dy/masa/malilib/render/GuiContext;Lnet/minecraft/world/Container;IIIIILjava/util/Set;)V"},
+                   at = @At(value = "INVOKE", target = "Lfi/dy/masa/malilib/render/InventoryOverlay;renderStackAt(Lfi/dy/masa/malilib/render/GuiContext;Lnet/minecraft/world/item/ItemStack;FFF)V"))
+    private static void gitmatica_drawVerifierInventoryOverlay(GuiContext ctx, ItemStack stack, float x, float y, float scale,
                                                                 Operation<Void> original, @Share("slotIndex") LocalIntRef slotIndex)
     {
         if (VerifierInventoryOverlay.infoOverlayInstance != null)
         {
-            stack = VerifierInventoryOverlay.infoOverlayInstance.drawStackInternal(ctx, new Slot(null, slotIndex.get(), (int) x, (int) y), stack);
-            original.call(ctx, stack, x, y, scale, mouseX, mouseY);
+            stack = VerifierInventoryOverlay.infoOverlayInstance.drawStackInternal(ctx, new Slot(null, slotIndex.get(), (int) x, (int) y, Slot.Section.CONTAINER), stack);
+            original.call(ctx, stack, x, y, scale);
             VerifierInventoryOverlay.infoOverlayInstance.finalizeDrawStackInternal();
         }
         else
         {
-            original.call(ctx, stack, x, y, scale, mouseX, mouseY);
+            original.call(ctx, stack, x, y, scale);
         }
     }
 
-    @WrapWithCondition(method = "renderInventoryStacks(Lfi/dy/masa/malilib/render/GuiContext;Lfi/dy/masa/malilib/render/InventoryOverlayType;Lnet/minecraft/world/Container;IIIIILjava/util/Set;DD)V",
+    @WrapWithCondition(method = "renderHoveredStack(Lfi/dy/masa/malilib/render/GuiContext;DD)V",
                        at = @At(value = "INVOKE", target = "Lfi/dy/masa/malilib/render/InventoryOverlay;renderStackToolTipStyled(Lfi/dy/masa/malilib/render/GuiContext;IILnet/minecraft/world/item/ItemStack;)V"))
     private static boolean gitmatica_delayVerifierInventoryTooltip(GuiContext ctx, int x, int y, ItemStack stack)
     {
@@ -56,7 +58,7 @@ public class MixinInventoryOverlayVerifierInventory
         return true;
     }
 
-    @Inject(method = "renderInventoryStacks(Lfi/dy/masa/malilib/render/GuiContext;Lfi/dy/masa/malilib/render/InventoryOverlayType;Lnet/minecraft/world/Container;IIIIILjava/util/Set;DD)V", at = @At("RETURN"))
+    @Inject(method = "renderInventoryStacks(Lfi/dy/masa/malilib/render/GuiContext;Lfi/dy/masa/malilib/render/InventoryOverlayType;Lnet/minecraft/world/Container;IIIIILjava/util/Set;)V", at = @At("RETURN"))
     private static void gitmatica_cleanVerifierInventoryOverlay(CallbackInfo ci)
     {
         VerifierInventoryOverlay.infoOverlayInstance = null;

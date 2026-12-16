@@ -30,6 +30,7 @@ import fi.dy.masa.litematica.schematic.verifier.SchematicVerifier.MismatchRender
 import me.arnavpmr.lvc.litematica.integration.verifier.VerifierInventoryPreview;
 import me.arnavpmr.lvc.litematica.integration.verifier.GitmaticaVerifiers;
 import fi.dy.masa.litematica.util.BlockInfoListType;
+import fi.dy.masa.malilib.util.input.ScanCodes;
 import fi.dy.masa.malilib.gui.GuiListBase;
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.gui.button.ButtonBase;
@@ -151,7 +152,10 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
         buttonWidth = this.getStringWidth(label) + 20;
         button = new ButtonGeneric(menuX - buttonWidth - 4, y, buttonWidth, 20, label);
         this.addButton(button, (ignored, ignoredMouseButton) ->
-                LvcSchematicPlacementRowActions.openProjectManager(this.placement));
+        {
+            LvcSchematicPlacementRowActions.openProjectManager(this.placement);
+            return true;
+        });
     }
 
     private void addStatusLabels(int y)
@@ -541,10 +545,10 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
     }
 
     @Override
-    protected void drawTextFields(GuiContext ctx, int mouseX, int mouseY)
+    public void drawContents(GuiContext ctx)
     {
-        super.drawTextFields(ctx, mouseX, mouseY);
-        this.popup.render(ctx, mouseX, mouseY);
+        super.drawContents(ctx);
+        this.popup.render(ctx, ctx.mouseX(), ctx.mouseY());
     }
 
     @Override
@@ -922,7 +926,7 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
                 case SET_LIST_TYPE:
                     this.parent.verifier.reset();
                     BlockInfoListType type = this.parent.placement.getSchematicVerifierType();
-                    this.parent.placement.setSchematicVerifierType((BlockInfoListType) type.cycle(mouseButton == 0));
+                    this.parent.placement.setSchematicVerifierType((BlockInfoListType) type.cycle(mouseButton == ScanCodes.OFFSET_MOUSE_LEFT));
                     break;
                 case RESET_IGNORED:
                     GitmaticaVerifiers.extension(this.parent.verifier).gitmatica$resetHiddenMismatches();

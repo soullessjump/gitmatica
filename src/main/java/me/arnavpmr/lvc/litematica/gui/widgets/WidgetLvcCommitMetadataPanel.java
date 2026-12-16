@@ -81,8 +81,10 @@ public class WidgetLvcCommitMetadataPanel extends WidgetBase
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
+        int mouseX = ctx.mouseX();
+        int mouseY = ctx.mouseY();
         if (this.width <= 0 || this.height <= 0)
         {
             return;
@@ -139,7 +141,7 @@ public class WidgetLvcCommitMetadataPanel extends WidgetBase
         }
 
         ctx.popScissor();
-        this.scrollbar.render(ctx, mouseX, mouseY, false);
+        this.scrollbar.render(ctx, false);
     }
 
     private List<CommitMetadataLine> createLines(LvcCommitInfo commit, int maxWidth)

@@ -74,9 +74,9 @@ class GuiLvcTextInputDialog extends GuiTextInput
     }
 
     @Override
-    public void drawContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    public void drawContents(GuiContext ctx)
     {
-        super.drawContents(ctx, mouseX, mouseY, partialTicks);
+        super.drawContents(ctx);
 
         if (this.errorMessage != null)
         {
@@ -89,7 +89,7 @@ class GuiLvcTextInputDialog extends GuiTextInput
     }
 
     @Override
-    protected void drawTitle(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawTitle(GuiContext ctx)
     {
         // GuiTextInput already draws the title inside the dialog box.
     }

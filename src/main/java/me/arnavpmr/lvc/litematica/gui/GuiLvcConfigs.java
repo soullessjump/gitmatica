@@ -64,6 +64,8 @@ public class GuiLvcConfigs extends GuiConfigsBase implements IConfigGuiAllTab
             {
                 this.promptTokenFile(store);
             }
+
+            return true;
         });
     }
 

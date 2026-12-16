@@ -59,7 +59,7 @@ class GuiLvcMergeBranchDialog extends GuiLvcPanelDialog
     }
 
     @Override
-    protected void drawPanelContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawPanelContents(GuiContext ctx, int mouseX, int mouseY)
     {
         this.drawStringWithShadow(ctx, StringUtils.translate("gitmatica.gui.label.lvc_project.merge_branch_select"),
                 this.dialogLeft + PADDING, this.dialogTop + 24, COLOR_WHITE);
@@ -76,9 +76,9 @@ class GuiLvcMergeBranchDialog extends GuiLvcPanelDialog
         int cancelX = mergeX + mergeWidth + BUTTON_GAP;
 
         this.addButton(new ButtonGeneric(mergeX, y, mergeWidth, BUTTON_HEIGHT, mergeLabel),
-                (button, mouseButton) -> this.mergeSelectedBranch());
+                (button, mouseButton) -> { this.mergeSelectedBranch(); return true; });
         this.addButton(new ButtonGeneric(cancelX, y, cancelWidth, BUTTON_HEIGHT, cancelLabel),
-                (button, mouseButton) -> this.closeGui(true));
+                (button, mouseButton) -> { this.closeGui(true); return true; });
     }
 
     private int getDropdownAlignedButtonX()

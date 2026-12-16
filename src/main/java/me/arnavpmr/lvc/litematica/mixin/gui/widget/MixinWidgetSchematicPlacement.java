@@ -62,6 +62,7 @@ abstract class MixinWidgetSchematicPlacement extends WidgetListEntryBase<Schemat
         this.addButton(enabled, (pressed, mouseButton) -> {
             placement.toggleEnabled();
             parent.refreshEntries();
+            return true;
         });
         right = enabled.getX() - GITMATICA_BUTTON_GAP;
         right = this.gitmatica$addButton(
@@ -80,8 +81,6 @@ abstract class MixinWidgetSchematicPlacement extends WidgetListEntryBase<Schemat
     @Inject(method = "render", at = @At("TAIL"))
     private void gitmatica$renderTrackingOverlayIcon(
             GuiContext context,
-            int mouseX,
-            int mouseY,
             boolean selected,
             CallbackInfo callbackInfo)
     {
@@ -93,7 +92,6 @@ abstract class MixinWidgetSchematicPlacement extends WidgetListEntryBase<Schemat
                     context,
                     this.x + 2,
                     this.y + 5,
-                    this.zLevel,
                     false,
                     false);
         }
@@ -107,7 +105,7 @@ abstract class MixinWidgetSchematicPlacement extends WidgetListEntryBase<Schemat
                 -1,
                 true,
                 StringUtils.translate(translationKey));
-        this.addButton(button, (pressed, mouseButton) -> action.run());
+        this.addButton(button, (pressed, mouseButton) -> { action.run(); return true; });
         return button.getX() - GITMATICA_BUTTON_GAP;
     }
 }

@@ -11,10 +11,8 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import org.lwjgl.glfw.GLFW;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.core.LvcFriendlyErrors.Operation;
 import me.arnavpmr.lvc.core.task.LvcOperationHandle;
@@ -30,6 +28,8 @@ import fi.dy.masa.litematica.gui.GuiMainMenu;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
 import fi.dy.masa.litematica.selection.AreaSelection;
 import fi.dy.masa.malilib.gui.GuiBase;
+import fi.dy.masa.malilib.util.input.InputUtils;
+import fi.dy.masa.malilib.util.input.ScanCodes;
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.gui.button.IButtonActionListener;
 import fi.dy.masa.malilib.util.GuiUtils;
@@ -872,7 +872,7 @@ final class GuiLvcProjectController
 
     private static boolean isLeftShiftDown()
     {
-        return InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), GLFW.GLFW_KEY_LEFT_SHIFT);
+        return InputUtils.isKeyHeld(ScanCodes.SCAN_LEFT_SHIFT);
     }
 
     private static String shortCommitId(String commitId)

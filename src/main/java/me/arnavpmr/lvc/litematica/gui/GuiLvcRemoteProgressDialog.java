@@ -40,11 +40,11 @@ class GuiLvcRemoteProgressDialog extends GuiLvcPanelDialog
         LvcButtonRowLayout buttons = new LvcButtonRowLayout(
                 this.dialogLeft + PADDING, y, BUTTON_HEIGHT, 4, 60, 18, this::getStringWidth);
         this.cancelButton = this.addButton(buttons.next(StringUtils.translate("gitmatica.gui.button.remote_progress.cancel")),
-                (button, mouseButton) -> this.progress.cancel());
+                (button, mouseButton) -> { this.progress.cancel(); return true; });
     }
 
     @Override
-    protected void drawPanelContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawPanelContents(GuiContext ctx, int mouseX, int mouseY)
     {
         LvcRemoteProgress.Snapshot snapshot = this.progress.snapshot();
         boolean cancelling = this.progress.isCancelled();

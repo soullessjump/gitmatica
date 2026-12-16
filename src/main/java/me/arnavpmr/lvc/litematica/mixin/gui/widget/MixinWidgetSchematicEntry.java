@@ -94,8 +94,6 @@ abstract class MixinWidgetSchematicEntry extends WidgetListEntryBase<LitematicaS
     @Inject(method = "render", at = @At("TAIL"))
     private void gitmatica$renderTrackingOverlayIcon(
             GuiContext context,
-            int mouseX,
-            int mouseY,
             boolean selected,
             CallbackInfo callbackInfo)
     {
@@ -105,7 +103,6 @@ abstract class MixinWidgetSchematicEntry extends WidgetListEntryBase<LitematicaS
                     context,
                     this.x + 2,
                     this.y + 5,
-                    this.zLevel,
                     false,
                     false);
         }
@@ -119,7 +116,7 @@ abstract class MixinWidgetSchematicEntry extends WidgetListEntryBase<LitematicaS
                 -1,
                 true,
                 StringUtils.translate(translationKey));
-        this.addButton(button, (pressed, mouseButton) -> action.run());
+        this.addButton(button, (pressed, mouseButton) -> { action.run(); return true; });
         return button.getWidth() + 1;
     }
 }

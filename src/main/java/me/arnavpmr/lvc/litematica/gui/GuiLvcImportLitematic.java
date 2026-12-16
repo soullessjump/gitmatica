@@ -49,7 +49,7 @@ public class GuiLvcImportLitematic extends GuiSchematicBrowserBase
         super.initGui();
         ButtonGeneric button = new ButtonGeneric(10, this.height - 26, -1, 20,
                 StringUtils.translate("gitmatica.gui.button.loaded_schematics.lvc_create_project"));
-        this.addButton(button, (pressed, mouseButton) -> this.createFromSelectedFile());
+        this.addButton(button, (pressed, mouseButton) -> { this.createFromSelectedFile(); return true; });
     }
 
     private void createFromSelectedFile()

@@ -15,7 +15,7 @@ import fi.dy.masa.malilib.gui.GuiTextFieldInteger;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
 import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.render.RenderUtils;
-import fi.dy.masa.malilib.util.KeyCodes;
+import fi.dy.masa.malilib.util.input.ScanCodes;
 import fi.dy.masa.malilib.util.StringUtils;
 
 final class GuiLvcProjectSubRegionDialog extends GuiDialogBase
@@ -45,7 +45,6 @@ final class GuiLvcProjectSubRegionDialog extends GuiDialogBase
     private static final int COLUMN_GAP = 16;
     private static final int BUTTON_HEIGHT = 20;
     private static final int MOVE_BUTTON_TOP = COORDINATE_TOP + FIELD_GAP * 2 + 22;
-    private static final int BACKGROUND_MOUSE = Integer.MIN_VALUE;
     private static final String PLUS_MINUS_HOVER =
             "litematica.gui.button.hover.plus_minus_tip_ctrl_alt_shift";
 
@@ -118,7 +117,7 @@ final class GuiLvcProjectSubRegionDialog extends GuiDialogBase
                             y,
                             Icons.BUTTON_PLUS_MINUS_16,
                             StringUtils.translate(PLUS_MINUS_HOVER)),
-                    (button, mouseButton) -> this.nudgeField(field, mouseButton));
+                    (button, mouseButton) -> { this.nudgeField(field, mouseButton); return true; });
             y += FIELD_GAP;
         }
     }
@@ -128,7 +127,7 @@ final class GuiLvcProjectSubRegionDialog extends GuiDialogBase
         String label = StringUtils.translate("litematica.gui.button.move_to_player");
         int y = this.dialogTop + MOVE_BUTTON_TOP;
         this.addButton(new ButtonGeneric(x, y, COLUMN_WIDTH, BUTTON_HEIGHT, label),
-                (button, mouseButton) -> this.moveCornerToPlayer(fields));
+                (button, mouseButton) -> { this.moveCornerToPlayer(fields); return true; });
     }
 
     private void createButtons()
@@ -143,18 +142,18 @@ final class GuiLvcProjectSubRegionDialog extends GuiDialogBase
         int y = this.dialogTop + this.dialogHeight - PADDING - BUTTON_HEIGHT;
 
         this.addButton(new ButtonGeneric(x, y, applyWidth, BUTTON_HEIGHT, apply),
-                (button, mouseButton) -> this.apply());
+                (button, mouseButton) -> { this.apply(); return true; });
         x += applyWidth + 4;
         this.addButton(new ButtonGeneric(x, y, discardWidth, BUTTON_HEIGHT, discard),
-                (button, mouseButton) -> this.discard());
+                (button, mouseButton) -> { this.discard(); return true; });
         x += discardWidth + 4;
         this.addButton(new ButtonGeneric(x, y, cancelWidth, BUTTON_HEIGHT, cancel),
-                (button, mouseButton) -> this.cancel());
+                (button, mouseButton) -> { this.cancel(); return true; });
     }
 
     private void nudgeField(GuiTextFieldInteger field, int mouseButton)
     {
-        int amount = mouseButton == 1 ? -1 : 1;
+        int amount = mouseButton == ScanCodes.OFFSET_MOUSE_RIGHT ? -1 : 1;
 
         if (GuiBase.isCtrlDown())
         {
@@ -203,7 +202,7 @@ final class GuiLvcProjectSubRegionDialog extends GuiDialogBase
     @Override
     public boolean onKeyTyped(KeyEvent input)
     {
-        if (input.key() == KeyCodes.KEY_ESCAPE)
+        if (input.key() == ScanCodes.SCAN_ESCAPE)
         {
             this.cancel();
             return true;
@@ -213,34 +212,24 @@ final class GuiLvcProjectSubRegionDialog extends GuiDialogBase
     }
 
     @Override
-    protected void drawWidgets(GuiContext ctx, int mouseX, int mouseY)
+    protected void drawWidgets(GuiContext ctx)
     {
     }
 
     @Override
-    protected void drawButtons(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
-    {
-    }
-
-    @Override
-    protected void drawTextFields(GuiContext ctx, int mouseX, int mouseY)
-    {
-    }
-
-    @Override
-    protected void drawTitle(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawTitle(GuiContext ctx)
     {
         // The title is drawn inside the popup.
     }
 
     @Override
-    protected void drawContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawContents(GuiContext ctx)
     {
         Screen parent = this.getParent();
 
         if (parent != null)
         {
-            parent.extractRenderState(ctx.getGuiGraphics(), BACKGROUND_MOUSE, BACKGROUND_MOUSE, partialTicks);
+            parent.extractRenderState(LvcGuiMouse.offScreen(ctx));
         }
 
         RenderUtils.drawOutlinedBox(ctx, this.dialogLeft, this.dialogTop, this.dialogWidth, this.dialogHeight,
@@ -262,8 +251,7 @@ final class GuiLvcProjectSubRegionDialog extends GuiDialogBase
                     this.dialogTop + ERROR_TOP, 0xFFFF5555);
         }
 
-        super.drawTextFields(ctx, mouseX, mouseY);
-        super.drawButtons(ctx, mouseX, mouseY, partialTicks);
+        super.drawWidgets(ctx);
     }
 
     private int getSecondCornerColumnX()

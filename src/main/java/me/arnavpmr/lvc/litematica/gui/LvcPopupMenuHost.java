@@ -52,7 +52,7 @@ final class LvcPopupMenuHost
     {
         if (this.menu != null)
         {
-            this.menu.render(ctx, mouseX, mouseY, false);
+            this.menu.render(ctx, false);
         }
     }
 }

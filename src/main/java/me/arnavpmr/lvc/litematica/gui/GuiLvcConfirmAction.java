@@ -7,7 +7,7 @@ import me.arnavpmr.lvc.core.LvcDiagnostics;
 import fi.dy.masa.malilib.gui.GuiConfirmAction;
 import fi.dy.masa.malilib.interfaces.IConfirmationListener;
 import fi.dy.masa.malilib.render.GuiContext;
-import fi.dy.masa.malilib.util.KeyCodes;
+import fi.dy.masa.malilib.util.input.ScanCodes;
 
 final class GuiLvcConfirmAction extends GuiConfirmAction
 {
@@ -28,7 +28,7 @@ final class GuiLvcConfirmAction extends GuiConfirmAction
     @Override
     public boolean onKeyTyped(KeyEvent input)
     {
-        if (input.key() == KeyCodes.KEY_ESCAPE)
+        if (input.key() == ScanCodes.SCAN_ESCAPE)
         {
             LvcDiagnostics.debug("GuiLvcConfirmAction: cancelling via Escape title='{}'", this.getTitleString());
             this.listener.onActionCancelled();
@@ -40,7 +40,7 @@ final class GuiLvcConfirmAction extends GuiConfirmAction
     }
 
     @Override
-    protected void drawTitle(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawTitle(GuiContext ctx)
     {
         // GuiConfirmAction already draws the title inside the dialog box.
     }

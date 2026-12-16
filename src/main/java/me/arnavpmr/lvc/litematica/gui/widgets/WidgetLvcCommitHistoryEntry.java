@@ -46,7 +46,7 @@ public class WidgetLvcCommitHistoryEntry extends WidgetListEntryBase<LvcCommitIn
             int buttonX = x + width - UNDO_SCROLLBAR_INSET;
             ButtonGeneric button = new ButtonGeneric(buttonX, y + 1, UNDO_BUTTON_SIZE, UNDO_BUTTON_SIZE, "",
                     StringUtils.translate("gitmatica.gui.label.lvc_project.delete_latest_version"));
-            this.undoButton = this.addButton(button, (ignored, ignoredMouseButton) -> this.list.undo(entry));
+            this.undoButton = this.addButton(button, (ignored, ignoredMouseButton) -> { this.list.undo(entry); return true; });
         }
         else
         {
@@ -61,8 +61,10 @@ public class WidgetLvcCommitHistoryEntry extends WidgetListEntryBase<LvcCommitIn
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
+        int mouseX = ctx.mouseX();
+        int mouseY = ctx.mouseY();
         int color = this.isOdd ? 0xA0101010 : 0xA0303030;
 
         if (selected || this.isMouseOver(mouseX, mouseY))
@@ -78,7 +80,7 @@ public class WidgetLvcCommitHistoryEntry extends WidgetListEntryBase<LvcCommitIn
         }
 
         this.drawCommitText(ctx);
-        super.render(ctx, mouseX, mouseY, selected);
+        super.render(ctx, selected);
 
         if (this.undoButton != null)
         {

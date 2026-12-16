@@ -59,9 +59,9 @@ class GuiLvcCommitMessageDialog extends GuiTextInputStackedMultiLine
     }
 
     @Override
-    public void drawContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    public void drawContents(GuiContext ctx)
     {
-        super.drawContents(ctx, mouseX, mouseY, partialTicks);
+        super.drawContents(ctx);
         this.drawStringWithShadow(ctx, StringUtils.translate("gitmatica.gui.label.lvc_project.commit_description"),
                 this.dialogLeft + 10, this.textField2.getY() - DESCRIPTION_LABEL_FIELD_OFFSET, COLOR_WHITE);
 
@@ -88,7 +88,7 @@ class GuiLvcCommitMessageDialog extends GuiTextInputStackedMultiLine
     }
 
     @Override
-    protected void drawTitle(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawTitle(GuiContext ctx)
     {
         // GuiTextInputStackedMultiLine already draws the title inside the dialog box.
     }

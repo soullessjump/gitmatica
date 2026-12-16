@@ -17,14 +17,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import fi.dy.masa.litematica.data.DataManager;
-import fi.dy.masa.litematica.render.schematic.BlockModelRendererSchematic;
+import fi.dy.masa.litematica.render.schematic.block.BlockModelRendererSchematic;
 import fi.dy.masa.litematica.render.schematic.ChunkMeshDataSchematic;
-import fi.dy.masa.litematica.render.schematic.ChunkCacheSchematic;
+import fi.dy.masa.litematica.render.schematic.cache.ChunkCacheSchematic;
 import fi.dy.masa.litematica.render.schematic.ChunkRenderDataSchematic;
-import fi.dy.masa.litematica.render.schematic.ChunkRenderDispatcherBuffers;
+import fi.dy.masa.litematica.render.schematic.ChunkRenderDispatcherBufferPack;
 import fi.dy.masa.litematica.render.schematic.ChunkRendererSchematicVbo;
-import fi.dy.masa.litematica.render.schematic.FluidModelRendererSchematic;
-import fi.dy.masa.litematica.render.schematic.IBlockOutputSchematic;
+import fi.dy.masa.litematica.render.schematic.block.FluidModelRendererSchematic;
+import fi.dy.masa.litematica.render.schematic.block.IBlockOutputSchematic;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacementManager.PlacementPart;
 import fi.dy.masa.litematica.schematic.verifier.SchematicVerifier;
@@ -79,7 +79,7 @@ abstract class MixinChunkRendererSchematicVbo
             BlockPos position,
             ChunkRenderDataSchematic data,
             ChunkMeshDataSchematic meshData,
-            ChunkRenderDispatcherBuffers buffers,
+            ChunkRenderDispatcherBufferPack buffers,
             IBlockOutputSchematic output,
             Vec3 offset,
             VisGraph visibility,
@@ -95,7 +95,7 @@ abstract class MixinChunkRendererSchematicVbo
             BlockPos position,
             ChunkRenderDataSchematic data,
             ChunkMeshDataSchematic meshData,
-            ChunkRenderDispatcherBuffers buffers,
+            ChunkRenderDispatcherBufferPack buffers,
             IBlockOutputSchematic output,
             Vec3 offset,
             VisGraph visibility,
@@ -136,7 +136,7 @@ abstract class MixinChunkRendererSchematicVbo
             method = "renderBlocksAndOverlay",
             at = @At(
                     value = "INVOKE",
-                    target = "Lfi/dy/masa/litematica/render/schematic/ChunkCacheSchematic;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;",
+                    target = "Lfi/dy/masa/litematica/render/schematic/cache/ChunkCacheSchematic;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;",
                     ordinal = 0))
     private BlockState gitmatica$retiredHeadState(
             ChunkCacheSchematic world,
