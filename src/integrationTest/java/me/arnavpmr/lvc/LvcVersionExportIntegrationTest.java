@@ -34,9 +34,9 @@ import me.arnavpmr.lvc.semantic.LvcSemanticProjectOperations;
 import me.arnavpmr.lvc.core.storage.LvcManifestJsonCodec;
 import me.arnavpmr.lvc.core.storage.LvcRepository;
 import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
-import me.arnavpmr.lvc.task.LvcSemanticExportTask;
-import me.arnavpmr.lvc.task.LvcTaskCallbacks;
-import me.arnavpmr.lvc.task.LvcTaskRegistry;
+import me.arnavpmr.lvc.litematica.task.LvcSemanticExportTask;
+import me.arnavpmr.lvc.core.task.LvcTaskCallbacks;
+import me.arnavpmr.lvc.core.task.LvcTaskRegistry;
 import fi.dy.masa.litematica.schematic.LitematicaSchematic;
 
 final class LvcVersionExportIntegrationTest

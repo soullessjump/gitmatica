@@ -26,7 +26,7 @@ import me.arnavpmr.lvc.semantic.LvcSemanticSchematicBuilder;
 import me.arnavpmr.lvc.mc.nbt.LvcCanonicalNbt;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
-import me.arnavpmr.lvc.task.LvcRemoteSparseTargetPlanner;
+import me.arnavpmr.lvc.litematica.task.LvcRemoteSparseTargetPlanner;
 import me.arnavpmr.lvc.litematica.world.LvcWorldBackend;
 
 final class LvcRemoteSparsePlannerIntegrationTest

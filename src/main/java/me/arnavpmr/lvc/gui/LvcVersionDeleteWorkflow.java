@@ -14,10 +14,10 @@ import me.arnavpmr.lvc.core.git.LvcLatestCommitUndoResult;
 import me.arnavpmr.lvc.core.git.LvcLatestCommitUndoTarget;
 import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 import me.arnavpmr.lvc.core.task.LvcOperationJournal;
-import me.arnavpmr.lvc.task.LvcRemoteServerApplyTask;
-import me.arnavpmr.lvc.task.LvcSemanticCheckoutTask;
-import me.arnavpmr.lvc.task.LvcTaskCallbacks;
-import me.arnavpmr.lvc.task.LvcTaskRegistry;
+import me.arnavpmr.lvc.litematica.task.LvcRemoteServerApplyTask;
+import me.arnavpmr.lvc.litematica.task.LvcSemanticCheckoutTask;
+import me.arnavpmr.lvc.core.task.LvcTaskCallbacks;
+import me.arnavpmr.lvc.core.task.LvcTaskRegistry;
 import me.arnavpmr.lvc.mc.world.LvcWorldAccess;
 import me.arnavpmr.lvc.litematica.world.LvcWorldBackend;
 

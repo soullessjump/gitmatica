@@ -5,7 +5,7 @@ import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
 import java.util.List;
 import javax.annotation.Nullable;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
-import me.arnavpmr.lvc.task.LvcTaskRegistry;
+import me.arnavpmr.lvc.core.task.LvcTaskRegistry;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.util.StringUtils;

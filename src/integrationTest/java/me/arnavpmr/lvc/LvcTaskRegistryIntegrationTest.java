@@ -2,8 +2,9 @@ package me.arnavpmr.lvc;
 
 import java.nio.file.Path;
 import me.arnavpmr.lvc.core.task.LvcOperationHandle;
-import me.arnavpmr.lvc.task.LvcTaskEpochAssertions;
-import me.arnavpmr.lvc.task.LvcTaskRegistry;
+import me.arnavpmr.lvc.litematica.task.LvcTaskEpochAssertions;
+import me.arnavpmr.lvc.core.task.LvcTaskRegistry;
+import me.arnavpmr.lvc.litematica.task.LvcTaskWorldFence;
 
 final class LvcTaskRegistryIntegrationTest
 {
@@ -76,13 +77,13 @@ final class LvcTaskRegistryIntegrationTest
         Path repository = Path.of("build", "integration-test", "world-unload-operation-lock");
         LvcTaskRegistry.tryAcquire("LVC Checkout", repository).orElseThrow();
 
-        LvcTaskRegistry.abortActiveOperationForWorldUnload();
+        LvcTaskWorldFence.abortActiveOperationForWorldUnload();
 
         IntegrationTestSupport.assertTrue(!LvcTaskRegistry.hasActiveOperation(),
                 "world unload should synchronously release foreground ownership");
         LvcTaskRegistry.tryAcquireBackground(LOAD_OVERLAY, repository).orElseThrow();
 
-        LvcTaskRegistry.abortActiveOperationForWorldUnload();
+        LvcTaskWorldFence.abortActiveOperationForWorldUnload();
 
         IntegrationTestSupport.assertTrue(!LvcTaskRegistry.hasActiveOperation(),
                 "world unload should synchronously release background ownership");

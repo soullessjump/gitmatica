@@ -14,10 +14,10 @@ import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.diff.LvcSubRegionStructuralDiff;
 import me.arnavpmr.lvc.core.task.LvcOperationHandle;
-import me.arnavpmr.lvc.task.LvcSubRegionStructuralDiffRestoreTask;
-import me.arnavpmr.lvc.task.LvcTaskCallbacks;
-import me.arnavpmr.lvc.task.LvcTaskRegistry;
-import me.arnavpmr.lvc.task.LvcTaskScheduling;
+import me.arnavpmr.lvc.litematica.task.LvcSubRegionStructuralDiffRestoreTask;
+import me.arnavpmr.lvc.core.task.LvcTaskCallbacks;
+import me.arnavpmr.lvc.core.task.LvcTaskRegistry;
+import me.arnavpmr.lvc.litematica.task.LvcTaskScheduling;
 
 /** Rebinds runtime structural diffs after Litematica restores its placements. */
 public final class LvcPersistedStructuralDiffRestorer

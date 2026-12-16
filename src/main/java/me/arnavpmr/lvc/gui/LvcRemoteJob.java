@@ -9,7 +9,7 @@ import org.eclipse.jgit.lib.ProgressMonitor;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.core.git.LvcRemoteProgress;
 import me.arnavpmr.lvc.core.task.LvcOperationHandle;
-import me.arnavpmr.lvc.task.LvcTaskRegistry;
+import me.arnavpmr.lvc.core.task.LvcTaskRegistry;
 
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.util.GuiUtils;

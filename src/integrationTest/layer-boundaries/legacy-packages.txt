@@ -16,5 +16,4 @@ me.arnavpmr.lvc.integration.modmenu
 me.arnavpmr.lvc.overlay
 me.arnavpmr.lvc.project
 me.arnavpmr.lvc.semantic
-me.arnavpmr.lvc.task
 me.arnavpmr.lvc.util

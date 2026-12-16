@@ -28,7 +28,7 @@ import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
 import me.arnavpmr.lvc.core.storage.LvcRepository;
 import me.arnavpmr.lvc.semantic.LvcSemanticSchematicBuilder;
 import me.arnavpmr.lvc.project.LvcProjectPositions;
-import me.arnavpmr.lvc.task.LvcRefreshMarker;
+import me.arnavpmr.lvc.core.task.LvcRefreshMarker;
 import me.arnavpmr.lvc.mc.world.LvcWorldAccess;
 import me.arnavpmr.lvc.integration.litematica.verifier.GitmaticaVerifierStartGuard;
 import fi.dy.masa.litematica.data.DataManager;

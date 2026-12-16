@@ -11,7 +11,7 @@ import me.arnavpmr.lvc.core.storage.LvcChunkStagingStore;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 import me.arnavpmr.lvc.core.task.LvcOperationJournal;
-import me.arnavpmr.lvc.task.LvcRefreshMarker;
+import me.arnavpmr.lvc.core.task.LvcRefreshMarker;
 
 final class LvcOperationRecoveryIntegrationTest
 {

@@ -5,7 +5,7 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import me.arnavpmr.lvc.core.git.LvcCommitInfo;
 import me.arnavpmr.lvc.gui.widgets.WidgetLvcActionMenu;
-import me.arnavpmr.lvc.task.LvcTaskRegistry;
+import me.arnavpmr.lvc.core.task.LvcTaskRegistry;
 
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.util.StringUtils;

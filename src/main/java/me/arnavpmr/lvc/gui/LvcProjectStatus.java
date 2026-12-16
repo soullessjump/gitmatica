@@ -17,10 +17,10 @@ import me.arnavpmr.lvc.core.git.auth.LvcGitHubTokenStore;
 import me.arnavpmr.lvc.semantic.LvcSemanticScanResult;
 import me.arnavpmr.lvc.core.storage.LvcRepository;
 import me.arnavpmr.lvc.core.task.LvcOperationHandle;
-import me.arnavpmr.lvc.task.LvcSemanticScanTask;
-import me.arnavpmr.lvc.task.LvcTaskCallbacks;
-import me.arnavpmr.lvc.task.LvcTaskRegistry;
-import me.arnavpmr.lvc.task.LvcTaskScheduling;
+import me.arnavpmr.lvc.litematica.task.LvcSemanticScanTask;
+import me.arnavpmr.lvc.core.task.LvcTaskCallbacks;
+import me.arnavpmr.lvc.core.task.LvcTaskRegistry;
+import me.arnavpmr.lvc.litematica.task.LvcTaskScheduling;
 import me.arnavpmr.lvc.mc.world.LvcWorldAccess;
 
 import fi.dy.masa.malilib.util.GuiUtils;

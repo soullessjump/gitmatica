@@ -23,7 +23,7 @@ import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.core.model.LvcSitePlacement;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
-import me.arnavpmr.lvc.task.LvcSemanticRestoreEngine;
+import me.arnavpmr.lvc.litematica.task.LvcSemanticRestoreEngine;
 
 final class LvcSemanticCaptureScanIntegrationTest
 {

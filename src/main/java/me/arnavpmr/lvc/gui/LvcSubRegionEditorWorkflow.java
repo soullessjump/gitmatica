@@ -16,11 +16,11 @@ import me.arnavpmr.lvc.overlay.LvcTrackingSubRegionSelection;
 import me.arnavpmr.lvc.semantic.LvcProjectEditorState;
 import me.arnavpmr.lvc.semantic.LvcSemanticProjectEditor;
 import me.arnavpmr.lvc.core.task.LvcOperationHandle;
-import me.arnavpmr.lvc.task.LvcRefreshMarker;
-import me.arnavpmr.lvc.task.LvcSemanticOverlayTask;
-import me.arnavpmr.lvc.task.LvcTaskCallbacks;
-import me.arnavpmr.lvc.task.LvcTaskRegistry;
-import me.arnavpmr.lvc.task.LvcTaskScheduling;
+import me.arnavpmr.lvc.core.task.LvcRefreshMarker;
+import me.arnavpmr.lvc.litematica.task.LvcSemanticOverlayTask;
+import me.arnavpmr.lvc.core.task.LvcTaskCallbacks;
+import me.arnavpmr.lvc.core.task.LvcTaskRegistry;
+import me.arnavpmr.lvc.litematica.task.LvcTaskScheduling;
 
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.gui.GuiMaterialList;

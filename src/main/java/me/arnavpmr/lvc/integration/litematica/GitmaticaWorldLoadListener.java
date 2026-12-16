@@ -11,7 +11,8 @@ import me.arnavpmr.lvc.integration.litematica.selection.LvcSubRegionEditSession;
 import me.arnavpmr.lvc.overlay.LvcPersistedStructuralDiffRestorer;
 import me.arnavpmr.lvc.overlay.LvcManualOriginMarkerRegistry;
 import me.arnavpmr.lvc.overlay.LvcSubRegionStructuralDiffRegistry;
-import me.arnavpmr.lvc.task.LvcTaskRegistry;
+import me.arnavpmr.lvc.core.task.LvcTaskRegistry;
+import me.arnavpmr.lvc.litematica.task.LvcTaskWorldFence;
 
 final class GitmaticaWorldLoadListener implements IWorldLoadListener
 {
@@ -27,7 +28,7 @@ final class GitmaticaWorldLoadListener implements IWorldLoadListener
             LvcPersistedStructuralDiffRestorer.clear();
             LvcManualOriginMarkerRegistry.clear();
             LvcSubRegionStructuralDiffRegistry.clear();
-            LvcTaskRegistry.abortActiveOperationForWorldUnload();
+            LvcTaskWorldFence.abortActiveOperationForWorldUnload();
         }
     }
 
