@@ -2,7 +2,7 @@ package me.arnavpmr.lvc;
 
 import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.litematica.semantic.LvcSemanticProjectOperations;
-import me.arnavpmr.lvc.litematica.semantic.LvcExportResult;
+import me.arnavpmr.lvc.core.semantic.LvcExportResult;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.blockPosToList;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.bootstrapMinecraft;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.objectId;

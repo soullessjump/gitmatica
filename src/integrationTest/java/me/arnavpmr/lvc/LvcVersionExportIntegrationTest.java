@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc;
 
+import me.arnavpmr.lvc.core.semantic.LvcExportResult;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.blockPosToList;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.bootstrapMinecraft;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.placementAt;
@@ -19,7 +20,7 @@ import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import org.eclipse.jgit.api.Git;
 import me.arnavpmr.lvc.litematica.export.LvcExportFileChoice;
-import me.arnavpmr.lvc.litematica.export.LvcExportOriginPolicy;
+import me.arnavpmr.lvc.mc.export.LvcExportOriginPolicy;
 import me.arnavpmr.lvc.litematica.export.LvcVersionExportJob;
 import me.arnavpmr.lvc.litematica.export.LvcVersionExportRequest;
 import me.arnavpmr.lvc.litematica.export.LvcVersionExportTarget;
@@ -375,7 +376,7 @@ final class LvcVersionExportIntegrationTest
         }
     }
 
-    private static LvcTaskCallbacks<me.arnavpmr.lvc.litematica.semantic.LvcExportResult> ignoredCallbacks()
+    private static LvcTaskCallbacks<me.arnavpmr.lvc.core.semantic.LvcExportResult> ignoredCallbacks()
     {
         return LvcTaskCallbacks.of(result -> {}, error -> {}, () -> {});
     }

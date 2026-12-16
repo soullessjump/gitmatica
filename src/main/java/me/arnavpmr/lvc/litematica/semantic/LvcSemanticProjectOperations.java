@@ -1,5 +1,12 @@
 package me.arnavpmr.lvc.litematica.semantic;
 
+import me.arnavpmr.lvc.core.semantic.LvcUpdateAreasResult;
+import me.arnavpmr.lvc.core.semantic.LvcSemanticWorldClearResult;
+import me.arnavpmr.lvc.core.semantic.LvcSemanticScanResult;
+import me.arnavpmr.lvc.core.semantic.LvcSemanticCheckoutPreflight;
+import me.arnavpmr.lvc.core.semantic.LvcProjectCreationResult;
+import me.arnavpmr.lvc.core.semantic.LvcExportResult;
+import me.arnavpmr.lvc.core.semantic.LvcEmptyProjectResult;
 import me.arnavpmr.lvc.mc.nbt.LvcMinecraftTrackedInventoryReader;
 import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;

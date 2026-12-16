@@ -1,4 +1,4 @@
-package me.arnavpmr.lvc.litematica.semantic;
+package me.arnavpmr.lvc.core.semantic;
 
 public record LvcSemanticScanMismatch(String chunkKey, String position, String expected, String actual)
 {

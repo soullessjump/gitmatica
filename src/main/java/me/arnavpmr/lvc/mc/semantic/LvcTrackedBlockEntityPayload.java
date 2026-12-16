@@ -1,4 +1,4 @@
-package me.arnavpmr.lvc.litematica.semantic;
+package me.arnavpmr.lvc.mc.semantic;
 
 import me.arnavpmr.lvc.mc.nbt.LvcMinecraftTrackedInventoryReader;
 import java.io.IOException;

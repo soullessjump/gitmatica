@@ -4,7 +4,7 @@ import me.arnavpmr.lvc.core.task.LvcTaskCallbacks;
 import me.arnavpmr.lvc.core.task.LvcOperationJournal;
 import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
-import me.arnavpmr.lvc.litematica.semantic.LvcProjectCreationResult;
+import me.arnavpmr.lvc.core.semantic.LvcProjectCreationResult;
 import me.arnavpmr.lvc.project.LvcProjectSelectionStorage;
 import me.arnavpmr.lvc.project.LvcProjectPaths;
 import java.nio.file.FileAlreadyExistsException;

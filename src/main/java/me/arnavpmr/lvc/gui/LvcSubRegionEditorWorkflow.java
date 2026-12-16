@@ -13,7 +13,7 @@ import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.core.LvcFriendlyErrors.Operation;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.overlay.LvcTrackingSubRegionSelection;
-import me.arnavpmr.lvc.litematica.semantic.LvcProjectEditorState;
+import me.arnavpmr.lvc.mc.semantic.LvcProjectEditorState;
 import me.arnavpmr.lvc.litematica.semantic.LvcSemanticProjectEditor;
 import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 import me.arnavpmr.lvc.core.task.LvcRefreshMarker;

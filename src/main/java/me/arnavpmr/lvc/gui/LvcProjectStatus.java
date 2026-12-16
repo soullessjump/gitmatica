@@ -14,7 +14,7 @@ import me.arnavpmr.lvc.config.LvcConfigs;
 import me.arnavpmr.lvc.core.git.LvcCommitInfo;
 import me.arnavpmr.lvc.core.git.LvcGitRemoteOps;
 import me.arnavpmr.lvc.core.git.auth.LvcGitHubTokenStore;
-import me.arnavpmr.lvc.litematica.semantic.LvcSemanticScanResult;
+import me.arnavpmr.lvc.core.semantic.LvcSemanticScanResult;
 import me.arnavpmr.lvc.core.storage.LvcRepository;
 import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 import me.arnavpmr.lvc.litematica.task.LvcSemanticScanTask;

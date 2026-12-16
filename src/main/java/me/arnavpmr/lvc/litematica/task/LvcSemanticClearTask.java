@@ -4,7 +4,7 @@ import me.arnavpmr.lvc.mc.task.LvcServerTickBudget;
 import me.arnavpmr.lvc.core.task.LvcRefreshMarker;
 import me.arnavpmr.lvc.core.task.LvcTaskCallbacks;
 import me.arnavpmr.lvc.core.task.LvcOperationJournal;
-import me.arnavpmr.lvc.litematica.semantic.LvcSemanticWorldClearResult;
+import me.arnavpmr.lvc.core.semantic.LvcSemanticWorldClearResult;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;

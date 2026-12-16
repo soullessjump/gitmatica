@@ -12,7 +12,7 @@ import org.eclipse.jgit.revwalk.RevWalk;
 import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.core.model.LvcSitePlacement;
-import me.arnavpmr.lvc.litematica.semantic.LvcExportResult;
+import me.arnavpmr.lvc.core.semantic.LvcExportResult;
 import me.arnavpmr.lvc.litematica.semantic.LvcSemanticSchematicBuilder;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;

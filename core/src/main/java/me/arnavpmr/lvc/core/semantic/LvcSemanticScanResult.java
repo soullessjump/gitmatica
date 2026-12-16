@@ -1,4 +1,4 @@
-package me.arnavpmr.lvc.litematica.semantic;
+package me.arnavpmr.lvc.core.semantic;
 
 import java.util.HashSet;
 import java.util.List;

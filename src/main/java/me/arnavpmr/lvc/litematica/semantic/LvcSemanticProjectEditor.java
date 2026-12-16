@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc.litematica.semantic;
 
+import me.arnavpmr.lvc.mc.semantic.LvcProjectEditorState;
 import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
 import java.io.IOException;

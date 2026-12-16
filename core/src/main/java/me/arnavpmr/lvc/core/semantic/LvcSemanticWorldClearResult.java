@@ -1,4 +1,4 @@
-package me.arnavpmr.lvc.litematica.semantic;
+package me.arnavpmr.lvc.core.semantic;
 
 public record LvcSemanticWorldClearResult(int regionCount, int clearedBlocks)
 {

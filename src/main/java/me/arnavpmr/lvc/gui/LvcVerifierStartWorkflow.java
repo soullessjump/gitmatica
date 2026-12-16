@@ -3,7 +3,7 @@ package me.arnavpmr.lvc.gui;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
 import me.arnavpmr.lvc.integration.litematica.verifier.GitmaticaVerifiers;
 import me.arnavpmr.lvc.integration.litematica.verifier.GitmaticaVerifierStartGuard;
-import me.arnavpmr.lvc.litematica.semantic.LvcSemanticScanResult;
+import me.arnavpmr.lvc.core.semantic.LvcSemanticScanResult;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.Optional;
@@ -221,7 +221,7 @@ public final class LvcVerifierStartWorkflow
     private static void startVerifierAfterRemoteScan(SchematicPlacement placement,
                                                      ICompletionListener verifierCompletionListener,
                                                      Runnable refreshGui,
-                                                     me.arnavpmr.lvc.litematica.semantic.LvcSemanticScanResult result)
+                                                     me.arnavpmr.lvc.core.semantic.LvcSemanticScanResult result)
     {
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel clientWorld = minecraft.level;

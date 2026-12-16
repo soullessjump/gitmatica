@@ -21,7 +21,7 @@ import me.arnavpmr.lvc.overlay.LvcTrackingOverlayRevision;
 import me.arnavpmr.lvc.overlay.LvcManualOriginMarkerRegistry;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
 import me.arnavpmr.lvc.overlay.LvcTrackingSubRegionSelection;
-import me.arnavpmr.lvc.litematica.semantic.LvcProjectEditorState;
+import me.arnavpmr.lvc.mc.semantic.LvcProjectEditorState;
 import me.arnavpmr.lvc.litematica.semantic.LvcSemanticProjectEditor;
 
 import fi.dy.masa.litematica.data.DataManager;

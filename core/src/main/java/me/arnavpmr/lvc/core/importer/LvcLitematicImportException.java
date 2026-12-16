@@ -1,4 +1,4 @@
-package me.arnavpmr.lvc.litematica.importer;
+package me.arnavpmr.lvc.core.importer;
 
 import java.io.IOException;
 import java.util.List;
