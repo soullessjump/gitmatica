@@ -9,25 +9,21 @@ import me.arnavpmr.lvc.core.semantic.LvcExportResult;
 import me.arnavpmr.lvc.core.semantic.LvcEmptyProjectResult;
 import me.arnavpmr.lvc.mc.nbt.LvcMinecraftTrackedInventoryReader;
 import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.semantic.LvcCapturePublishCommitFlow;
+import me.arnavpmr.lvc.core.semantic.LvcSemanticCommitSnapshot;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
-import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
 import me.arnavpmr.lvc.project.LvcProjectSelectionStorage;
 import me.arnavpmr.lvc.project.LvcProjectPaths;
 import java.io.IOException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import javax.annotation.Nullable;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import org.eclipse.jgit.api.Git;
-import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
-import org.eclipse.jgit.revwalk.RevWalk;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
@@ -46,7 +42,6 @@ import me.arnavpmr.lvc.litematica.task.LvcAuthoritativeClientSyncTask;
 import me.arnavpmr.lvc.litematica.task.LvcSemanticRestoreEngine;
 import me.arnavpmr.lvc.litematica.task.LvcSemanticScanMismatchSampler;
 import me.arnavpmr.lvc.mc.world.LvcWorldAccess;
-import me.arnavpmr.lvc.litematica.world.LvcWorldBackend;
 import me.arnavpmr.lvc.util.LvcLitematicExportFiles;
 import fi.dy.masa.litematica.schematic.LitematicaSchematic;
 import fi.dy.masa.litematica.selection.AreaSelection;
@@ -95,7 +90,7 @@ public final class LvcSemanticProjectOperations
                 displayName,
                 site,
                 placement,
-                captureWorld,
+                new LvcLevelCaptureWorld(captureWorld),
                 player
         );
         RevCommit commit = result.commit();
@@ -142,8 +137,9 @@ public final class LvcSemanticProjectOperations
         Objects.requireNonNull(world, "world");
         Objects.requireNonNull(message, "message");
 
-        Level captureWorld = LvcWorldAccess.resolveSemanticCaptureWorld(world);
-        LvcCapturePublishCommitFlow.ActiveSite activeSite = LvcCapturePublishCommitFlow.readActiveSite(repositoryDirectory, captureWorld);
+        LvcLevelCaptureWorld captureWorld = new LvcLevelCaptureWorld(LvcWorldAccess.resolveSemanticCaptureWorld(world));
+        LvcCapturePublishCommitFlow.ActiveSite activeSite = LvcCapturePublishCommitFlow.readActiveSite(
+                repositoryDirectory, captureWorld.dimensionId(), LvcTrackingOverlayService::requireSitePlacement);
         return LvcCapturePublishCommitFlow.commitActiveSite(repositoryDirectory, activeSite, captureWorld, player, message).commit();
     }
 
@@ -157,29 +153,9 @@ public final class LvcSemanticProjectOperations
             throw new IOException("Scan Changes currently supports semantic LVC projects only");
         }
 
-        Level captureWorld = LvcWorldAccess.resolveSemanticCaptureWorld(world);
-        LvcManifest manifest = LvcSemanticRepository.readManifest(repositoryDirectory);
-        String siteId = LvcSemanticRepository.defaultSiteId(manifest);
-        LvcManifest.Site site = manifest.site(siteId);
-        LvcSitePlacement placement = LvcTrackingOverlayService.requireSitePlacement(repositoryDirectory, site);
-
-        String worldDimension = LvcMinecraftWorldReader.dimensionId(captureWorld);
-
-        if (!worldDimension.equals(placement.dimension()))
-        {
-            throw new LvcUserActionException(LvcUserActionException.Reason.WRONG_DIMENSION,
-                    "Active LVC site is in " + placement.dimension() + " but current world is " + worldDimension);
-        }
-
-        return LvcWorldAccess.runOnSemanticCaptureWorld(captureWorld, authoritativeWorld ->
-        {
-            LvcWorldBackend backend = LvcWorldBackend.resolve(authoritativeWorld);
-            LvcCaptureEngine.Result scan = LvcCaptureEngine.scanSite(site, placement,
-                    backend.createReader(authoritativeWorld));
-            Map<String, String> expectedTrackedHashes = LvcSemanticRepository.computeTrackedHashesFromFullObjects(
-                    repositoryDirectory, site, LvcMinecraftTrackedInventoryReader.INSTANCE, backend.capturesBlockEntities());
-            return LvcSemanticScanResult.compare(siteId, expectedTrackedHashes, scan);
-        });
+        return LvcCapturePublishCommitFlow.scanChanges(repositoryDirectory,
+                new LvcLevelCaptureWorld(LvcWorldAccess.resolveSemanticCaptureWorld(world)),
+                LvcTrackingOverlayService::requireSitePlacement);
     }
 
     public static LvcSemanticCheckoutPreflight preflightSemanticCheckout(Path repositoryDirectory, Level world) throws Exception
@@ -203,10 +179,10 @@ public final class LvcSemanticProjectOperations
         }
 
         Level restoreWorld = LvcWorldAccess.resolveSemanticRestoreWorld(world);
-        ActiveSemanticProject project = readActiveSemanticProject(repositoryDirectory);
+        LvcCapturePublishCommitFlow.ActiveSite project = readActiveSemanticProject(repositoryDirectory);
 
-        validateSemanticSiteReady(project.site());
-        validateSemanticPlacementDimension(project.placement(), restoreWorld);
+        LvcCapturePublishCommitFlow.requireSiteReady(project.site());
+        LvcCapturePublishCommitFlow.requirePlacementDimension(project.placement(), LvcMinecraftWorldReader.dimensionId(restoreWorld));
 
         return LvcWorldAccess.runOnSemanticCaptureWorld(restoreWorld, authoritativeWorld ->
         {
@@ -272,10 +248,11 @@ public final class LvcSemanticProjectOperations
             throw new IOException("Update areas currently supports semantic LVC projects only");
         }
 
-        Level captureWorld = LvcWorldAccess.resolveSemanticCaptureWorld(world);
-        LvcCapturePublishCommitFlow.ActiveSite activeSite = LvcCapturePublishCommitFlow.readActiveSite(repositoryDirectory, captureWorld);
-        List<LvcManifest.Region> updatedRegions =
-                LvcProjectSelectionStorage.createRegionsFromSelection(selection, activeSite.origin());
+        LvcLevelCaptureWorld captureWorld = new LvcLevelCaptureWorld(LvcWorldAccess.resolveSemanticCaptureWorld(world));
+        LvcCapturePublishCommitFlow.ActiveSite activeSite = LvcCapturePublishCommitFlow.readActiveSite(
+                repositoryDirectory, captureWorld.dimensionId(), LvcTrackingOverlayService::requireSitePlacement);
+        List<LvcManifest.Region> updatedRegions = LvcProjectSelectionStorage.createRegionsFromSelection(
+                selection, LvcProjectPositions.blockPosFromList(activeSite.placement().origin()));
         LvcSemanticRepository.CommitResult result = LvcCapturePublishCommitFlow.updateActiveSiteAreas(
                 repositoryDirectory,
                 activeSite,
@@ -300,9 +277,9 @@ public final class LvcSemanticProjectOperations
         }
 
         Level restoreWorld = LvcWorldAccess.resolveSemanticRestoreWorld(world);
-        ActiveSemanticProject project = readActiveSemanticProject(repositoryDirectory);
-        validateSemanticSiteReady(project.site());
-        validateSemanticPlacementDimension(project.placement(), restoreWorld);
+        LvcCapturePublishCommitFlow.ActiveSite project = readActiveSemanticProject(repositoryDirectory);
+        LvcCapturePublishCommitFlow.requireSiteReady(project.site());
+        LvcCapturePublishCommitFlow.requirePlacementDimension(project.placement(), LvcMinecraftWorldReader.dimensionId(restoreWorld));
 
         return LvcWorldAccess.runOnSemanticCaptureWorld(restoreWorld, authoritativeWorld ->
         {
@@ -328,7 +305,7 @@ public final class LvcSemanticProjectOperations
         });
     }
 
-    private static void syncPreflightMismatches(Path repositoryDirectory, ActiveSemanticProject project, Level authoritativeWorld,
+    private static void syncPreflightMismatches(Path repositoryDirectory, LvcCapturePublishCommitFlow.ActiveSite project, Level authoritativeWorld,
                                                 Map<String, String> expectedTrackedHashes,
                                                 LvcCaptureEngine.Result scan,
                                                 LvcSemanticScanResult result) throws IOException
@@ -358,94 +335,17 @@ public final class LvcSemanticProjectOperations
 
     private static SemanticCommitSnapshot readSemanticCommitSnapshot(Path repositoryDirectory, String commitId) throws IOException
     {
-        Objects.requireNonNull(repositoryDirectory, "repositoryDirectory");
+        LvcSemanticCommitSnapshot snapshot = LvcSemanticCommitSnapshot.read(repositoryDirectory, commitId);
+        LvcSitePlacement placement = new LvcSitePlacement(snapshot.site().dimension(), List.of(0, 0, 0));
+        LitematicaSchematic schematic = LvcSemanticSchematicBuilder.buildSchematic(
+                snapshot.manifest(), snapshot.siteId(), placement, snapshot::object);
 
-        try (Git git = Git.open(repositoryDirectory.toFile());
-             RevWalk revWalk = new RevWalk(git.getRepository()))
-        {
-            Repository repository = git.getRepository();
-            RevCommit commit = LvcGitTreeReader.resolveCommit(repository, revWalk, commitId);
-            LvcManifest manifest = LvcSemanticRepository.readCommitManifest(repository, commit);
-            String siteId = LvcSemanticRepository.defaultSiteId(manifest);
-            LvcManifest.Site site = manifest.site(siteId);
-            LvcSitePlacement placement = new LvcSitePlacement(site.dimension(), List.of(0, 0, 0));
-            Map<String, byte[]> objectBytesById = readSemanticCommitChunkObjects(repository, commit, site);
-            LitematicaSchematic schematic = LvcSemanticSchematicBuilder.buildSchematic(manifest, siteId, placement, objectId ->
-            {
-                byte[] bytes = objectBytesById.get(objectId);
-
-                if (bytes == null)
-                {
-                    throw new IOException("Commit " + commit.getName() + " is missing LVC object: " + objectId);
-                }
-
-                return bytes;
-            });
-
-            return new SemanticCommitSnapshot(commit.getName(), manifest, siteId, site, schematic);
-        }
+        return new SemanticCommitSnapshot(snapshot.commitId(), snapshot.manifest(), snapshot.siteId(), snapshot.site(), schematic);
     }
 
-    private static Map<String, byte[]> readSemanticCommitChunkObjects(Repository repository, RevCommit commit,
-                                                                      LvcManifest.Site site) throws IOException
+    private static LvcCapturePublishCommitFlow.ActiveSite readActiveSemanticProject(Path repositoryDirectory) throws IOException
     {
-        Map<String, byte[]> objects = new HashMap<>();
-
-        for (String objectId : site.fullHashes().values())
-        {
-            String objectPath = LvcChunkStore.objectRepositoryPath(objectId);
-            byte[] bytes = LvcGitTreeReader.readCommitFile(repository, commit, objectPath);
-
-            if (bytes == null)
-            {
-                throw new IOException("Commit " + commit.getName() + " is missing LVC object: " + objectPath);
-            }
-
-            objects.put(objectId, bytes);
-        }
-
-        return Map.copyOf(objects);
-    }
-
-    private static ActiveSemanticProject readActiveSemanticProject(Path repositoryDirectory) throws IOException
-    {
-        Objects.requireNonNull(repositoryDirectory, "repositoryDirectory");
-
-        if (!LvcSemanticRepository.isSemanticProject(repositoryDirectory))
-        {
-            throw new IOException("Project editor currently supports semantic LVC projects only");
-        }
-
-        LvcManifest manifest = LvcSemanticRepository.readManifest(repositoryDirectory);
-        String siteId = LvcSemanticRepository.defaultSiteId(manifest);
-        LvcManifest.Site site = manifest.site(siteId);
-        LvcSitePlacement placement = LvcTrackingOverlayService.requireSitePlacement(repositoryDirectory, site);
-
-        return new ActiveSemanticProject(manifest, siteId, site, placement);
-    }
-
-    private static void validateSemanticSiteReady(LvcManifest.Site site) throws IOException
-    {
-        if (site.regions().isEmpty())
-        {
-            throw new IOException("LVC project has no tracked sub-regions");
-        }
-    }
-
-    private static void validateSemanticPlacementDimension(LvcSitePlacement placement, Level world) throws IOException
-    {
-        String worldDimension = LvcMinecraftWorldReader.dimensionId(world);
-
-        if (!worldDimension.equals(placement.dimension()))
-        {
-            throw new LvcUserActionException(LvcUserActionException.Reason.WRONG_DIMENSION,
-                    "Active LVC site is in " + placement.dimension() + " but current world is " + worldDimension);
-        }
-    }
-
-    private record ActiveSemanticProject(LvcManifest manifest, String siteId,
-                                         LvcManifest.Site site, LvcSitePlacement placement)
-    {
+        return LvcCapturePublishCommitFlow.readActiveSemanticProject(repositoryDirectory, LvcTrackingOverlayService::requireSitePlacement);
     }
 
     private record SemanticCommitSnapshot(String commitId, LvcManifest manifest,

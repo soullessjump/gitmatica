@@ -26,6 +26,7 @@ final class LvcIntegrationTestSuite
         LvcVerifierStartGuardIntegrationTest.runAll();
         LvcOperationRecoveryIntegrationTest.runAll();
         LvcSemanticStorageIntegrationTest.runAll();
+        LvcCoreSemanticFlowIntegrationTest.runAll();
         LvcVersionExportIntegrationTest.runAll();
         LvcLitematicImportIntegrationTest.runAll();
         LvcGitHubAuthIntegrationTest.runAll();
