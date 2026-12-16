@@ -20,7 +20,7 @@ import me.arnavpmr.lvc.core.LvcFriendlyErrors.Operation;
 import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 import me.arnavpmr.lvc.core.task.LvcOperationJournal;
 import me.arnavpmr.lvc.core.task.LvcRefreshMarker;
-import me.arnavpmr.lvc.litematica.export.LvcVersionExportTarget;
+import me.arnavpmr.lvc.core.export.LvcVersionExportTarget;
 import me.arnavpmr.lvc.litematica.task.LvcSemanticOverlayTask;
 import me.arnavpmr.lvc.core.task.LvcTaskCallbacks;
 import me.arnavpmr.lvc.core.task.LvcTaskRegistry;

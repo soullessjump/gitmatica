@@ -1,4 +1,4 @@
-package me.arnavpmr.lvc.litematica.export;
+package me.arnavpmr.lvc.core.export;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -10,7 +10,6 @@ import org.eclipse.jgit.revwalk.RevWalk;
 import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
-import me.arnavpmr.lvc.litematica.util.LvcLitematicExportFiles;
 
 public record LvcVersionExportTarget(Path repositoryDirectory, String commitId, String siteId, String projectName)
 {
@@ -43,7 +42,7 @@ public record LvcVersionExportTarget(Path repositoryDirectory, String commitId, 
 
     public String suggestedFileName()
     {
-        return LvcLitematicExportFiles.commitBaseName(this.projectName, this.commitId);
+        return LvcExportNames.commitBaseName(this.projectName, this.commitId);
     }
 
     private static boolean hasSite(LvcManifest manifest, String siteId)

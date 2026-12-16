@@ -23,7 +23,7 @@ import me.arnavpmr.lvc.litematica.export.LvcExportFileChoice;
 import me.arnavpmr.lvc.mc.export.LvcExportOriginPolicy;
 import me.arnavpmr.lvc.litematica.export.LvcVersionExportJob;
 import me.arnavpmr.lvc.litematica.export.LvcVersionExportRequest;
-import me.arnavpmr.lvc.litematica.export.LvcVersionExportTarget;
+import me.arnavpmr.lvc.core.export.LvcVersionExportTarget;
 import me.arnavpmr.lvc.litematica.export.LvcVersionExportWorkflow;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;

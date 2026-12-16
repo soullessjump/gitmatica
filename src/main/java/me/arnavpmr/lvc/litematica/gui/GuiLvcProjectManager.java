@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc.litematica.gui;
 
+import me.arnavpmr.lvc.core.git.LvcVersionRules;
 import me.arnavpmr.lvc.litematica.Gitmatica;
 import me.arnavpmr.lvc.litematica.overlay.LvcTrackingOverlay;
 import me.arnavpmr.lvc.core.git.LvcGitRemoteOps;
@@ -874,10 +875,7 @@ public class GuiLvcProjectManager
 
     private boolean canUndoCommit(LvcCommitInfo commit)
     {
-        return !this.detachedHead &&
-                this.history.size() > 1 &&
-                !this.history.isEmpty() &&
-                this.history.get(0).id().equals(commit.id());
+        return LvcVersionRules.canDeleteLatest(this.history, this.detachedHead, commit);
     }
 
 }

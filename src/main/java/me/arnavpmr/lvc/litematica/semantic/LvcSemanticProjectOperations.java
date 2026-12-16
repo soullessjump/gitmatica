@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc.litematica.semantic;
 
+import me.arnavpmr.lvc.core.export.LvcExportNames;
 import me.arnavpmr.lvc.core.semantic.LvcUpdateAreasResult;
 import me.arnavpmr.lvc.core.semantic.LvcSemanticWorldClearResult;
 import me.arnavpmr.lvc.core.semantic.LvcSemanticScanResult;
@@ -223,7 +224,7 @@ public final class LvcSemanticProjectOperations
         Objects.requireNonNull(outputDirectory, "outputDirectory");
 
         SemanticCommitSnapshot snapshot = readSemanticCommitSnapshot(repositoryDirectory, commitId);
-        String baseName = LvcLitematicExportFiles.commitBaseName(snapshot.manifest().name(), snapshot.commitId());
+        String baseName = LvcExportNames.commitBaseName(snapshot.manifest().name(), snapshot.commitId());
         LvcLitematicExportFiles.LitematicExportFile exportFile = LvcLitematicExportFiles.writeDeterministic(snapshot.schematic(), outputDirectory, baseName);
 
         return new LvcExportResult(exportFile.path(), exportFile.fileName());

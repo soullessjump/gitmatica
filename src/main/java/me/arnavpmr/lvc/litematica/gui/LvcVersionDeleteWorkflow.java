@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc.litematica.gui;
 
+import me.arnavpmr.lvc.core.git.LvcVersionRules;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.Level;
@@ -259,11 +260,7 @@ final class LvcVersionDeleteWorkflow
 
     private static boolean isLatestDeletableCommit(GuiLvcProjectController controller, LvcCommitInfo commit)
     {
-        return commit != null &&
-                !controller.gui.detachedHead &&
-                controller.gui.history.size() > 1 &&
-                !controller.gui.history.isEmpty() &&
-                controller.gui.history.get(0).id().equals(commit.id());
+        return LvcVersionRules.canDeleteLatest(controller.gui.history, controller.gui.detachedHead, commit);
     }
 
     private static void refreshAfterDelete(GuiLvcProjectController controller)

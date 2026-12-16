@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc.litematica.export;
 
+import me.arnavpmr.lvc.core.export.LvcVersionExportTarget;
 import me.arnavpmr.lvc.mc.export.LvcExportOriginPolicy;
 import java.nio.file.Path;
 import java.util.Objects;
