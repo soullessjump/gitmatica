@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc.litematica.task;
 
+import me.arnavpmr.lvc.mc.task.LvcServerTickBudget;
 import me.arnavpmr.lvc.mc.task.LvcTickFreezeScope;
 import me.arnavpmr.lvc.core.task.LvcCommitChunkCache;
 import me.arnavpmr.lvc.core.task.LvcRefreshMarker;
@@ -164,7 +165,7 @@ public final class LvcSemanticDiscardTask extends LvcChunkedTaskBase<LvcSemantic
     protected long executionDeadlineNanos()
     {
         return this.world instanceof ServerLevel serverWorld ?
-                serverTickAwareDeadlineNanos(serverWorld, LITEMATICA_DIRECT_PASTE_BUDGET_NANOS) :
+                LvcServerTickBudget.deadlineNanos(serverWorld, LITEMATICA_DIRECT_PASTE_BUDGET_NANOS) :
                 super.executionDeadlineNanos();
     }
 

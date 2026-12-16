@@ -1,8 +1,12 @@
 package me.arnavpmr.lvc;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 import me.arnavpmr.lvc.litematica.task.LvcTaskEpochAssertions;
+import me.arnavpmr.lvc.core.task.LvcTaskCallbacks;
+import me.arnavpmr.lvc.core.task.LvcTaskOutcome;
 import me.arnavpmr.lvc.core.task.LvcTaskRegistry;
 import me.arnavpmr.lvc.litematica.task.LvcTaskWorldFence;
 
@@ -26,6 +30,10 @@ final class LvcTaskRegistryIntegrationTest
                 LvcTaskEpochAssertions::assertWorldUnloadInvalidatesPreviousEpoch);
         IntegrationTestSupport.run("specialized LVC tasks participate in world unload fencing",
                 LvcTaskEpochAssertions::assertSpecializedTasksAreWorldBound);
+        IntegrationTestSupport.run("task outcome releases the lock and delivers the result once",
+                LvcTaskRegistryIntegrationTest::taskOutcomeReleasesTheLockAndDeliversOnce);
+        IntegrationTestSupport.run("task outcome drops callbacks from before a world unload",
+                LvcTaskRegistryIntegrationTest::taskOutcomeDropsCallbacksFromBeforeAWorldUnload);
     }
 
     private static void overlayLoadingBlocksForegroundOperations()
@@ -89,5 +97,37 @@ final class LvcTaskRegistryIntegrationTest
                 "world unload should synchronously release background ownership");
         LvcOperationHandle checkout = LvcTaskRegistry.tryAcquire("LVC Checkout", repository).orElseThrow();
         LvcTaskRegistry.release(checkout);
+    }
+
+    private static void taskOutcomeReleasesTheLockAndDeliversOnce()
+    {
+        Path repository = Path.of("build", "integration-test", "task-outcome-lock");
+        LvcOperationHandle handle = LvcTaskRegistry.tryAcquire("LVC Checkout", repository).orElseThrow();
+        List<String> events = new ArrayList<>();
+        LvcTaskOutcome<String> outcome = new LvcTaskOutcome<>(handle, "LVC Checkout", LvcTaskCallbacks.of(
+                value -> events.add("success " + value), failure -> events.add("failure"), () -> events.add("aborted")), true);
+
+        outcome.succeed("done", "LVC Checkout");
+        outcome.deliver(Runnable::run, "LVC Checkout");
+        outcome.deliver(Runnable::run, "LVC Checkout");
+
+        IntegrationTestSupport.assertEquals(List.of("success done"), events, "callbacks delivered");
+        IntegrationTestSupport.assertTrue(!LvcTaskRegistry.hasActiveOperation(), "lock released on success");
+    }
+
+    private static void taskOutcomeDropsCallbacksFromBeforeAWorldUnload()
+    {
+        Path repository = Path.of("build", "integration-test", "task-outcome-stale");
+        LvcOperationHandle handle = LvcTaskRegistry.tryAcquire("LVC Checkout", repository).orElseThrow();
+        List<String> events = new ArrayList<>();
+        LvcTaskOutcome<String> outcome = new LvcTaskOutcome<>(handle, "LVC Checkout", LvcTaskCallbacks.of(
+                value -> events.add("success"), failure -> events.add("failure"), () -> events.add("aborted")), false);
+
+        LvcTaskRegistry.abortActiveOperationForWorldUnload(() -> events.add("scheduled tasks removed"));
+        outcome.fail(new IllegalStateException("late"), "LVC Checkout");
+        outcome.deliver(Runnable::run, "LVC Checkout");
+
+        IntegrationTestSupport.assertTrue(!outcome.isCurrentWorld(), "outcome belongs to the previous world");
+        IntegrationTestSupport.assertEquals(List.of("scheduled tasks removed"), events, "stale callbacks dropped");
     }
 }

@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc.litematica.task;
 
+import me.arnavpmr.lvc.mc.task.LvcServerTickBudget;
 import me.arnavpmr.lvc.core.task.LvcCommitChunkCache;
 import me.arnavpmr.lvc.core.task.LvcRefreshMarker;
 import me.arnavpmr.lvc.core.task.LvcTaskCallbacks;
@@ -524,7 +525,7 @@ public final class LvcSemanticCheckoutTask
         @Override
         protected long executionDeadlineNanos()
         {
-            return serverTickAwareDeadlineNanos(this.checkout.world, LITEMATICA_DIRECT_PASTE_BUDGET_NANOS);
+            return LvcServerTickBudget.deadlineNanos(this.checkout.world, LITEMATICA_DIRECT_PASTE_BUDGET_NANOS);
         }
 
         @Override

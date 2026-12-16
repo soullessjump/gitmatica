@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc.litematica.task;
 
+import me.arnavpmr.lvc.mc.task.LvcServerTickBudget;
 import me.arnavpmr.lvc.core.task.LvcRefreshMarker;
 import me.arnavpmr.lvc.core.task.LvcTaskCallbacks;
 import me.arnavpmr.lvc.core.task.LvcOperationJournal;
@@ -77,7 +78,7 @@ public final class LvcSemanticClearTask extends LvcChunkedTaskBase<LvcSemanticWo
     protected long executionDeadlineNanos()
     {
         return this.world instanceof ServerLevel serverWorld ?
-                serverTickAwareDeadlineNanos(serverWorld, LITEMATICA_DIRECT_PASTE_BUDGET_NANOS) :
+                LvcServerTickBudget.deadlineNanos(serverWorld, LITEMATICA_DIRECT_PASTE_BUDGET_NANOS) :
                 super.executionDeadlineNanos();
     }
 

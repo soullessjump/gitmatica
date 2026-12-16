@@ -1,7 +1,6 @@
 package me.arnavpmr.lvc.litematica.task;
 
 import me.arnavpmr.lvc.core.task.LvcTaskCallbacks;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Util;
 import net.minecraft.util.profiling.ProfilerFiller;
 import me.arnavpmr.lvc.core.task.LvcOperationHandle;
@@ -67,13 +66,6 @@ public abstract class LvcChunkedTaskBase<T> extends LvcTaskBase<T>
     protected long executionDeadlineNanos()
     {
         return Util.getNanos() + this.budgetNanos;
-    }
-
-    protected static long serverTickAwareDeadlineNanos(ServerLevel world, long maxTotalTickNanos)
-    {
-        long now = Util.getNanos();
-        long vanillaTickTime = world.getServer().getTickTimesNanos()[world.getServer().getTickCount() % 100];
-        return now + Math.max(0L, maxTotalTickNanos - vanillaTickTime);
     }
 
     protected void updateProgressHud()
