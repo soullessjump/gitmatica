@@ -6,11 +6,13 @@ import static me.arnavpmr.lvc.LvcIntegrationFixtures.twoBlockSite;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import me.arnavpmr.lvc.core.LvcUserActionException;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.semantic.LvcCapturePublishCommitFlow;
 import me.arnavpmr.lvc.core.semantic.LvcSemanticCaptureWorld;
 import me.arnavpmr.lvc.core.semantic.LvcSemanticCommitSnapshot;
+import me.arnavpmr.lvc.core.semantic.LvcSemanticProjectEdits;
 import me.arnavpmr.lvc.core.semantic.LvcSitePlacementSource;
 import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.core.storage.LvcTrackedInventoryReader;
@@ -29,6 +31,39 @@ final class LvcCoreSemanticFlowIntegrationTest
                 LvcCoreSemanticFlowIntegrationTest::commitsAndScansThroughTheCaptureWorldInterface);
         IntegrationTestSupport.run("core semantic flow refuses a site in another dimension",
                 LvcCoreSemanticFlowIntegrationTest::refusesASiteInAnotherDimension);
+        IntegrationTestSupport.run("core project edits keep region names unique and store the manual origin",
+                LvcCoreSemanticFlowIntegrationTest::projectEditsKeepRegionNamesUniqueAndStoreTheManualOrigin);
+    }
+
+    private static void projectEditsKeepRegionNamesUniqueAndStoreTheManualOrigin() throws Exception
+    {
+        Path repoDir = Files.createTempDirectory("lvc-core-semantic-edits-");
+        LvcCapturePublishCommitFlow.initProject(repoDir, "Core Edits", twoBlockSite(), placementAt(10, 64, 10),
+                captureWorld(new FakeWorldReader("minecraft:stone"), "minecraft:overworld"), player("CoreEdits"));
+        LvcSemanticProjectEdits edits = new LvcSemanticProjectEdits((repositoryDirectory, site) -> placementAt(10, 64, 10));
+
+        edits.createRegion(repoDir, " Tower ", new LvcIntPosition(0, 1, 0), new LvcIntPosition(1, 2, 1));
+        try
+        {
+            edits.createRegion(repoDir, "Tower", new LvcIntPosition(0, 0, 0), new LvcIntPosition(1, 1, 1));
+            throw new AssertionError("a duplicate sub-region name must be refused");
+        }
+        catch (IllegalArgumentException expected)
+        {
+        }
+
+        edits.updateRegionDefinition(repoDir, "Tower", "Spire", new LvcIntPosition(0, 2, 0), new LvcIntPosition(1, 3, 1));
+        IntegrationTestSupport.assertTrue(edits.updateManualOriginFromWorld(repoDir, new LvcIntPosition(12, 64, 9)),
+                "a new manual origin is stored");
+        IntegrationTestSupport.assertTrue(!edits.updateManualOrigin(repoDir, new LvcIntPosition(2, 0, -1)),
+                "the same relative origin is not written again");
+        edits.updateProjectName(repoDir, " Renamed ");
+
+        LvcSemanticProjectEdits.EditorState state = edits.readState(repoDir);
+        IntegrationTestSupport.assertEquals("Renamed", state.projectName(), "project name");
+        IntegrationTestSupport.assertEquals(new LvcIntPosition(12, 64, 9), state.manualOrigin(), "manual origin in world coordinates");
+        IntegrationTestSupport.assertEquals(List.of("Line", "Spire"),
+                state.regions().stream().map(region -> region.name()).toList(), "sub-region names");
     }
 
     private static void commitsAndScansThroughTheCaptureWorldInterface() throws Exception
