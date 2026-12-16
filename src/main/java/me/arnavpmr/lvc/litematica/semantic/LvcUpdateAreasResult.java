@@ -1,4 +1,4 @@
-package me.arnavpmr.lvc.semantic;
+package me.arnavpmr.lvc.litematica.semantic;
 
 import javax.annotation.Nullable;
 import org.eclipse.jgit.revwalk.RevCommit;

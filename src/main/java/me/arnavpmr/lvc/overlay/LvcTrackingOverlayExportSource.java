@@ -5,7 +5,7 @@ import java.nio.file.Path;
 import java.util.Objects;
 import javax.annotation.Nullable;
 import org.eclipse.jgit.lib.ObjectId;
-import me.arnavpmr.lvc.export.LvcVersionExportTarget;
+import me.arnavpmr.lvc.litematica.export.LvcVersionExportTarget;
 import me.arnavpmr.lvc.core.storage.LvcRepository;
 
 public final class LvcTrackingOverlayExportSource

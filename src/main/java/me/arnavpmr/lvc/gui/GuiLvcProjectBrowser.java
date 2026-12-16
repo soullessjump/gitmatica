@@ -1,8 +1,8 @@
 package me.arnavpmr.lvc.gui;
 
 import me.arnavpmr.lvc.core.git.LvcGitRemoteOps;
-import me.arnavpmr.lvc.semantic.LvcSemanticProjectOperations;
-import me.arnavpmr.lvc.semantic.LvcEmptyProjectResult;
+import me.arnavpmr.lvc.litematica.semantic.LvcSemanticProjectOperations;
+import me.arnavpmr.lvc.litematica.semantic.LvcEmptyProjectResult;
 import me.arnavpmr.lvc.project.LvcProjectSelectionStorage;
 import me.arnavpmr.lvc.project.LvcProjectPaths;
 import me.arnavpmr.lvc.project.LvcProjectCatalog;

@@ -1,4 +1,4 @@
-package me.arnavpmr.lvc.semantic;
+package me.arnavpmr.lvc.litematica.semantic;
 
 import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;

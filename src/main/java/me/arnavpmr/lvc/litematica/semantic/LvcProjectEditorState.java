@@ -1,4 +1,4 @@
-package me.arnavpmr.lvc.semantic;
+package me.arnavpmr.lvc.litematica.semantic;
 
 import java.util.List;
 import net.minecraft.core.BlockPos;

@@ -26,7 +26,7 @@ import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.core.model.LvcSitePlacement;
 import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
 import me.arnavpmr.lvc.core.storage.LvcRepository;
-import me.arnavpmr.lvc.semantic.LvcSemanticSchematicBuilder;
+import me.arnavpmr.lvc.litematica.semantic.LvcSemanticSchematicBuilder;
 import me.arnavpmr.lvc.project.LvcProjectPositions;
 import me.arnavpmr.lvc.core.task.LvcRefreshMarker;
 import me.arnavpmr.lvc.mc.world.LvcWorldAccess;

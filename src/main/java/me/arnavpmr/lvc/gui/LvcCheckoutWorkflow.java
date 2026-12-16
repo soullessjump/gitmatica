@@ -3,7 +3,7 @@ package me.arnavpmr.lvc.gui;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
 import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
 import me.arnavpmr.lvc.core.git.LvcCommitInfo;
-import me.arnavpmr.lvc.semantic.LvcSemanticScanResult;
+import me.arnavpmr.lvc.litematica.semantic.LvcSemanticScanResult;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;

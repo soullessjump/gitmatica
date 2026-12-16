@@ -2,7 +2,7 @@ package me.arnavpmr.lvc;
 
 import me.arnavpmr.lvc.mc.nbt.LvcMinecraftTrackedInventoryReader;
 import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
-import me.arnavpmr.lvc.semantic.LvcSemanticScanResult;
+import me.arnavpmr.lvc.litematica.semantic.LvcSemanticScanResult;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.inventoryBlockEntity;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.objectId;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.placementAt;

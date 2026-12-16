@@ -69,7 +69,7 @@ import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.core.model.LvcSitePlacement;
 import me.arnavpmr.lvc.project.LvcProjectPositions;
-import me.arnavpmr.lvc.semantic.LvcSemanticSchematicBuilder;
+import me.arnavpmr.lvc.litematica.semantic.LvcSemanticSchematicBuilder;
 import me.arnavpmr.lvc.core.capture.LvcTrackedBlockCursor;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 import me.arnavpmr.lvc.litematica.world.LvcWorldBackend;

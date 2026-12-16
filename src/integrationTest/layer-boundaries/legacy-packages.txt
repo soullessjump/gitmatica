@@ -2,10 +2,8 @@
 me.arnavpmr.lvc
 me.arnavpmr.lvc.config
 me.arnavpmr.lvc.diff
-me.arnavpmr.lvc.export
 me.arnavpmr.lvc.gui
 me.arnavpmr.lvc.gui.widgets
-me.arnavpmr.lvc.importer
 me.arnavpmr.lvc.integration.litematica
 me.arnavpmr.lvc.integration.litematica.placement
 me.arnavpmr.lvc.integration.litematica.selection
@@ -15,5 +13,4 @@ me.arnavpmr.lvc.integration.litematica.verifier
 me.arnavpmr.lvc.integration.modmenu
 me.arnavpmr.lvc.overlay
 me.arnavpmr.lvc.project
-me.arnavpmr.lvc.semantic
 me.arnavpmr.lvc.util

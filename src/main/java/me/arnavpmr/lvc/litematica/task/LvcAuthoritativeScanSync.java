@@ -2,7 +2,7 @@ package me.arnavpmr.lvc.litematica.task;
 
 import me.arnavpmr.lvc.core.task.LvcTaskCallbacks;
 import me.arnavpmr.lvc.core.task.LvcTaskRegistry;
-import me.arnavpmr.lvc.semantic.LvcSemanticScanResult;
+import me.arnavpmr.lvc.litematica.semantic.LvcSemanticScanResult;
 import java.nio.file.Path;
 import java.util.Objects;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;

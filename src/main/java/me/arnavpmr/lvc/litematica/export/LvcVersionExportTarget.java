@@ -1,4 +1,4 @@
-package me.arnavpmr.lvc.export;
+package me.arnavpmr.lvc.litematica.export;
 
 import java.io.IOException;
 import java.nio.file.Path;

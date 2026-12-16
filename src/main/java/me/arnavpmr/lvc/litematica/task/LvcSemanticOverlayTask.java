@@ -24,7 +24,7 @@ import me.arnavpmr.lvc.overlay.LvcTrackingOverlayRevisionResolver;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayRevisionTarget;
 import me.arnavpmr.lvc.overlay.LvcTrackingSubRegionSelection;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayManifestResolver;
-import me.arnavpmr.lvc.semantic.LvcSemanticSchematicBuilder;
+import me.arnavpmr.lvc.litematica.semantic.LvcSemanticSchematicBuilder;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 import me.arnavpmr.lvc.core.storage.LvcRepository;
 import me.arnavpmr.lvc.diff.LvcSubRegionStructuralDiff;

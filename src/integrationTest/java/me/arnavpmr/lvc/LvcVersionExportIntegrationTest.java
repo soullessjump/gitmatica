@@ -18,19 +18,19 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import org.eclipse.jgit.api.Git;
-import me.arnavpmr.lvc.export.LvcExportFileChoice;
-import me.arnavpmr.lvc.export.LvcExportOriginPolicy;
-import me.arnavpmr.lvc.export.LvcVersionExportJob;
-import me.arnavpmr.lvc.export.LvcVersionExportRequest;
-import me.arnavpmr.lvc.export.LvcVersionExportTarget;
-import me.arnavpmr.lvc.export.LvcVersionExportWorkflow;
+import me.arnavpmr.lvc.litematica.export.LvcExportFileChoice;
+import me.arnavpmr.lvc.litematica.export.LvcExportOriginPolicy;
+import me.arnavpmr.lvc.litematica.export.LvcVersionExportJob;
+import me.arnavpmr.lvc.litematica.export.LvcVersionExportRequest;
+import me.arnavpmr.lvc.litematica.export.LvcVersionExportTarget;
+import me.arnavpmr.lvc.litematica.export.LvcVersionExportWorkflow;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.overlay.LvcOverlayDescriptorTestAccess;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayExportSource;
-import me.arnavpmr.lvc.semantic.LvcSemanticProjectOperations;
+import me.arnavpmr.lvc.litematica.semantic.LvcSemanticProjectOperations;
 import me.arnavpmr.lvc.core.storage.LvcManifestJsonCodec;
 import me.arnavpmr.lvc.core.storage.LvcRepository;
 import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
@@ -375,7 +375,7 @@ final class LvcVersionExportIntegrationTest
         }
     }
 
-    private static LvcTaskCallbacks<me.arnavpmr.lvc.semantic.LvcExportResult> ignoredCallbacks()
+    private static LvcTaskCallbacks<me.arnavpmr.lvc.litematica.semantic.LvcExportResult> ignoredCallbacks()
     {
         return LvcTaskCallbacks.of(result -> {}, error -> {}, () -> {});
     }

@@ -3,7 +3,7 @@ package me.arnavpmr.lvc.gui;
 import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayExportSource;
 import me.arnavpmr.lvc.overlay.LvcTrackingOverlayService;
-import me.arnavpmr.lvc.export.LvcVersionExportTarget;
+import me.arnavpmr.lvc.litematica.export.LvcVersionExportTarget;
 import java.nio.file.Path;
 import javax.annotation.Nullable;
 import me.arnavpmr.lvc.core.LvcDiagnostics;

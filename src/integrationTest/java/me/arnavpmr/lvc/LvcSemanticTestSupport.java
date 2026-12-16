@@ -17,7 +17,7 @@ import fi.dy.masa.malilib.util.nbt.NbtUtils;
 import me.arnavpmr.lvc.core.capture.LvcCaptureEngine;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcManifest;
-import me.arnavpmr.lvc.semantic.LvcSemanticSchematicBuilder;
+import me.arnavpmr.lvc.litematica.semantic.LvcSemanticSchematicBuilder;
 import me.arnavpmr.lvc.mc.nbt.LvcCanonicalNbt;
 import me.arnavpmr.lvc.core.storage.LvcChunkCodec;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;

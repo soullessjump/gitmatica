@@ -17,13 +17,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.revwalk.RevCommit;
-import me.arnavpmr.lvc.importer.LvcLitematicImportException;
-import me.arnavpmr.lvc.importer.LvcLitematicImportSource;
-import me.arnavpmr.lvc.importer.LvcLitematicProjectImport;
+import me.arnavpmr.lvc.litematica.importer.LvcLitematicImportException;
+import me.arnavpmr.lvc.litematica.importer.LvcLitematicImportSource;
+import me.arnavpmr.lvc.litematica.importer.LvcLitematicProjectImport;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.project.LvcProjectPaths;
-import me.arnavpmr.lvc.semantic.LvcProjectCreationResult;
-import me.arnavpmr.lvc.semantic.LvcSemanticProjectOperations;
+import me.arnavpmr.lvc.litematica.semantic.LvcProjectCreationResult;
+import me.arnavpmr.lvc.litematica.semantic.LvcSemanticProjectOperations;
 import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 
 import fi.dy.masa.litematica.schematic.LitematicaSchematic;

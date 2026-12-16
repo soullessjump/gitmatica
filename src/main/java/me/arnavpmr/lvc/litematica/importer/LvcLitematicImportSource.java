@@ -1,4 +1,4 @@
-package me.arnavpmr.lvc.importer;
+package me.arnavpmr.lvc.litematica.importer;
 
 import me.arnavpmr.lvc.mc.nbt.LvcMinecraftTrackedInventoryReader;
 import me.arnavpmr.lvc.core.storage.LvcTrackedInventoryReader;

@@ -1,4 +1,4 @@
-package me.arnavpmr.lvc.export;
+package me.arnavpmr.lvc.litematica.export;
 
 import java.io.IOException;
 import java.util.List;
@@ -12,8 +12,8 @@ import org.eclipse.jgit.revwalk.RevWalk;
 import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.core.model.LvcSitePlacement;
-import me.arnavpmr.lvc.semantic.LvcExportResult;
-import me.arnavpmr.lvc.semantic.LvcSemanticSchematicBuilder;
+import me.arnavpmr.lvc.litematica.semantic.LvcExportResult;
+import me.arnavpmr.lvc.litematica.semantic.LvcSemanticSchematicBuilder;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.util.LvcLitematicExportFiles;

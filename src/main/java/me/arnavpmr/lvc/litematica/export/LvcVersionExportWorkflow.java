@@ -1,9 +1,9 @@
-package me.arnavpmr.lvc.export;
+package me.arnavpmr.lvc.litematica.export;
 
 import java.util.Optional;
 import java.util.function.Consumer;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
-import me.arnavpmr.lvc.semantic.LvcExportResult;
+import me.arnavpmr.lvc.litematica.semantic.LvcExportResult;
 import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 import me.arnavpmr.lvc.litematica.task.LvcSemanticExportTask;
 import me.arnavpmr.lvc.core.task.LvcTaskCallbacks;

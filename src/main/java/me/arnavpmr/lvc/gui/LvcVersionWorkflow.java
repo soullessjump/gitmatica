@@ -1,7 +1,7 @@
 package me.arnavpmr.lvc.gui;
 
 import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
-import me.arnavpmr.lvc.semantic.LvcSemanticProjectEditor;
+import me.arnavpmr.lvc.litematica.semantic.LvcSemanticProjectEditor;
 import me.arnavpmr.lvc.project.LvcProjectSelectionStorage;
 import java.util.List;
 import java.util.Optional;

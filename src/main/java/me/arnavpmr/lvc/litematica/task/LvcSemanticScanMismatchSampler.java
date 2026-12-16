@@ -1,7 +1,7 @@
 package me.arnavpmr.lvc.litematica.task;
 
 import me.arnavpmr.lvc.mc.nbt.LvcMinecraftTrackedInventoryReader;
-import me.arnavpmr.lvc.semantic.LvcSemanticScanMismatch;
+import me.arnavpmr.lvc.litematica.semantic.LvcSemanticScanMismatch;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;

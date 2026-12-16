@@ -6,7 +6,7 @@ import me.arnavpmr.lvc.core.git.LvcGitRemoteOps;
 import me.arnavpmr.lvc.core.git.LvcBranchMergeResult;
 import me.arnavpmr.lvc.core.git.LvcBranchMergeConflictResolution;
 import me.arnavpmr.lvc.core.git.LvcBranchMergeStatus;
-import me.arnavpmr.lvc.semantic.LvcSemanticScanResult;
+import me.arnavpmr.lvc.litematica.semantic.LvcSemanticScanResult;
 import java.io.IOException;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;

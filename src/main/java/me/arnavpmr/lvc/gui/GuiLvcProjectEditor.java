@@ -1,7 +1,7 @@
 package me.arnavpmr.lvc.gui;
 
-import me.arnavpmr.lvc.semantic.LvcSemanticProjectEditor;
-import me.arnavpmr.lvc.semantic.LvcProjectEditorState;
+import me.arnavpmr.lvc.litematica.semantic.LvcSemanticProjectEditor;
+import me.arnavpmr.lvc.litematica.semantic.LvcProjectEditorState;
 import me.arnavpmr.lvc.config.LvcConfigs;
 import me.arnavpmr.lvc.integration.litematica.selection.LvcSubRegionEditSession;
 import java.nio.file.Path;
