@@ -85,6 +85,27 @@ public class WidgetLvcProjectRepositoryBrowser extends WidgetFileBrowserBase imp
         this.doubleClickListener = listener;
     }
 
+    @Nullable
+    public DirectoryEntry selectProjectAt(int mouseX, int mouseY)
+    {
+        for (WidgetDirectoryEntry widget : this.activeListWidgets)
+        {
+            DirectoryEntry entry = widget.getEntry();
+
+            if (entry != null && entry.type() == DirectoryEntryType.FILE && widget.isMouseOver(mouseX, mouseY))
+            {
+                if (!entry.equals(this.getLastSelectedEntry()))
+                {
+                    this.onEntryClicked(entry, widget.getListIndex());
+                }
+
+                return entry;
+            }
+        }
+
+        return null;
+    }
+
     public void clearProjectSelection()
     {
         this.selectedProject = null;

@@ -19,7 +19,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import org.eclipse.jgit.api.Git;
+import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
 import me.arnavpmr.lvc.litematica.export.LvcExportFileChoice;
+import me.arnavpmr.lvc.litematica.export.LvcProjectPlacementFile;
+import me.arnavpmr.lvc.litematica.overlay.LvcTrackingOverlayService;
 import me.arnavpmr.lvc.mc.export.LvcExportOriginPolicy;
 import me.arnavpmr.lvc.litematica.export.LvcVersionExportJob;
 import me.arnavpmr.lvc.litematica.export.LvcVersionExportRequest;
@@ -32,6 +35,7 @@ import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.litematica.overlay.LvcOverlayDescriptorTestAccess;
 import me.arnavpmr.lvc.litematica.overlay.LvcTrackingOverlayExportSource;
 import me.arnavpmr.lvc.litematica.semantic.LvcSemanticProjectOperations;
+import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 import me.arnavpmr.lvc.core.storage.LvcManifestJsonCodec;
 import me.arnavpmr.lvc.core.storage.LvcRepository;
 import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
@@ -58,6 +62,64 @@ final class LvcVersionExportIntegrationTest
         IntegrationTestSupport.run("version export file choice sanitizes names and needs Shift to overwrite", LvcVersionExportIntegrationTest::fileChoiceRules);
         IntegrationTestSupport.run("version export blocks a second export until the first finishes", LvcVersionExportIntegrationTest::duplicateSubmitIsRefused);
         IntegrationTestSupport.run("version export writes exact blocks and entities and leaves the repository clean", LvcVersionExportIntegrationTest::exactContentAndCleanRepository);
+        IntegrationTestSupport.run("project placement file keeps project positions without locking", LvcVersionExportIntegrationTest::placementFileKeepsProjectPositions);
+        IntegrationTestSupport.run("a failed project placement file leaves nothing behind", LvcVersionExportIntegrationTest::failedPlacementFileLeavesNothing);
+    }
+
+    private static void placementFileKeepsProjectPositions() throws Exception
+    {
+        Project project = project("lvc-placement-file-");
+        LvcGitBranchOps.checkoutCommitToWorkingTree(project.repoDir, project.initialCommit);
+        Set<String> modifiedBefore = modifiedFiles(project.repoDir);
+
+        LvcProjectPlacementFile file = LvcProjectPlacementFile.prepare(project.repoDir);
+        CompoundTag regions = NbtIo.readCompressed(file.path(), NbtAccounter.unlimitedHeap()).getCompoundOrEmpty("Regions");
+
+        IntegrationTestSupport.assertEquals("Export Project (" + project.originCommit.substring(0, 8) + ")", file.displayName(),
+                "the branch's latest version is used while HEAD is detached");
+        IntegrationTestSupport.assertEquals(List.of(3, 2, 5), writtenPosition(regions, "A"), "region A position");
+        IntegrationTestSupport.assertEquals(List.of(6, 1, 9), writtenPosition(regions, "B"), "region B position");
+        IntegrationTestSupport.assertTrue(!LvcTrackingOverlayService.isSemanticTrackingCachePath(file.path()), "not a tracking overlay");
+        IntegrationTestSupport.assertTrue(LvcTaskRegistry.activeOperation().isEmpty(), "the project is not locked");
+        IntegrationTestSupport.assertEquals(modifiedBefore, modifiedFiles(project.repoDir), "the project files are unchanged");
+
+        var written = Files.getLastModifiedTime(file.path());
+        IntegrationTestSupport.assertEquals(file, LvcProjectPlacementFile.prepare(project.repoDir), "the same version gives the same file");
+        IntegrationTestSupport.assertEquals(written, Files.getLastModifiedTime(file.path()), "the file is not written again");
+    }
+
+    private static void failedPlacementFileLeavesNothing() throws Exception
+    {
+        Project project = project("lvc-placement-missing-");
+        LvcManifest manifest = LvcSemanticRepository.readManifest(project.repoDir);
+        Map<String, String> missing = new java.util.TreeMap<>();
+        manifest.site("main").fullHashes().keySet().forEach(key -> missing.put(key, LvcChunkStore.objectId(new byte[] {1})));
+        LvcSemanticRepository.writeVersionedProjectFiles(project.repoDir, manifest.withSiteHashRefs("main", missing, missing));
+
+        try (Git git = Git.open(project.repoDir.toFile()))
+        {
+            git.add().addFilepattern(".").call();
+            git.commit().setMessage("missing objects").setAuthor("T", "t@example.invalid").call();
+        }
+
+        try
+        {
+            LvcProjectPlacementFile.prepare(project.repoDir);
+            throw new AssertionError("a version with missing blocks must be refused");
+        }
+        catch (java.io.IOException expected)
+        {
+        }
+
+        Path directory = project.repoDir.resolve(".git").resolve("gitmatica-placements");
+
+        if (Files.exists(directory))
+        {
+            try (var files = Files.walk(directory))
+            {
+                IntegrationTestSupport.assertEquals(0L, files.filter(Files::isRegularFile).count(), "no partial file is left");
+            }
+        }
     }
 
     private static void automaticOriginUsesMinimumCorner() throws Exception
@@ -295,6 +357,12 @@ final class LvcVersionExportIntegrationTest
         return new Project(repoDir, init.commit().getName(), moved.commit().getName());
     }
 
+    private static List<Integer> writtenPosition(CompoundTag regions, String region)
+    {
+        CompoundTag position = regions.getCompoundOrEmpty(region).getCompoundOrEmpty("Position");
+        return List.of(position.getIntOr("x", 0), position.getIntOr("y", 0), position.getIntOr("z", 0));
+    }
+
     private static LitematicaSchematic exportAndRead(Path repoDir, String commitId, LvcExportOriginPolicy policy) throws Exception
     {
         Path outputDir = Files.createTempDirectory("lvc-export-out-");
@@ -310,9 +378,8 @@ final class LvcVersionExportIntegrationTest
 
             for (String region : regions.keySet())
             {
-                CompoundTag position = regions.getCompoundOrEmpty(region).getCompoundOrEmpty("Position");
                 IntegrationTestSupport.assertEquals(blockPosToList(job.schematic().getSubRegionPosition(region)),
-                        List.of(position.getIntOr("x", 0), position.getIntOr("y", 0), position.getIntOr("z", 0)),
+                        writtenPosition(regions, region),
                         "written region " + region + " position");
             }
 

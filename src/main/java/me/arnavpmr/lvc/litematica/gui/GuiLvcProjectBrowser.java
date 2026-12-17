@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.MouseButtonEvent;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.core.LvcFriendlyErrors.Operation;
 import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
@@ -31,6 +32,7 @@ import fi.dy.masa.malilib.gui.widgets.WidgetDirectoryEntry;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase.DirectoryEntry;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase.DirectoryEntryType;
 import fi.dy.masa.malilib.interfaces.IConfirmationListener;
+import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.util.StringUtils;
 
 public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDirectoryEntry, WidgetLvcProjectRepositoryBrowser>
@@ -40,6 +42,7 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
     private static final int BUTTON_ROW_GAP = 4;
     private static final int BUTTON_BOTTOM_MARGIN = 4;
     private static final int BUTTON_TEXTURE_HORIZONTAL_INSET = 2;
+    private final LvcPopupMenuHost popup = new LvcPopupMenuHost();
     private int bottomActionRows = 1;
 
     public GuiLvcProjectBrowser()
@@ -67,6 +70,49 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
         this.bottomActionRows = this.calculateButtonRows(this.currentButtonTypes());
         super.initGui();
         this.createElements();
+    }
+
+    @Override
+    public boolean onMouseClicked(MouseButtonEvent click, boolean doubleClick)
+    {
+        if (this.popup.handleClick(click, doubleClick))
+        {
+            return true;
+        }
+
+        if (click.isRightMouse() && this.openProjectMenu((int) click.x(), (int) click.y()))
+        {
+            return true;
+        }
+
+        return super.onMouseClicked(click, doubleClick);
+    }
+
+    @Override
+    public void drawContents(GuiContext ctx)
+    {
+        super.drawContents(ctx);
+        this.popup.render(ctx, ctx.mouseX(), ctx.mouseY());
+    }
+
+    private boolean openProjectMenu(int mouseX, int mouseY)
+    {
+        DirectoryEntry entry = this.getListWidget() != null ? this.getListWidget().selectProjectAt(mouseX, mouseY) : null;
+
+        if (entry == null)
+        {
+            return false;
+        }
+
+        this.popup.open(mouseX, mouseY, this.getScreenWidth(), this.getScreenHeight(), LvcProjectMenuAction.entries(), action ->
+        {
+            switch (action)
+            {
+                case OPEN -> this.openSelectedProject();
+                case LOAD_AS_PLACEMENT -> LvcProjectPlacementLoader.load(entry.getFullPath(), entry.name());
+            }
+        });
+        return true;
     }
 
     private void createElements()

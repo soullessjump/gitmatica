@@ -8,7 +8,8 @@ import me.arnavpmr.lvc.core.model.LvcManifest;
 public enum LvcExportOriginPolicy
 {
     AUTOMATIC,
-    MANUAL;
+    MANUAL,
+    PROJECT;
 
     public static LvcExportOriginPolicy of(boolean useManualOrigin)
     {
@@ -21,6 +22,11 @@ public enum LvcExportOriginPolicy
         if (this == AUTOMATIC)
         {
             return null;
+        }
+
+        if (this == PROJECT)
+        {
+            return placementOrigin;
         }
 
         List<Integer> manualOrigin = site.manualOrigin();
