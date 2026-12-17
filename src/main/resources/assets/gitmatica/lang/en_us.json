@@ -68,7 +68,6 @@
   "gitmatica.error.lvc_project.placement_load_failed": "Could not load \"%s\" as a placement: %s",
   "gitmatica.error.lvc_project.placement_world_changed": "Did not load \"%s\": the world changed while it was loading",
   "gitmatica.gui.button.lvc_project.delete": "Delete Project",
-  "gitmatica.gui.button.lvc_project.litematica_menu": "Litematica Menu",
   "gitmatica.gui.button.lvc_project.save_version": "Save Version",
   "gitmatica.gui.button.lvc_project.discard_changes": "Discard Changes",
   "gitmatica.gui.button.lvc_project.clear_area": "Clear Area",

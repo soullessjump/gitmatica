@@ -22,7 +22,6 @@ import me.arnavpmr.lvc.litematica.overlay.LvcTrackingSubRegionSelection;
 import me.arnavpmr.lvc.litematica.overlay.LvcManualOriginMarkerRegistry;
 import me.arnavpmr.lvc.core.LvcReference;
 import fi.dy.masa.litematica.config.Configs;
-import fi.dy.masa.litematica.gui.GuiMainMenu;
 import fi.dy.masa.litematica.selection.SelectionMode;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.GuiListBase;
@@ -77,6 +76,7 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
     public GuiLvcProjectEditor(Path repositoryDirectory, String projectName)
     {
         super(MARGIN, TOP_Y + 128);
+        this.useTitleHierarchy = false;
         this.repositoryDirectory = repositoryDirectory;
         this.subRegionWorkflow = new LvcSubRegionEditorWorkflow(this, repositoryDirectory);
         this.projectName = projectName;
@@ -325,16 +325,8 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
     {
         this.createButton(MARGIN, this.getBottomButtonY(), ButtonType.ANALYZE_AREA);
 
-        int rightX = this.getScreenWidth() - MARGIN;
-        int menuWidth = this.createRightAlignedBottomButton(rightX, ButtonType.LITEMATICA_MENU);
-        this.createRightAlignedBottomButton(rightX - menuWidth - BUTTON_GROUP_GAP, ButtonType.PROJECT_MANAGER);
-    }
-
-    private int createRightAlignedBottomButton(int rightX, ButtonType type)
-    {
-        int width = this.getBottomNavigationButtonWidth(type);
-        this.createButton(rightX - width, this.getBottomButtonY(), width, type);
-        return width;
+        int width = this.getBottomNavigationWidth();
+        this.createButton(this.getScreenWidth() - MARGIN - width, this.getBottomButtonY(), width, ButtonType.PROJECT_MANAGER);
     }
 
     private int createButton(int x, int y, ButtonType type)
@@ -396,12 +388,7 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
 
     private void openProjectManager()
     {
-        GuiBase.openGui(new GuiLvcProjectManager(this.repositoryDirectory, this.projectName));
-    }
-
-    private void openLitematicaMenu()
-    {
-        GuiBase.openGui(new GuiMainMenu());
+        LvcScreens.open(new GuiLvcProjectManager(this.repositoryDirectory, this.projectName));
     }
 
     private boolean updatePlacementOrigin(BlockPos origin)
@@ -620,15 +607,9 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
         return this.getSubRegionLabelY() + 9;
     }
 
-    private int getBottomNavigationButtonWidth(ButtonType type)
-    {
-        return this.getStringWidth(type.getDisplayName()) + 20;
-    }
-
     private int getBottomNavigationWidth()
     {
-        return this.getBottomNavigationButtonWidth(ButtonType.PROJECT_MANAGER) + BUTTON_GROUP_GAP +
-                this.getBottomNavigationButtonWidth(ButtonType.LITEMATICA_MENU);
+        return this.getStringWidth(ButtonType.PROJECT_MANAGER.getDisplayName()) + 20;
     }
 
     private int getProjectNameFieldWidth()
@@ -758,8 +739,7 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
         MANUAL_ORIGIN("gitmatica.gui.button.lvc_project_editor.manual_origin"),
         SET_ORIGIN_TO_PLAYER("litematica.gui.button.move_to_player"),
         ANALYZE_AREA("litematica.gui.button.area_editor.analyze_area"),
-        PROJECT_MANAGER("gitmatica.gui.button.lvc_project.back_to_manager"),
-        LITEMATICA_MENU("gitmatica.gui.button.lvc_project.litematica_menu");
+        PROJECT_MANAGER("gitmatica.gui.button.lvc_project.back_to_manager");
 
         private final String translationKey;
 
@@ -814,7 +794,6 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
                 }
                 case MANUAL_ORIGIN -> this.gui.toggleManualOriginVisibility();
                 case PROJECT_MANAGER -> this.gui.openProjectManager();
-                case LITEMATICA_MENU -> this.gui.openLitematicaMenu();
                 default ->
                 {
                 }

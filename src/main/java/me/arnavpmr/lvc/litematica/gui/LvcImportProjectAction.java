@@ -96,7 +96,7 @@ public final class LvcImportProjectAction
                 LvcProjectSelectionStorage.createSitePlacement(origin, dimensionId));
         String projectName = result.repositoryDirectory().getFileName().toString();
         GuiLvcProjectManager projectGui = new GuiLvcProjectManager(result.repositoryDirectory(), projectName);
-        GuiBase.openGui(projectGui);
+        LvcScreens.open(projectGui);
         projectGui.addMessage(MessageType.SUCCESS, "gitmatica.message.lvc_project.created",
                 LvcProjectPaths.minecraftDisplayPath(gameDirectory, result.repositoryDirectory()), result.commitId());
     }

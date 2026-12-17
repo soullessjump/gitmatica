@@ -24,7 +24,6 @@ import me.arnavpmr.lvc.core.task.LvcTaskCallbacks;
 import me.arnavpmr.lvc.core.task.LvcTaskRegistry;
 import me.arnavpmr.lvc.litematica.task.LvcTaskScheduling;
 import fi.dy.masa.litematica.data.DataManager;
-import fi.dy.masa.litematica.gui.GuiMainMenu;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
 import fi.dy.masa.litematica.selection.AreaSelection;
 import fi.dy.masa.malilib.gui.GuiBase;
@@ -375,7 +374,7 @@ final class GuiLvcProjectController
         try
         {
             SchematicPlacement placement = LvcTrackingOverlayService.requireTrackingPlacement(this.gui.repositoryDirectory);
-            GuiBase.openGui(new GuiLvcChangeViewer(placement));
+            LvcScreens.openFrom(this.gui.reopened(), new GuiLvcChangeViewer(placement));
         }
         catch (Exception e)
         {
@@ -843,14 +842,13 @@ final class GuiLvcProjectController
 
     void handleButton(GuiLvcProjectButtonType type)
     {
-        if (type != GuiLvcProjectButtonType.LITEMATICA_MENU && LvcTaskRegistry.hasActiveOperation())
+        if (LvcTaskRegistry.hasActiveOperation())
         {
             LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running", LvcTaskRegistry.activeOperationName());
             return;
         }
 
         if (type != GuiLvcProjectButtonType.CLOSE_PROJECT &&
-                type != GuiLvcProjectButtonType.LITEMATICA_MENU &&
                 this.promptPendingInterruptedOperationIfNeeded())
         {
             return;
@@ -879,14 +877,13 @@ final class GuiLvcProjectController
             case VIEW_CHANGES -> this.openChangeViewer();
             case VIEW_DIFFS -> this.showFullReleaseFeature();
             case REVERT_CHANGES -> this.showFullReleaseFeature();
-            case PROJECT_EDITOR -> GuiBase.openGui(new GuiLvcProjectEditor(this.gui.repositoryDirectory, this.gui.projectName));
+            case PROJECT_EDITOR -> LvcScreens.openFrom(this.gui.reopened(), new GuiLvcProjectEditor(this.gui.repositoryDirectory, this.gui.projectName));
             case PROJECT_SETTINGS -> this.showFullReleaseFeature();
             case CLOSE_PROJECT ->
             {
                 this.closeTrackingOverlay();
-                GuiBase.openGui(new GuiLvcProjectBrowser());
+                LvcScreens.openFrom(this.gui.getParent(), new GuiLvcProjectBrowser());
             }
-            case LITEMATICA_MENU -> GuiBase.openGui(new GuiMainMenu());
         }
     }
 

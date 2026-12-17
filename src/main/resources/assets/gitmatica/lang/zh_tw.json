@@ -68,7 +68,6 @@
   "gitmatica.error.lvc_project.placement_load_failed": "無法以投影載入「%s」：%s",
   "gitmatica.error.lvc_project.placement_world_changed": "沒有載入「%s」：載入期間切換了世界",
   "gitmatica.gui.button.lvc_project.delete": "刪除專案",
-  "gitmatica.gui.button.lvc_project.litematica_menu": "Litematica 選單",
   "gitmatica.gui.button.lvc_project.save_version": "儲存版本",
   "gitmatica.gui.button.lvc_project.discard_changes": "放棄變更",
   "gitmatica.gui.button.lvc_project.clear_area": "清除區域",

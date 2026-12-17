@@ -39,7 +39,7 @@ abstract class MixinGuiMainMenu extends GuiBase
 
         this.addButton(button, (pressed, mouseButton) -> {
             GuiLvcProjectBrowser browser = new GuiLvcProjectBrowser();
-            browser.setParent(this.getParent());
+            browser.setParent(this);
             GuiBase.openGui(browser);
             return true;
         });

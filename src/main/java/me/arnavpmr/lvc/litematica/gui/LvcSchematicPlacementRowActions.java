@@ -11,7 +11,6 @@ import me.arnavpmr.lvc.core.model.LvcManifest;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.schematic.LitematicaSchematic;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
-import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.util.GuiUtils;
 
@@ -141,11 +140,11 @@ public final class LvcSchematicPlacementRowActions
 
             if (target == ScreenTarget.PROJECT_EDITOR)
             {
-                GuiBase.openGui(new GuiLvcProjectEditor(repositoryDirectory, projectName));
+                LvcScreens.open(new GuiLvcProjectEditor(repositoryDirectory, projectName));
             }
             else
             {
-                GuiBase.openGui(new GuiLvcProjectManager(repositoryDirectory, projectName));
+                LvcScreens.open(new GuiLvcProjectManager(repositoryDirectory, projectName));
             }
         }
         catch (Exception e)

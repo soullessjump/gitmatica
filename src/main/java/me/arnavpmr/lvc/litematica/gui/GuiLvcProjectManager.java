@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.litematica.gui.widgets.ButtonLvcExplained;
@@ -30,6 +31,7 @@ import fi.dy.masa.malilib.interfaces.ICompletionListener;
 import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.render.RenderUtils;
 import fi.dy.masa.malilib.util.StringUtils;
+import fi.dy.masa.malilib.util.input.ScanCodes;
 
 public class GuiLvcProjectManager
         extends GuiListBase<LvcCommitInfo, WidgetLvcCommitHistoryEntry, WidgetLvcCommitHistoryList>
@@ -41,7 +43,6 @@ public class GuiLvcProjectManager
     };
     private static final GuiLvcProjectButtonType[] SIDEBAR_ACTIONS = {
             GuiLvcProjectButtonType.PROJECT_EDITOR,
-            GuiLvcProjectButtonType.LITEMATICA_MENU,
             GuiLvcProjectButtonType.CLOSE_PROJECT
     };
     private static final int BOTTOM_MARGIN = 6;
@@ -86,6 +87,7 @@ public class GuiLvcProjectManager
     public GuiLvcProjectManager(Path repositoryDirectory, String projectName)
     {
         super(PANEL_MARGIN, TOP_BUTTON_Y);
+        this.useTitleHierarchy = false;
         this.repositoryDirectory = repositoryDirectory;
         this.projectName = projectName;
         this.updateTitle();
@@ -247,6 +249,26 @@ public class GuiLvcProjectManager
     }
 
     @Override
+    public boolean onKeyTyped(KeyEvent input)
+    {
+        if (this.actionMenu != null && input.key() == ScanCodes.SCAN_ESCAPE)
+        {
+            this.closeActionMenu();
+            return true;
+        }
+
+        return super.onKeyTyped(input);
+    }
+
+    // A new screen is used on the way back, because the editor and the Change Viewer can replace the overlay.
+    GuiLvcProjectManager reopened()
+    {
+        GuiLvcProjectManager manager = new GuiLvcProjectManager(this.repositoryDirectory, this.projectName);
+        manager.setParent(this.getParent());
+        return manager;
+    }
+
+    @Override
     protected boolean shouldRenderHoverStuff()
     {
         return this.actionMenu == null && super.shouldRenderHoverStuff();
@@ -400,14 +422,6 @@ public class GuiLvcProjectManager
         return this.branchControls != null && this.branchControls.isMouseOverDropdownButton(mouseX, mouseY);
     }
 
-    private int createRightButton(int rightX, int y, GuiLvcProjectButtonType type)
-    {
-        ButtonGeneric button = this.createButtonWidget(0, y, -1, type);
-        button.setX(rightX - button.getWidth());
-        this.addButton(button, this.controller.buttonListener(type));
-        return button.getWidth();
-    }
-
     private static String withCount(String label, String prefix, int count)
     {
         return count > 0 ? label + " " + prefix + count : label;
@@ -462,20 +476,6 @@ public class GuiLvcProjectManager
         {
             int width = this.getButtonWidth(type);
 
-            if (this.isRightAlignedAction(type))
-            {
-                int alignedX = this.getRightAlignedActionX(width);
-
-                if (x > startX && x + BRANCH_DROPDOWN_LEFT_GAP > alignedX)
-                {
-                    rows++;
-                    x = startX;
-                }
-
-                x = alignedX + width + BUTTON_ROW_GAP;
-                continue;
-            }
-
             if (x > startX && x + width > maxRightX)
             {
                 rows++;
@@ -509,22 +509,6 @@ public class GuiLvcProjectManager
         for (GuiLvcProjectButtonType type : types)
         {
             int width = this.getButtonWidth(type);
-
-            if (this.isRightAlignedAction(type))
-            {
-                int alignedX = this.getRightAlignedActionX(width);
-
-                if (x > startX && x + BRANCH_DROPDOWN_LEFT_GAP > alignedX)
-                {
-                    x = startX;
-                    y += SIDEBAR_BUTTON_HEIGHT + BUTTON_ROW_GAP;
-                }
-
-                this.createRightButton(alignedX + width, y, type);
-
-                x = alignedX + width + BUTTON_ROW_GAP;
-                continue;
-            }
 
             if (x > startX && x + width > maxRightX)
             {
@@ -592,11 +576,6 @@ public class GuiLvcProjectManager
     {
         return type == GuiLvcProjectButtonType.VIEW_DIFFS ||
                 type == GuiLvcProjectButtonType.REVERT_CHANGES;
-    }
-
-    private boolean isRightAlignedAction(GuiLvcProjectButtonType type)
-    {
-        return type == GuiLvcProjectButtonType.LITEMATICA_MENU;
     }
 
     private int getRightAlignedActionX(int width)

@@ -12,7 +12,6 @@ import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
-import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.hotkeys.IKeybind;
 
@@ -33,7 +32,7 @@ public final class LvcHotkeyActions
 
         if (keybind == LvcHotkeys.OPEN_PROJECT_BROWSER.getKeybind())
         {
-            GuiBase.openGui(new GuiLvcProjectBrowser());
+            LvcScreens.open(new GuiLvcProjectBrowser());
             return true;
         }
 

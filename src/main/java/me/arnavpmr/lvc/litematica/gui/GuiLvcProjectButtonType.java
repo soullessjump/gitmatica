@@ -21,8 +21,7 @@ enum GuiLvcProjectButtonType
     REVERT_CHANGES("gitmatica.gui.button.lvc_project.revert_changes", null),
     PROJECT_EDITOR("gitmatica.gui.button.lvc_project.project_editor", ButtonIcons.AREA_EDITOR),
     PROJECT_SETTINGS("gitmatica.gui.button.lvc_project.project_settings", ButtonIcons.CONFIGURATION),
-    CLOSE_PROJECT("gitmatica.gui.button.lvc_project.close_project", null),
-    LITEMATICA_MENU("gitmatica.gui.button.lvc_project.litematica_menu", null);
+    CLOSE_PROJECT("gitmatica.gui.button.lvc_project.close_project", null);
 
     private final String translationKey;
     @Nullable private final IGuiIcon icon;

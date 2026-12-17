@@ -8,11 +8,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import fi.dy.masa.litematica.config.Hotkeys;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
-import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.hotkeys.IKeybind;
 import fi.dy.masa.malilib.hotkeys.KeyAction;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.litematica.gui.GuiLvcChangeViewer;
+import me.arnavpmr.lvc.litematica.gui.LvcScreens;
 import me.arnavpmr.lvc.litematica.gui.GuiLvcProjectEditor;
 import me.arnavpmr.lvc.litematica.integration.selection.LvcSubRegionEditSession;
 import me.arnavpmr.lvc.litematica.integration.tool.LvcToolModes;
@@ -61,7 +61,7 @@ abstract class MixinKeyCallbackHotkeys
             LvcDiagnostics.info(
                     "opening Gitmatica Change Viewer for placement='{}'",
                     placement.getName());
-            GuiBase.openGui(new GuiLvcChangeViewer(placement));
+            LvcScreens.open(new GuiLvcChangeViewer(placement));
             callbackInfo.setReturnValue(true);
         }
     }

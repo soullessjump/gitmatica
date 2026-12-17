@@ -14,12 +14,12 @@ import java.util.Optional;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.config.Hotkeys;
-import fi.dy.masa.litematica.gui.GuiMainMenu.ButtonListenerChangeMenu;
 import fi.dy.masa.litematica.render.infohud.InfoHud;
 import fi.dy.masa.litematica.render.infohud.RenderPhase;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
@@ -82,6 +82,7 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
     public GuiLvcChangeViewer(SchematicPlacement placement)
     {
         super(10, 60);
+        this.useTitleHierarchy = false;
         this.placement = placement;
         this.verifier = placement.getSchematicVerifier();
         this.repositoryDirectory = Objects.requireNonNull(
@@ -141,16 +142,9 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
 
     private void addNavigationButtons(int y)
     {
-        ButtonListenerChangeMenu.ButtonType type = ButtonListenerChangeMenu.ButtonType.MAIN_MENU;
-        String label = StringUtils.translate(type.getLabelKey());
+        String label = StringUtils.translate("gitmatica.gui.title.lvc_project_manager");
         int buttonWidth = this.getStringWidth(label) + 20;
-        int menuX = this.getScreenWidth() - buttonWidth - 10;
-        ButtonGeneric button = new ButtonGeneric(menuX, y, buttonWidth, 20, label);
-        this.addButton(button, new ButtonListenerChangeMenu(type, this.getParent()));
-
-        label = StringUtils.translate("gitmatica.gui.title.lvc_project_manager");
-        buttonWidth = this.getStringWidth(label) + 20;
-        button = new ButtonGeneric(menuX - buttonWidth - 4, y, buttonWidth, 20, label);
+        ButtonGeneric button = new ButtonGeneric(this.getScreenWidth() - buttonWidth - 10, y, buttonWidth, 20, label);
         this.addButton(button, (ignored, ignoredMouseButton) ->
         {
             LvcSchematicPlacementRowActions.openProjectManager(this.placement);
@@ -542,6 +536,12 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
     public boolean onMouseClicked(MouseButtonEvent click, boolean doubleClick)
     {
         return this.popup.handleClick(click, doubleClick) || super.onMouseClicked(click, doubleClick);
+    }
+
+    @Override
+    public boolean onKeyTyped(KeyEvent input)
+    {
+        return this.popup.handleKey(input) || super.onKeyTyped(input);
     }
 
     @Override

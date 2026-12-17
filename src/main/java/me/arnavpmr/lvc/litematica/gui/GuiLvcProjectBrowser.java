@@ -13,13 +13,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.core.LvcFriendlyErrors.Operation;
 import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
 import me.arnavpmr.lvc.litematica.gui.widgets.WidgetLvcProjectRepositoryBrowser;
 import me.arnavpmr.lvc.core.LvcReference;
-import fi.dy.masa.litematica.gui.GuiMainMenu;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.util.GuiUtils;
 import fi.dy.masa.malilib.gui.GuiListBase;
@@ -40,8 +40,7 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
 {
     private static final ButtonListener.Type[] BUTTONS = {
             ButtonListener.Type.CLONE_PROJECT,
-            ButtonListener.Type.IMPORT_LITEMATIC,
-            ButtonListener.Type.LITEMATICA_MENU
+            ButtonListener.Type.IMPORT_LITEMATIC
     };
     private static final int BUTTON_HEIGHT = 20;
     private static final int BUTTON_ROW_GAP = 4;
@@ -94,6 +93,12 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
     }
 
     @Override
+    public boolean onKeyTyped(KeyEvent input)
+    {
+        return this.popup.handleKey(input) || super.onKeyTyped(input);
+    }
+
+    @Override
     protected boolean shouldRenderHoverStuff()
     {
         return !this.popup.isOpen() && super.shouldRenderHoverStuff();
@@ -121,7 +126,7 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
             {
                 case OPEN -> this.openProject(entry);
                 case LOAD_AS_PLACEMENT -> LvcProjectPlacementLoader.load(entry.getFullPath(), entry.name());
-                case PROJECT_EDITOR -> GuiBase.openGui(new GuiLvcProjectEditor(entry.getFullPath(), entry.name()));
+                case PROJECT_EDITOR -> LvcScreens.open(new GuiLvcProjectEditor(entry.getFullPath(), entry.name()));
                 case DELETE -> this.confirmDeleteProject(entry);
             }
         });
@@ -143,17 +148,12 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
     private int calculateButtonRows(ButtonListener.Type[] types)
     {
         int startX = this.getButtonRowLeftX();
-        int maxRightX = this.getLeftButtonMaxRightX(types);
+        int maxRightX = this.getBrowserButtonRightX();
         int x = startX;
         int rows = 1;
 
         for (ButtonListener.Type type : types)
         {
-            if (this.shouldAnchorRight(type, types))
-            {
-                continue;
-            }
-
             int width = this.getButtonWidth(type);
 
             if (x > startX && x + width > maxRightX)
@@ -171,23 +171,12 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
     private void createWrappedButtonRow(int startY, ButtonListener.Type[] types)
     {
         int startX = this.getButtonRowLeftX();
-        int maxRightX = this.getLeftButtonMaxRightX(types);
+        int maxRightX = this.getBrowserButtonRightX();
         int x = startX;
         int y = startY;
 
-        if (this.shouldAnchorLitematicaMenu(types))
-        {
-            ButtonListener.Type menu = ButtonListener.Type.LITEMATICA_MENU;
-            this.createButton(this.getMetadataButtonRightX() - this.getButtonWidth(menu), startY, menu);
-        }
-
         for (ButtonListener.Type type : types)
         {
-            if (this.shouldAnchorRight(type, types))
-            {
-                continue;
-            }
-
             int width = this.getButtonWidth(type);
 
             if (x > startX && x + width > maxRightX)
@@ -205,24 +194,9 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
         return new ButtonGeneric(0, 0, -1, false, type.translationKey).getWidth();
     }
 
-    private int getLeftButtonMaxRightX(ButtonListener.Type[] types)
-    {
-        if (this.shouldAnchorLitematicaMenu(types))
-        {
-            return this.getMetadataButtonRightX() - this.getButtonWidth(ButtonListener.Type.LITEMATICA_MENU) - BUTTON_ROW_GAP;
-        }
-
-        return this.getBrowserButtonRightX();
-    }
-
     private int getBrowserPanelRightX()
     {
         return this.getPanelLeftX() + WidgetLvcProjectRepositoryBrowser.getBrowserPanelWidthForTotalWidth(this.getBrowserWidth());
-    }
-
-    private int getMetadataPanelRightX()
-    {
-        return this.getPanelLeftX() + this.getBrowserWidth();
     }
 
     private int getPanelLeftX()
@@ -238,34 +212,6 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
     private int getBrowserButtonRightX()
     {
         return this.getBrowserPanelRightX() + BUTTON_TEXTURE_HORIZONTAL_INSET;
-    }
-
-    private int getMetadataButtonRightX()
-    {
-        return this.getMetadataPanelRightX() + BUTTON_TEXTURE_HORIZONTAL_INSET;
-    }
-
-    private boolean shouldAnchorRight(ButtonListener.Type type, ButtonListener.Type[] types)
-    {
-        return type == ButtonListener.Type.LITEMATICA_MENU && this.shouldAnchorLitematicaMenu(types);
-    }
-
-    private boolean shouldAnchorLitematicaMenu(ButtonListener.Type[] types)
-    {
-        return this.getBrowserWidth() >= 340 && this.hasButton(types, ButtonListener.Type.LITEMATICA_MENU);
-    }
-
-    private boolean hasButton(ButtonListener.Type[] types, ButtonListener.Type target)
-    {
-        for (ButtonListener.Type type : types)
-        {
-            if (type == target)
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private int getBottomButtonY()
@@ -312,7 +258,7 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
             return;
         }
 
-        GuiBase.openGui(new GuiLvcProjectManager(entry.getFullPath(), entry.name()));
+        LvcScreens.open(new GuiLvcProjectManager(entry.getFullPath(), entry.name()));
     }
 
     private void confirmDeleteProject(DirectoryEntry entry)
@@ -364,7 +310,7 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
 
                     if (GuiUtils.getCurrentScreen() instanceof GuiLvcProjectBrowser)
                     {
-                        GuiBase.openGui(new GuiLvcProjectManager(repositoryDirectory, projectName));
+                        LvcScreens.open(new GuiLvcProjectManager(repositoryDirectory, projectName));
                     }
 
                     LvcGuiMessages.show(MessageType.SUCCESS, "gitmatica.message.lvc_project_manager.project_cloned", projectName);
@@ -504,7 +450,6 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
                 case CREATE_PROJECT -> this.gui.showNotImplemented("gitmatica.message.lvc_project_manager.create_project_not_implemented");
                 case CLONE_PROJECT -> this.gui.promptCloneProject();
                 case IMPORT_LITEMATIC -> GuiLvcImportLitematic.open(this.gui);
-                case LITEMATICA_MENU -> GuiBase.openGui(new GuiMainMenu());
             }
         }
 
@@ -512,8 +457,7 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
         {
             CREATE_PROJECT("gitmatica.gui.button.lvc_project.create_short"),
             CLONE_PROJECT("gitmatica.gui.button.lvc_project.clone"),
-            IMPORT_LITEMATIC("gitmatica.gui.button.lvc_project.import_litematic"),
-            LITEMATICA_MENU("gitmatica.gui.button.lvc_project.litematica_menu");
+            IMPORT_LITEMATIC("gitmatica.gui.button.lvc_project.import_litematic");
 
             private final String translationKey;
 

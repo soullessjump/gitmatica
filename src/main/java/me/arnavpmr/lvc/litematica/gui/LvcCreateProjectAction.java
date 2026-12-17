@@ -111,7 +111,7 @@ public final class LvcCreateProjectAction
                                         minecraft.gameDirectory.toPath(), result.repositoryDirectory());
                                 GuiLvcProjectManager projectGui = new GuiLvcProjectManager(
                                         result.repositoryDirectory(), createdProjectName);
-                                GuiBase.openGui(projectGui);
+                                LvcScreens.open(projectGui);
                                 projectGui.addMessage(MessageType.SUCCESS, "gitmatica.message.lvc_project.created",
                                         displayPath, result.commitId());
                             },

@@ -3,10 +3,12 @@ package me.arnavpmr.lvc.litematica.gui;
 import java.util.List;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import me.arnavpmr.lvc.litematica.gui.widgets.WidgetLvcActionMenu;
 
 import fi.dy.masa.malilib.render.GuiContext;
+import fi.dy.masa.malilib.util.input.ScanCodes;
 
 final class LvcPopupMenuHost
 {
@@ -47,6 +49,17 @@ final class LvcPopupMenuHost
         if (current.isMouseOver((int) click.x(), (int) click.y()))
         {
             return current.onMouseClicked(click, doubleClick);
+        }
+
+        this.menu = null;
+        return true;
+    }
+
+    boolean handleKey(KeyEvent input)
+    {
+        if (this.menu == null || input.key() != ScanCodes.SCAN_ESCAPE)
+        {
+            return false;
         }
 
         this.menu = null;
