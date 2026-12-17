@@ -1,6 +1,7 @@
 package me.arnavpmr.lvc.litematica.gui.widgets;
 
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -21,6 +22,7 @@ public class WidgetLvcBranchControls extends fi.dy.masa.malilib.gui.widgets.Widg
     private final WidgetLvcBranchDropdown dropdown;
     private final WidgetLvcPopupHost popupHost;
     private final Runnable actionMenuConsumer;
+    private BooleanSupplier pushEnabled = () -> true;
 
     public WidgetLvcBranchControls(int x, int y, int height, int gap, int dropdownWidth,
                                    int maxVisibleRows, String pushLabel, String pullLabel,
@@ -31,7 +33,7 @@ public class WidgetLvcBranchControls extends fi.dy.masa.malilib.gui.widgets.Widg
         super(x, y, requiredWidth(pushLabel, pullLabel, gap, dropdownWidth), height);
         this.gap = gap;
         this.actionMenuConsumer = actionMenuConsumer;
-        this.pushButton = new ButtonGeneric(x, y, -1, height, pushLabel);
+        this.pushButton = new ButtonLvcExplained(x, y, -1, height, pushLabel);
         this.pushButton.setActionListener(pushListener);
         this.pullButton = new ButtonGeneric(x + this.pushButton.getWidth() + gap, y, -1, height, pullLabel);
         this.pullButton.setActionListener(pullListener);
@@ -49,14 +51,15 @@ public class WidgetLvcBranchControls extends fi.dy.masa.malilib.gui.widgets.Widg
         this.popupHost = new WidgetLvcPopupHost(this.dropdown);
     }
 
-    public void setPushEnabled(boolean enabled)
+    public void setPushEnabled(BooleanSupplier enabled)
     {
-        this.pushButton.setEnabled(enabled);
+        this.pushEnabled = enabled;
+        this.pushButton.setEnabled(enabled.getAsBoolean());
     }
 
-    public void setPushHover(String translationKey)
+    public void setPushHover(String... translationKeys)
     {
-        this.pushButton.setHoverStrings(translationKey);
+        this.pushButton.setHoverStrings(translationKeys);
     }
 
     public void setPullEnabled(boolean enabled)
@@ -212,6 +215,7 @@ public class WidgetLvcBranchControls extends fi.dy.masa.malilib.gui.widgets.Widg
     {
         int mouseX = ctx.mouseX();
         int mouseY = ctx.mouseY();
+        this.pushButton.setEnabled(this.pushEnabled.getAsBoolean());
         this.pushButton.render(ctx, false);
         this.pullButton.render(ctx, false);
         this.popupHost.render(ctx, false);

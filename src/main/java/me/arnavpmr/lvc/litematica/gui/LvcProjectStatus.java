@@ -12,7 +12,9 @@ import org.eclipse.jgit.lib.ObjectId;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.litematica.config.LvcConfigs;
 import me.arnavpmr.lvc.core.git.LvcCommitInfo;
+import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
 import me.arnavpmr.lvc.core.git.LvcGitRemoteOps;
+import me.arnavpmr.lvc.core.git.LvcVersionRules;
 import me.arnavpmr.lvc.core.git.auth.LvcGitHubTokenStore;
 import me.arnavpmr.lvc.core.semantic.LvcSemanticScanResult;
 import me.arnavpmr.lvc.core.storage.LvcRepository;
@@ -36,6 +38,8 @@ final class LvcProjectStatus
     private final GuiLvcProjectManager gui;
     private ScanState scanState = ScanState.NONE;
     private int dirtyChunks;
+    private boolean nothingToSave;
+    @Nullable private Runnable afterScan;
     @Nullable private String scannedHead;
     private boolean scanStale = true;
     private RemoteState remoteState = RemoteState.NOT_CHECKED;
@@ -53,9 +57,10 @@ final class LvcProjectStatus
         this.scanStale = true;
     }
 
-    void refresh()
+    void readRepository()
     {
         Path repository = this.gui.repositoryDirectory;
+        this.aheadBehind = null;
 
         try
         {
@@ -67,7 +72,10 @@ final class LvcProjectStatus
         {
             LvcDiagnostics.debug("LvcProjectStatus: reading repository state failed repo='{}': {}", repository, e.getMessage());
         }
+    }
 
+    void refresh()
+    {
         if (this.scanState != ScanState.SCANNING && (this.scanStale || !Objects.equals(this.headId, this.scannedHead)))
         {
             this.startScan();
@@ -89,6 +97,38 @@ final class LvcProjectStatus
     int dirtyChunks()
     {
         return this.scanState == ScanState.DONE ? this.dirtyChunks : 0;
+    }
+
+    boolean nothingToSave()
+    {
+        return this.scanState == ScanState.DONE && this.nothingToSave && !this.scanStale &&
+                Objects.equals(this.headId, this.scannedHead);
+    }
+
+    LvcVersionRules.PushAvailability pushAvailability()
+    {
+        boolean remoteKnown = this.remoteState != RemoteState.CHECKING && this.remoteState != RemoteState.FAILED;
+        return LvcVersionRules.pushAvailability(this.gui.remoteUrl, remoteKnown, this.aheadBehind);
+    }
+
+    void remoteUpdated()
+    {
+        this.remoteState = RemoteState.CHECKED;
+        this.redraw();
+    }
+
+    boolean scanThen(Runnable afterScan)
+    {
+        this.readRepository();
+        this.startScan();
+
+        if (this.scanState != ScanState.SCANNING)
+        {
+            return false;
+        }
+
+        this.afterScan = afterScan;
+        return true;
     }
 
     int ahead()
@@ -237,7 +277,9 @@ final class LvcProjectStatus
         this.scannedHead = scanHead;
         this.dirtyChunks = result.dirtyChunks();
         this.scanState = result.unknownChunks() > 0 ? ScanState.PARTIAL : ScanState.DONE;
+        this.nothingToSave = LvcVersionRules.nothingToSave(result, this.hasUncommittedFiles());
         this.redraw();
+        this.runAfterScan();
     }
 
     private void onScanEnded(@Nullable String scanHead)
@@ -245,6 +287,32 @@ final class LvcProjectStatus
         this.scannedHead = scanHead;
         this.scanState = ScanState.NONE;
         this.redraw();
+        this.runAfterScan();
+    }
+
+    private void runAfterScan()
+    {
+        Runnable action = this.afterScan;
+        this.afterScan = null;
+
+        if (action != null)
+        {
+            action.run();
+        }
+    }
+
+    // Undoing a version while keeping its changes leaves a clean scan with files still to save.
+    private boolean hasUncommittedFiles()
+    {
+        try
+        {
+            return LvcGitBranchOps.hasUncommittedChanges(this.gui.repositoryDirectory);
+        }
+        catch (Exception e)
+        {
+            LvcDiagnostics.debug("LvcProjectStatus: reading uncommitted files failed repo='{}': {}", this.gui.repositoryDirectory, e.getMessage());
+            return true;
+        }
     }
 
     // Retries a scan that was skipped because another operation (such as the initial overlay load) held the lock.

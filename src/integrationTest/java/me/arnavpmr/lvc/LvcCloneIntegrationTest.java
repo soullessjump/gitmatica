@@ -33,6 +33,8 @@ final class LvcCloneIntegrationTest
         IntegrationTestSupport.run("a cancelled clone leaves no project folder", LvcCloneIntegrationTest::cancelledCloneLeavesNothing);
         IntegrationTestSupport.run("a cancelled push leaves the remote unchanged", LvcCloneIntegrationTest::cancelledPushLeavesRemote);
         IntegrationTestSupport.run("ahead and behind counts follow the remote", LvcCloneIntegrationTest::aheadBehindFollowsRemote);
+        IntegrationTestSupport.run("ahead count follows the pushed branch while HEAD is detached", LvcCloneIntegrationTest::aheadCountWhileDetached);
+        IntegrationTestSupport.run("changing the remote URL forgets the old remote's branches", LvcCloneIntegrationTest::changedRemoteForgetsBranches);
     }
 
     private static void cloneCreatesProject() throws Exception
@@ -224,6 +226,28 @@ final class LvcCloneIntegrationTest
 
         IntegrationTestSupport.assertEquals(new LvcGitRemoteOps.AheadBehind(0, 1), LvcGitRemoteOps.aheadBehind(first), "the other clone sees one version to pull");
         IntegrationTestSupport.assertEquals(new LvcGitRemoteOps.AheadBehind(1, 0), LvcGitRemoteOps.aheadBehind(second), "the pushing clone has one version to push");
+    }
+
+    private static void aheadCountWhileDetached() throws Exception
+    {
+        SemanticRepo repo = createTwoCommitRepo("Detached Ahead");
+        pushToNewRemote(repo.path());
+        emptyCommit(repo.path(), "local only");
+        LvcGitBranchOps.checkoutCommitToWorkingTree(repo.path(), repo.first().commit().getName());
+
+        IntegrationTestSupport.assertEquals(new LvcGitRemoteOps.AheadBehind(1, 0), LvcGitRemoteOps.aheadBehind(repo.path()), "the branch still has a version to push");
+    }
+
+    private static void changedRemoteForgetsBranches() throws Exception
+    {
+        SemanticRepo repo = createTwoCommitRepo("Changed Remote");
+        Path remote = pushToNewRemote(repo.path());
+
+        LvcGitRemoteOps.setRemote(repo.path(), remote.toUri().toString());
+        IntegrationTestSupport.assertEquals(new LvcGitRemoteOps.AheadBehind(0, 0), LvcGitRemoteOps.aheadBehind(repo.path()), "the same URL keeps the known state");
+
+        LvcGitRemoteOps.setRemote(repo.path(), remote.resolveSibling("other.git").toUri().toString());
+        IntegrationTestSupport.assertTrue(LvcGitRemoteOps.aheadBehind(repo.path()) == null, "a new URL has an unknown state");
     }
 
     private static void emptyCommit(Path repository, String message) throws Exception

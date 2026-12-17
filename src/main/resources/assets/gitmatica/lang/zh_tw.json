@@ -82,6 +82,8 @@
   "gitmatica.gui.button.lvc_project.load": "載入版本",
   "gitmatica.gui.button.hover.lvc_project.load_version_soft": "按住 Shift 可僅載入投影",
   "gitmatica.gui.button.hover.lvc_project.push_edit_remote": "按住 Shift 可先修改遠端位址",
+  "gitmatica.gui.button.hover.lvc_project.push_no_remote": "未設定遠端。按住 Shift 點擊可設定",
+  "gitmatica.gui.button.hover.lvc_project.push_nothing": "沒有可推送的新版本",
   "gitmatica.gui.button.lvc_project.view_changes": "查看變更",
   "gitmatica.gui.button.lvc_project.view_diffs": "查看差異",
   "gitmatica.gui.button.lvc_project.revert_changes": "回退變更",

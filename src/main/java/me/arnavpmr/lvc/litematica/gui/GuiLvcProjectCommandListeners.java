@@ -34,6 +34,7 @@ final class GuiLvcProjectCommandListeners
             {
                 LvcGitRemoteOps.setRemote(this.controller.gui.repositoryDirectory, remoteUrl);
                 this.controller.refreshRepositoryState();
+                this.controller.gui.status.remoteUpdated();
 
                 if (this.pushAfterSave)
                 {

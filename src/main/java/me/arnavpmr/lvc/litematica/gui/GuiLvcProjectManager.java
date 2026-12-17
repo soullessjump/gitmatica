@@ -14,6 +14,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.client.input.MouseButtonEvent;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
+import me.arnavpmr.lvc.litematica.gui.widgets.ButtonLvcExplained;
 import me.arnavpmr.lvc.litematica.gui.widgets.WidgetLvcActionMenu;
 import me.arnavpmr.lvc.litematica.gui.widgets.WidgetLvcBranchControls;
 import me.arnavpmr.lvc.litematica.gui.widgets.WidgetLvcCommitHistoryEntry;
@@ -112,6 +113,7 @@ public class GuiLvcProjectManager
     public void initGui()
     {
         this.controller.refreshRepositoryState();
+        this.status.readRepository();
         this.branchControls = this.createBranchControls();
         this.topActionRows = this.calculateButtonRows(TOP_ACTIONS, true);
         this.setListPosition(this.getHistoryPanelX(), this.getContentTopY() + WidgetLvcUnsavedChangesRow.HEIGHT);
@@ -229,7 +231,7 @@ public class GuiLvcProjectManager
     {
         super.drawWidgets(this.actionMenu != null ? LvcGuiMouse.offScreen(ctx) : ctx);
 
-        if (this.saveButton != null)
+        if (this.saveButton != null && !this.status.nothingToSave())
         {
             RenderUtils.drawOutline(ctx, this.saveButton.getX() - 1, this.saveButton.getY() - 1,
                     this.saveButton.getWidth() + 2, this.saveButton.getHeight() + 2, PRIMARY_OUTLINE_COLOR);
@@ -417,7 +419,13 @@ public class GuiLvcProjectManager
         IGuiIcon icon = type.icon();
         ButtonGeneric button = icon != null ?
                 new ButtonGeneric(x, y, width, SIDEBAR_BUTTON_HEIGHT, label, icon) :
-                new ButtonGeneric(x, y, width, SIDEBAR_BUTTON_HEIGHT, label);
+                new ButtonLvcExplained(x, y, width, SIDEBAR_BUTTON_HEIGHT, label);
+
+        if (type == GuiLvcProjectButtonType.SAVE_VERSION && this.status.nothingToSave())
+        {
+            button.setEnabled(false);
+            button.setHoverStrings("gitmatica.gui.label.project_status.no_changes");
+        }
 
         if (type == GuiLvcProjectButtonType.CLOSE_PROJECT)
         {
@@ -559,7 +567,17 @@ public class GuiLvcProjectManager
                 this.controller::handleBranchDropdownSelection,
                 this::openBranchActionMenuFromDropdown
         );
-        controls.setPushHover("gitmatica.gui.button.hover.lvc_project.push_edit_remote");
+        LvcVersionRules.PushAvailability push = this.status.pushAvailability();
+        controls.setPushEnabled(() -> push == LvcVersionRules.PushAvailability.AVAILABLE || GuiLvcProjectController.isLeftShiftDown());
+
+        switch (push)
+        {
+            case AVAILABLE -> controls.setPushHover("gitmatica.gui.button.hover.lvc_project.push_edit_remote");
+            case NO_REMOTE -> controls.setPushHover("gitmatica.gui.button.hover.lvc_project.push_no_remote");
+            case NOTHING_TO_PUSH -> controls.setPushHover("gitmatica.gui.button.hover.lvc_project.push_nothing",
+                    "gitmatica.gui.button.hover.lvc_project.push_edit_remote");
+        }
+
         controls.setDetachedHead(this.detachedHead, this.headPointerName);
         return controls;
     }

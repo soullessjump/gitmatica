@@ -82,6 +82,8 @@
   "gitmatica.gui.button.lvc_project.load": "加载版本",
   "gitmatica.gui.button.hover.lvc_project.load_version_soft": "按住 Shift 可仅加载叠加层",
   "gitmatica.gui.button.hover.lvc_project.push_edit_remote": "按住 Shift 可先修改远程地址",
+  "gitmatica.gui.button.hover.lvc_project.push_no_remote": "未设置远程。按住 Shift 点击可设置",
+  "gitmatica.gui.button.hover.lvc_project.push_nothing": "没有可推送的新版本",
   "gitmatica.gui.button.lvc_project.view_changes": "查看改动",
   "gitmatica.gui.button.lvc_project.view_diffs": "查看差异",
   "gitmatica.gui.button.lvc_project.revert_changes": "回退改动",

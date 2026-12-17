@@ -77,10 +77,31 @@ public final class LvcGitRemoteOps
         try (Git git = Git.open(repositoryDirectory.toFile()))
         {
             StoredConfig config = git.getRepository().getConfig();
+            String previousRemoteUrl = config.getString("remote", "origin", "url");
             config.setString("remote", "origin", "url", normalizedRemoteUrl);
             config.setString("remote", "origin", "fetch", "+refs/heads/*:refs/remotes/origin/*");
             LvcGitBranchMetadata.configureRemoteTracking(git.getRepository(), config);
             config.save();
+
+            if (previousRemoteUrl != null && !previousRemoteUrl.equals(normalizedRemoteUrl))
+            {
+                forgetRemoteBranches(git.getRepository());
+            }
+        }
+    }
+
+    private static void forgetRemoteBranches(Repository repository) throws IOException
+    {
+        for (Ref ref : repository.getRefDatabase().getRefsByPrefix(Constants.R_REMOTES + "origin/"))
+        {
+            RefUpdate update = repository.updateRef(ref.getName(), true);
+            update.setForceUpdate(true);
+            RefUpdate.Result result = update.delete();
+
+            if (result != RefUpdate.Result.FORCED)
+            {
+                throw new IOException("Could not forget remote branch " + ref.getName() + ": " + result);
+            }
         }
     }
 
@@ -144,9 +165,9 @@ public final class LvcGitRemoteOps
         try (Git git = Git.open(repositoryDirectory.toFile()))
         {
             Repository repository = git.getRepository();
-            String branch = Repository.shortenRefName(LvcGitBranchOps.currentBranch(repository));
-            ObjectId local = repository.resolve(Constants.HEAD);
-            ObjectId remote = repository.resolve(Constants.R_REMOTES + "origin/" + branch);
+            String branch = LvcGitBranchMetadata.pushBranchRef(repository);
+            ObjectId local = repository.resolve(branch);
+            ObjectId remote = repository.resolve(Constants.R_REMOTES + "origin/" + Repository.shortenRefName(branch));
 
             if (local == null || remote == null)
             {

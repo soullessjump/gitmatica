@@ -41,7 +41,7 @@ class WidgetLvcUnsavedChangesRow extends WidgetBase
         if (click.isRightMouse())
         {
             this.gui.selectUnsavedChanges();
-            this.gui.openContextMenu((int) click.x(), (int) click.y(), menuEntries(), this.gui::runProjectAction);
+            this.gui.openContextMenu((int) click.x(), (int) click.y(), this.menuEntries(), this.gui::runProjectAction);
             return true;
         }
 
@@ -55,12 +55,21 @@ class WidgetLvcUnsavedChangesRow extends WidgetBase
         return true;
     }
 
-    private static List<WidgetLvcActionMenu.Entry<GuiLvcProjectButtonType>> menuEntries()
+    private List<WidgetLvcActionMenu.Entry<GuiLvcProjectButtonType>> menuEntries()
     {
-        return java.util.Arrays.stream(MENU_ACTIONS)
-                .map(type -> new WidgetLvcActionMenu.Entry<>(type, type.getLabel(""),
-                        type == GuiLvcProjectButtonType.DISCARD_CHANGES || type == GuiLvcProjectButtonType.CLEAR_AREA))
-                .toList();
+        return java.util.Arrays.stream(MENU_ACTIONS).map(this::menuEntry).toList();
+    }
+
+    private WidgetLvcActionMenu.Entry<GuiLvcProjectButtonType> menuEntry(GuiLvcProjectButtonType type)
+    {
+        if (type == GuiLvcProjectButtonType.SAVE_VERSION && this.gui.status.nothingToSave())
+        {
+            String reason = StringUtils.translate("gitmatica.gui.label.project_status.no_changes");
+            return new WidgetLvcActionMenu.Entry<>(type, type.getLabel("") + " - " + reason, false, false);
+        }
+
+        return new WidgetLvcActionMenu.Entry<>(type, type.getLabel(""),
+                type == GuiLvcProjectButtonType.DISCARD_CHANGES || type == GuiLvcProjectButtonType.CLEAR_AREA);
     }
 
     @Override

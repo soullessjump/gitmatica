@@ -47,7 +47,7 @@ public class WidgetLvcActionMenu<T> extends WidgetBase
     {
         Entry<T> entry = this.getEntryAt((int) click.y());
 
-        if (entry != null)
+        if (entry != null && entry.enabled())
         {
             this.actionConsumer.accept(entry.value());
         }
@@ -69,6 +69,7 @@ public class WidgetLvcActionMenu<T> extends WidgetBase
         {
             ButtonGeneric button = new ButtonGeneric(this.x + PANEL_PADDING, y, this.width - PANEL_PADDING * 2, ROW_HEIGHT,
                     entry.label(), (IGuiIcon) null);
+            button.setEnabled(entry.enabled());
             button.render(ctx, button.isMouseOver(mouseX, mouseY));
 
             if (entry.warning())
@@ -114,7 +115,11 @@ public class WidgetLvcActionMenu<T> extends WidgetBase
         return PANEL_PADDING * 2 + count * ROW_HEIGHT + Math.max(0, count - 1) * ROW_GAP;
     }
 
-    public record Entry<T>(T value, String label, boolean warning)
+    public record Entry<T>(T value, String label, boolean warning, boolean enabled)
     {
+        public Entry(T value, String label, boolean warning)
+        {
+            this(value, label, warning, true);
+        }
     }
 }

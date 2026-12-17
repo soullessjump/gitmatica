@@ -166,6 +166,22 @@ final class GuiLvcProjectController
             return;
         }
 
+        boolean fromHotkey = GuiUtils.getCurrentScreen() != this.gui;
+
+        if (!fromHotkey || !this.gui.status.scanThen(this::promptCommitMessageUnlessClean))
+        {
+            this.promptCommitMessageUnlessClean();
+        }
+    }
+
+    private void promptCommitMessageUnlessClean()
+    {
+        if (this.gui.status.nothingToSave())
+        {
+            LvcGuiMessages.show(MessageType.INFO, "gitmatica.message.lvc_project.nothing_to_commit");
+            return;
+        }
+
         this.openCommitMessageDialog();
     }
 
@@ -279,7 +295,11 @@ final class GuiLvcProjectController
     {
         LvcRemoteJob.start("LVC Push", "gitmatica.gui.title.remote_progress.push", this.gui.repositoryDirectory, this.gui,
                 monitor -> LvcGitRemoteOps.push(this.gui.repositoryDirectory, monitor),
-                statuses -> LvcGuiMessages.show(MessageType.SUCCESS, "gitmatica.message.lvc_project.pushed"),
+                statuses ->
+                {
+                    this.gui.status.remoteUpdated();
+                    LvcGuiMessages.show(MessageType.SUCCESS, "gitmatica.message.lvc_project.pushed");
+                },
                 e -> LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.push_failed", LvcGitRemoteOps.describeRemoteFailure(e)));
     }
 
@@ -870,7 +890,7 @@ final class GuiLvcProjectController
         }
     }
 
-    private static boolean isLeftShiftDown()
+    static boolean isLeftShiftDown()
     {
         return InputUtils.isKeyHeld(ScanCodes.SCAN_LEFT_SHIFT);
     }
