@@ -14,8 +14,6 @@ import fi.dy.masa.malilib.util.StringUtils;
 
 public class WidgetLvcBranchControls extends fi.dy.masa.malilib.gui.widgets.WidgetBase
 {
-    private static final int RIGHT_MOUSE_BUTTON = 1;
-
     private final int gap;
     private final ButtonGeneric pushButton;
     private final ButtonGeneric pullButton;
@@ -233,7 +231,7 @@ public class WidgetLvcBranchControls extends fi.dy.masa.malilib.gui.widgets.Widg
 
     private boolean isDropdownButtonRightClick(MouseButtonEvent click)
     {
-        return click.input() == RIGHT_MOUSE_BUTTON &&
+        return click.isRightMouse() &&
                 this.isMouseOverDropdownButton((int) click.x(), (int) click.y());
     }
 
