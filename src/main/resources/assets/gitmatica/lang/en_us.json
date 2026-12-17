@@ -359,7 +359,6 @@
   "gitmatica.message.lvc_project_editor.region_updated": "Sub-region saved.",
   "gitmatica.message.lvc_project_editor.region_created": "Created sub-region '%s'.",
   "gitmatica.message.lvc_project_editor.region_deleted": "Deleted sub-region.",
-  "gitmatica.message.lvc_project_manager.no_project_selected": "No project selected.",
   "gitmatica.message.lvc_project_manager.create_project_not_implemented": "Manual project creation is in development for the full release. Use Create Project from a simple Litematica selection.",
   "gitmatica.message.lvc_project_manager.clone_project_not_implemented": "Clone Project is in development for the full release.",
   "gitmatica.message.lvc_project_manager.delete_project_not_implemented": "Delete Project is not implemented yet.",

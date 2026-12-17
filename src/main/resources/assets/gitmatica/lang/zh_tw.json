@@ -359,7 +359,6 @@
   "gitmatica.message.lvc_project_editor.region_updated": "子區域已儲存。",
   "gitmatica.message.lvc_project_editor.region_created": "已建立 Gitmatica 子區域「%s」。",
   "gitmatica.message.lvc_project_editor.region_deleted": "已刪除 Gitmatica 子區域。",
-  "gitmatica.message.lvc_project_manager.no_project_selected": "未選擇專案。",
   "gitmatica.message.lvc_project_manager.create_project_not_implemented": "手動建立專案正在為正式版本開發中。請從簡單 Litematica 選區使用建立專案。",
   "gitmatica.message.lvc_project_manager.clone_project_not_implemented": "複製專案正在為正式版本開發中。",
   "gitmatica.message.lvc_project_manager.delete_project_not_implemented": "刪除專案尚未實現。",

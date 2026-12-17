@@ -38,6 +38,11 @@ import fi.dy.masa.malilib.util.StringUtils;
 public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDirectoryEntry, WidgetLvcProjectRepositoryBrowser>
         implements ISelectionListener<DirectoryEntry>
 {
+    private static final ButtonListener.Type[] BUTTONS = {
+            ButtonListener.Type.CLONE_PROJECT,
+            ButtonListener.Type.IMPORT_LITEMATIC,
+            ButtonListener.Type.LITEMATICA_MENU
+    };
     private static final int BUTTON_HEIGHT = 20;
     private static final int BUTTON_ROW_GAP = 4;
     private static final int BUTTON_BOTTOM_MARGIN = 4;
@@ -67,7 +72,7 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
     @Override
     public void initGui()
     {
-        this.bottomActionRows = this.calculateButtonRows(this.currentButtonTypes());
+        this.bottomActionRows = this.calculateButtonRows(BUTTONS);
         super.initGui();
         this.createElements();
     }
@@ -114,8 +119,10 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
         {
             switch (action)
             {
-                case OPEN -> this.openSelectedProject();
+                case OPEN -> this.openProject(entry);
                 case LOAD_AS_PLACEMENT -> LvcProjectPlacementLoader.load(entry.getFullPath(), entry.name());
+                case PROJECT_EDITOR -> GuiBase.openGui(new GuiLvcProjectEditor(entry.getFullPath(), entry.name()));
+                case DELETE -> this.confirmDeleteProject(entry);
             }
         });
         return true;
@@ -123,29 +130,7 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
 
     private void createElements()
     {
-        this.createWrappedButtonRow(this.getBottomButtonY(), this.currentButtonTypes());
-    }
-
-    private ButtonListener.Type[] currentButtonTypes()
-    {
-        DirectoryEntry selected = this.getSelectedProjectEntry();
-
-        if (selected != null)
-        {
-            return new ButtonListener.Type[] {
-                    ButtonListener.Type.CLONE_PROJECT,
-                    ButtonListener.Type.IMPORT_LITEMATIC,
-                    ButtonListener.Type.OPEN_PROJECT,
-                    ButtonListener.Type.DELETE_PROJECT,
-                    ButtonListener.Type.LITEMATICA_MENU
-            };
-        }
-
-        return new ButtonListener.Type[] {
-                ButtonListener.Type.CLONE_PROJECT,
-                ButtonListener.Type.IMPORT_LITEMATIC,
-                ButtonListener.Type.LITEMATICA_MENU
-        };
+        this.createWrappedButtonRow(this.getBottomButtonY(), BUTTONS);
     }
 
     private int createButton(int x, int y, ButtonListener.Type type)
@@ -316,45 +301,22 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
     protected WidgetLvcProjectRepositoryBrowser createListWidget(int listX, int listY)
     {
         WidgetLvcProjectRepositoryBrowser list = new WidgetLvcProjectRepositoryBrowser(listX, listY, 100, 100, this.getSelectionListener());
-        list.setDoubleClickListener(entry -> this.openSelectedProject());
+        list.setDoubleClickListener(this::openProject);
         return list;
     }
 
-    @Nullable
-    private DirectoryEntry getSelectedProjectEntry()
+    private void openProject(DirectoryEntry entry)
     {
-        if (this.getListWidget() == null)
+        if (entry.type() != DirectoryEntryType.FILE)
         {
-            return null;
-        }
-
-        DirectoryEntry entry = this.getListWidget().getLastSelectedEntry();
-        return entry != null && entry.type() == DirectoryEntryType.FILE ? entry : null;
-    }
-
-    private void openSelectedProject()
-    {
-        DirectoryEntry entry = this.getSelectedProjectEntry();
-
-        if (entry == null)
-        {
-            this.addMessage(MessageType.INFO, "gitmatica.message.lvc_project_manager.no_project_selected");
             return;
         }
 
         GuiBase.openGui(new GuiLvcProjectManager(entry.getFullPath(), entry.name()));
     }
 
-    private void confirmDeleteSelectedProject()
+    private void confirmDeleteProject(DirectoryEntry entry)
     {
-        DirectoryEntry entry = this.getSelectedProjectEntry();
-
-        if (entry == null)
-        {
-            this.addMessage(MessageType.INFO, "gitmatica.message.lvc_project_manager.no_project_selected");
-            return;
-        }
-
         ProjectDeleter deleter = new ProjectDeleter(entry.getFullPath(), entry.name(), this);
         GuiBase.openGui(new GuiLvcConfirmAction(
                 420,
@@ -542,8 +504,6 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
                 case CREATE_PROJECT -> this.gui.showNotImplemented("gitmatica.message.lvc_project_manager.create_project_not_implemented");
                 case CLONE_PROJECT -> this.gui.promptCloneProject();
                 case IMPORT_LITEMATIC -> GuiLvcImportLitematic.open(this.gui);
-                case OPEN_PROJECT -> this.gui.openSelectedProject();
-                case DELETE_PROJECT -> this.gui.confirmDeleteSelectedProject();
                 case LITEMATICA_MENU -> GuiBase.openGui(new GuiMainMenu());
             }
         }
@@ -553,8 +513,6 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
             CREATE_PROJECT("gitmatica.gui.button.lvc_project.create_short"),
             CLONE_PROJECT("gitmatica.gui.button.lvc_project.clone"),
             IMPORT_LITEMATIC("gitmatica.gui.button.lvc_project.import_litematic"),
-            OPEN_PROJECT("gitmatica.gui.button.lvc_project.open_project"),
-            DELETE_PROJECT("gitmatica.gui.button.lvc_project.delete"),
             LITEMATICA_MENU("gitmatica.gui.button.lvc_project.litematica_menu");
 
             private final String translationKey;
