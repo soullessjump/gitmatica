@@ -59,6 +59,7 @@ import me.arnavpmr.lvc.litematica.gui.widgets.LvcChangeEntry;
 import me.arnavpmr.lvc.litematica.gui.widgets.LvcChangeViewerView;
 import me.arnavpmr.lvc.litematica.compare.LvcVersionCompare;
 import me.arnavpmr.lvc.litematica.gui.widgets.WidgetListLvcChangeViewerEntries;
+import me.arnavpmr.lvc.litematica.gui.widgets.WidgetLvcChangePreview;
 import me.arnavpmr.lvc.litematica.gui.widgets.WidgetLvcChangeViewerEntry;
 
 public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcChangeViewerEntry, WidgetListLvcChangeViewerEntries>
@@ -79,6 +80,8 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
     private List<Group<Entry>> spatialGroups = List.of();
     private final List<LvcChangeEntry> inventoryPreviewSelections = new ArrayList<>();
     private final LvcPopupMenuHost popup = new LvcPopupMenuHost();
+    private final WidgetLvcChangePreview preview = new WidgetLvcChangePreview();
+    @Nullable private LvcChangeEntry previewEntry;
 
     public GuiLvcChangeViewer(SchematicPlacement placement)
     {
@@ -100,7 +103,7 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
     @Override
     protected int getBrowserWidth()
     {
-        return this.getScreenWidth() - 20;
+        return this.getScreenWidth() - 20 - this.previewWidth();
     }
 
     @Override
@@ -115,7 +118,9 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
         this.refreshSpatialGroups();
         this.syncRenderThroughMismatchFilter();
         super.initGui();
+        this.preview.addTo(this, this.getScreenWidth() - 10, 60, this.previewWidth(), this.getBrowserHeight());
         this.restoreSelections();
+        this.updatePreview();
 
         int x = 12;
         int y = 20;
@@ -151,6 +156,30 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
             LvcSchematicPlacementRowActions.openProjectManager(this.placement);
             return true;
         });
+
+        boolean shown = this.previewWidth() > 0;
+        label = StringUtils.translate("gitmatica.gui.button.lvc_change_viewer.preview",
+                (shown ? TXT_GREEN : TXT_RED) + StringUtils.translate("litematica.message.value." + (shown ? "on" : "off")) + TXT_RST);
+        int toggleWidth = this.getStringWidth(label) + 10;
+        this.addButton(new ButtonGeneric(button.getX() - toggleWidth - 4, y, toggleWidth, 20, label), (ignored, ignoredMouseButton) ->
+        {
+            WidgetLvcChangePreview.setVisible(!shown);
+            this.initGui();
+            return true;
+        });
+    }
+
+    private int previewWidth()
+    {
+        return WidgetLvcChangePreview.widthBeside(WidgetLvcChangeViewerEntry.contentWidth(), this.getScreenWidth() - 20);
+    }
+
+    private void updatePreview()
+    {
+        Set<LvcChangeEntry> selections = this.getListWidget().getSelectedEntries();
+        Set<LvcChangeEntry> shown = selections.contains(this.previewEntry) ? Set.of(this.previewEntry) : selections;
+        this.preview.show(this.placement, LvcVersionCompare.afterBlocks(this.repositoryDirectory),
+                shown.stream().flatMap(entry -> this.entriesSelectedBy(entry).stream()).toList());
     }
 
     private void addStatusLabels(int y)
@@ -528,7 +557,7 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
     @Override
     protected boolean shouldRenderHoverStuff()
     {
-        return !this.popup.isOpen() && super.shouldRenderHoverStuff();
+        return !this.popup.isOpen() && !this.preview.isInUse() && super.shouldRenderHoverStuff();
     }
 
     @Override
@@ -553,6 +582,8 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
             this.updateInventoryPreviewSelection(entry);
             this.saveSelections();
             this.syncSelectedMismatchPositions();
+            this.previewEntry = entry;
+            this.updatePreview();
 
             if (!Configs.InfoOverlays.VERIFIER_OVERLAY_ENABLED.getBooleanValue())
             {

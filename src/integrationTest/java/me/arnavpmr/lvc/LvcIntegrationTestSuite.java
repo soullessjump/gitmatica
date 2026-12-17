@@ -1,6 +1,7 @@
 package me.arnavpmr.lvc;
 
 import me.arnavpmr.lvc.litematica.diff.LvcSpatialDiffGroupsIntegrationTest;
+import me.arnavpmr.lvc.mc.preview.LvcChangePreviewIntegrationTest;
 import me.arnavpmr.lvc.core.git.auth.LvcGitHubAuthIntegrationTest;
 import me.arnavpmr.lvc.litematica.integration.selection.LvcEditDraftGuardIntegrationTest;
 import me.arnavpmr.lvc.litematica.integration.selection.LvcTransientSubRegionSelectionIntegrationTest;
@@ -16,6 +17,7 @@ final class LvcIntegrationTestSuite
     static void runAll() throws Exception
     {
         LvcSpatialDiffGroupsIntegrationTest.runAll();
+        LvcChangePreviewIntegrationTest.runAll();
         LvcTransientSubRegionSelectionIntegrationTest.runAll();
         LvcEditDraftGuardIntegrationTest.runAll();
         LvcVerifierHiddenMismatchIntegrationTest.runAll();

@@ -84,6 +84,13 @@ public final class LvcVersionCompare
                 .equals(repositoryDirectory.toAbsolutePath().normalize());
     }
 
+    /** The newer of the compared versions, or null when that is the world itself or nothing is compared. */
+    @Nullable
+    public static LvcSchematicOverrideTarget afterBlocks(Path repositoryDirectory)
+    {
+        return isComparing(repositoryDirectory) ? current.afterBlocks : null;
+    }
+
     public static void start(LvcComparePlan plan)
     {
         ClientLevel level = Minecraft.getInstance().level;

@@ -100,6 +100,11 @@ public class WidgetLvcChangeViewerEntry extends WidgetListEntrySortable<LvcChang
                 GuiBase.TXT_BOLD + StringUtils.translate(HEADER_COUNT) + GuiBase.TXT_RST));
     }
 
+    public static int contentWidth()
+    {
+        return DATA_INDENT + maxNameLengthBefore + maxNameLengthAfter + 2 * STATE_COLUMN_PADDING + maxCountLength + 20;
+    }
+
     @Override
     protected int getCurrentSortColumn()
     {

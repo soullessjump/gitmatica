@@ -7,6 +7,7 @@
     "MixinClientChunkCache",
     "MixinClientLevel",
     "MixinClientPacketListener",
+    "MixinGuiRenderer",
     "MixinMultiPlayerGameMode"
   ],
   "injectors": {
