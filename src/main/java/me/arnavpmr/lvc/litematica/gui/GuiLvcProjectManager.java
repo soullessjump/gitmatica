@@ -247,6 +247,12 @@ public class GuiLvcProjectManager
     }
 
     @Override
+    protected boolean shouldRenderHoverStuff()
+    {
+        return this.actionMenu == null && super.shouldRenderHoverStuff();
+    }
+
+    @Override
     protected void drawHoveredWidget(GuiContext ctx)
     {
         int mouseX = ctx.mouseX();

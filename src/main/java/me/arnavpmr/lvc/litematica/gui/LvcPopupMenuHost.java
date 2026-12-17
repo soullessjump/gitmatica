@@ -30,6 +30,11 @@ final class LvcPopupMenuHost
                 });
     }
 
+    boolean isOpen()
+    {
+        return this.menu != null;
+    }
+
     boolean handleClick(MouseButtonEvent click, boolean doubleClick)
     {
         WidgetLvcActionMenu<?> current = this.menu;

@@ -89,6 +89,12 @@ public class GuiLvcProjectBrowser extends GuiListBase<DirectoryEntry, WidgetDire
     }
 
     @Override
+    protected boolean shouldRenderHoverStuff()
+    {
+        return !this.popup.isOpen() && super.shouldRenderHoverStuff();
+    }
+
+    @Override
     public void drawContents(GuiContext ctx)
     {
         super.drawContents(ctx);

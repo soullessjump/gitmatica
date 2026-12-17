@@ -545,6 +545,12 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
     }
 
     @Override
+    protected boolean shouldRenderHoverStuff()
+    {
+        return !this.popup.isOpen() && super.shouldRenderHoverStuff();
+    }
+
+    @Override
     public void drawContents(GuiContext ctx)
     {
         super.drawContents(ctx);
