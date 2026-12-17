@@ -165,7 +165,7 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
 
         if (this.verifier.isFinished())
         {
-            ChangeCounts counts = this.changeCounts();
+            LvcChangeCounts counts = LvcChangeCounts.of(this.spatialGroups);
             String str = StringUtils.translate("gitmatica.gui.label.lvc_change_viewer.status.blocks",
                     counts.added(), counts.removed(), counts.changedBlocks(), counts.changedStates());
             this.addLabel(12, y, 100, 12, 0xFFF0F0F0, str);
@@ -458,29 +458,6 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
         }
 
         return entries;
-    }
-
-    private ChangeCounts changeCounts()
-    {
-        return new ChangeCounts(
-                this.count(Kind.BLOCKS_ADDED),
-                this.count(Kind.BLOCKS_REMOVED),
-                this.count(Kind.BLOCKSTATE_CHANGED),
-                this.count(Kind.BLOCKS_CHANGED),
-                this.count(Kind.INVENTORIES_CHANGED)
-        );
-    }
-
-    private int count(Kind kind)
-    {
-        int count = 0;
-
-        for (Group<Entry> group : this.spatialGroups)
-        {
-            count += LvcChangeEntry.mismatchCount(group, kind);
-        }
-
-        return count;
     }
 
     @Override
@@ -902,10 +879,6 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
         {
             position = position.immutable();
         }
-    }
-
-    private record ChangeCounts(int added, int removed, int changedStates, int changedBlocks, int changedInventories)
-    {
     }
 
     private record ButtonListener(Type type, GuiLvcChangeViewer parent) implements IButtonActionListener
