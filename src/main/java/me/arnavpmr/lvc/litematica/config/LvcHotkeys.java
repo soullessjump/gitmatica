@@ -19,6 +19,9 @@ public final class LvcHotkeys
     public static final ConfigHotkey SAVE_VERSION = new ConfigHotkey("saveVersion", "").apply(HOTKEYS_KEY);
     public static final ConfigHotkey UNDO_LAST_SAVE = new ConfigHotkey("undoLastSave", "").apply(HOTKEYS_KEY);
 
+    public static final ConfigHotkey SWITCH_COMPARED_VERSION = new ConfigHotkey("switchComparedVersion", "G,V").apply(HOTKEYS_KEY);
+    public static final ConfigHotkey END_COMPARISON = new ConfigHotkey("endComparison", "G,X").apply(HOTKEYS_KEY);
+
     public static final List<ConfigHotkey> HOTKEY_LIST = ImmutableList.of(
             OPEN_PROJECT_BROWSER,
             OPEN_PROJECT_MANAGER,
@@ -27,7 +30,9 @@ public final class LvcHotkeys
             DISCARD_CHANGES,
             CLEAR_AREA,
             SAVE_VERSION,
-            UNDO_LAST_SAVE
+            UNDO_LAST_SAVE,
+            SWITCH_COMPARED_VERSION,
+            END_COMPARISON
     );
 
     private LvcHotkeys()

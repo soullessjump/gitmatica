@@ -42,6 +42,7 @@ import fi.dy.masa.malilib.interfaces.ICompletionListener;
 import fi.dy.masa.malilib.util.GuiUtils;
 import fi.dy.masa.malilib.util.position.IntBoundingBox;
 import fi.dy.masa.litematica.world.WorldSchematic;
+import me.arnavpmr.lvc.mc.world.LvcClientWorldOverride;
 import me.arnavpmr.lvc.litematica.integration.verifier.GitmaticaVerifier;
 import me.arnavpmr.lvc.litematica.integration.verifier.GitmaticaVerifierState;
 import me.arnavpmr.lvc.litematica.integration.verifier.GitmaticaVerifierStartGuard;
@@ -91,7 +92,7 @@ abstract class MixinSchematicVerifier implements GitmaticaVerifier
             return;
         }
 
-        if (((SchematicVerifier) (Object) this).isFinished() &&
+        if (!LvcClientWorldOverride.isActive() && ((SchematicVerifier) (Object) this).isFinished() &&
             this.gitmatica$isPositionWithinVerificationArea(position))
         {
             this.recheckQueue.add(position.immutable());
@@ -164,7 +165,7 @@ abstract class MixinSchematicVerifier implements GitmaticaVerifier
             return;
         }
 
-        Level foundWorld = WorldUtils.getBestWorld(this.mc);
+        Level foundWorld = LvcClientWorldOverride.isActive() ? this.worldClient : WorldUtils.getBestWorld(this.mc);
 
         if (foundWorld == null)
         {

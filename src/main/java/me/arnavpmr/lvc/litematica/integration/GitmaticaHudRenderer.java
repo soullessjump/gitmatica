@@ -7,6 +7,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import fi.dy.masa.malilib.interfaces.IRenderer;
 import fi.dy.masa.malilib.render.GuiContext;
 import me.arnavpmr.lvc.core.LvcReference;
+import me.arnavpmr.lvc.litematica.compare.LvcVersionCompareHud;
 import me.arnavpmr.lvc.litematica.gui.LvcGuiMessages;
 
 final class GitmaticaHudRenderer implements IRenderer
@@ -14,6 +15,7 @@ final class GitmaticaHudRenderer implements IRenderer
     @Override
     public void onExtractGuiOverlayPost(GuiContext context, float partialTicks, ProfilerFiller profiler)
     {
+        LvcVersionCompareHud.render(context);
         LvcGuiMessages.renderInGameMessages(context);
     }
 

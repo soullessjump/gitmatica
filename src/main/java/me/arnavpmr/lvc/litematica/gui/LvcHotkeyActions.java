@@ -4,6 +4,7 @@ import java.nio.file.Path;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
+import me.arnavpmr.lvc.litematica.compare.LvcVersionCompare;
 import me.arnavpmr.lvc.litematica.config.LvcHotkeys;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.litematica.overlay.LvcTrackingOverlayService;
@@ -28,6 +29,29 @@ public final class LvcHotkeyActions
         if (minecraft.player == null || minecraft.level == null)
         {
             return false;
+        }
+
+        boolean switchCompared = keybind == LvcHotkeys.SWITCH_COMPARED_VERSION.getKeybind();
+
+        if (switchCompared || keybind == LvcHotkeys.END_COMPARISON.getKeybind())
+        {
+            LvcVersionCompare compare = LvcVersionCompare.current();
+
+            if (compare == null)
+            {
+                return false;
+            }
+
+            if (switchCompared)
+            {
+                compare.toggleShownVersion();
+            }
+            else
+            {
+                LvcVersionCompare.end(null);
+            }
+
+            return true;
         }
 
         if (keybind == LvcHotkeys.OPEN_PROJECT_BROWSER.getKeybind())

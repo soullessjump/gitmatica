@@ -19,6 +19,7 @@ import me.arnavpmr.lvc.litematica.task.LvcSemanticScanTask;
 import me.arnavpmr.lvc.core.task.LvcTaskCallbacks;
 import me.arnavpmr.lvc.core.task.LvcTaskRegistry;
 import me.arnavpmr.lvc.litematica.task.LvcTaskScheduling;
+import me.arnavpmr.lvc.mc.world.LvcClientWorldOverride;
 import me.arnavpmr.lvc.mc.world.LvcWorldAccess;
 import me.arnavpmr.lvc.litematica.world.LvcWorldBackend;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
@@ -50,7 +51,7 @@ public final class LvcVerifierStartWorkflow
 
         SchematicVerifier verifier = placement.getSchematicVerifier();
 
-        if (verifier.isPaused())
+        if (verifier.isPaused() || LvcClientWorldOverride.isActive())
         {
             return false;
         }

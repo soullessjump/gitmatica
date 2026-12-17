@@ -333,7 +333,7 @@ public final class LvcTrackingOverlayService
         ObjectId head = LvcRepository.resolveHead(repositoryDirectory);
 
         if (head == null || !head.getName().equals(descriptor.commitId()) ||
-                LvcTrackingOverlayRevision.PARENT.serializedName().equals(descriptor.revision()))
+                LvcTrackingOverlayRevision.of(descriptor.revision()) != LvcTrackingOverlayRevision.CURRENT)
         {
             return false;
         }
@@ -519,10 +519,9 @@ public final class LvcTrackingOverlayService
         LvcTrackingOverlayDescriptor descriptor = entry != null && entry.overlay().placement() == placement ?
                 entry.descriptor() : readOverlayDescriptor(repositoryDirectory);
 
-        if (descriptor != null && descriptor.matchesPlacement(repositoryDirectory, placement) &&
-                LvcTrackingOverlayRevision.PARENT.serializedName().equals(descriptor.revision()))
+        if (descriptor != null && descriptor.matchesPlacement(repositoryDirectory, placement))
         {
-            return LvcTrackingOverlayRevision.PARENT;
+            return LvcTrackingOverlayRevision.of(descriptor.revision());
         }
 
         return LvcTrackingOverlayRevision.CURRENT;

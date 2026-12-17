@@ -4,6 +4,10 @@
   "package": "me.arnavpmr.lvc.mc.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "MixinClientChunkCache",
+    "MixinClientLevel",
+    "MixinClientPacketListener",
+    "MixinMultiPlayerGameMode"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -6,6 +6,7 @@ import me.arnavpmr.lvc.litematica.overlay.LvcManualOriginMarkerRegistry;
 import me.arnavpmr.lvc.core.git.LvcGitRemoteOps;
 import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
 import me.arnavpmr.lvc.core.git.LvcCommitInfo;
+import me.arnavpmr.lvc.litematica.compare.LvcVersionCompare;
 import me.arnavpmr.lvc.litematica.project.LvcProjectSelectionStorage;
 import java.io.IOException;
 import java.util.List;
@@ -102,6 +103,11 @@ final class GuiLvcProjectController
 
     void loadInitialTrackingOverlay()
     {
+        if (LvcVersionCompare.isComparing(this.gui.repositoryDirectory))
+        {
+            return;
+        }
+
         if (!this.recoveryAttempted)
         {
             this.recoveryAttempted = true;
@@ -842,7 +848,15 @@ final class GuiLvcProjectController
 
     void handleButton(GuiLvcProjectButtonType type)
     {
-        if (LvcTaskRegistry.hasActiveOperation())
+        boolean comparing = LvcVersionCompare.isComparing(this.gui.repositoryDirectory);
+
+        if (comparing && type == GuiLvcProjectButtonType.CLOSE_PROJECT)
+        {
+            LvcVersionCompare.endWithoutOverlay(() -> this.handleButton(type));
+            return;
+        }
+
+        if (LvcTaskRegistry.hasActiveOperation() && !(comparing && type == GuiLvcProjectButtonType.VIEW_CHANGES))
         {
             LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running", LvcTaskRegistry.activeOperationName());
             return;

@@ -349,7 +349,7 @@ public class GuiLvcProjectManager
         }
 
         historyList.selectCommit(commit);
-        this.openContextMenu(mouseX, mouseY, LvcVersionMenuAction.entries(this.canUndoCommit(commit)),
+        this.openContextMenu(mouseX, mouseY, LvcVersionMenuAction.entries(commit, this.canUndoCommit(commit)),
                 action -> action.run(this.controller, commit));
         return true;
     }

@@ -14,6 +14,7 @@ import me.arnavpmr.lvc.litematica.config.LvcInputHandler;
 import me.arnavpmr.lvc.litematica.config.LvcKeyCallbacks;
 import me.arnavpmr.lvc.core.git.LvcGitRemoteOps;
 import me.arnavpmr.lvc.core.git.auth.LvcGitHubAuth;
+import me.arnavpmr.lvc.litematica.compare.LvcVersionCompare;
 import me.arnavpmr.lvc.litematica.gui.GuiLvcConfigs;
 import me.arnavpmr.lvc.litematica.overlay.LvcPersistedStructuralDiffRestorer;
 import me.arnavpmr.lvc.litematica.overlay.LvcSubRegionStructuralDiffRegistry;
@@ -43,6 +44,7 @@ public final class GitmaticaInitialization implements IInitializationHandler
                 LvcSubRegionStructuralDiffRegistry::onClientTick);
         TickHandler.getInstance().registerClientTickHandler(
                 LvcPersistedStructuralDiffRestorer::onClientTick);
+        TickHandler.getInstance().registerClientTickHandler(LvcVersionCompare::onClientTick);
         GitmaticaWorldLoadListener worldLoadListener = new GitmaticaWorldLoadListener();
         WorldLoadHandler.getInstance().registerWorldLoadPreHandler(worldLoadListener);
         WorldLoadHandler.getInstance().registerWorldLoadPostHandler(worldLoadListener);

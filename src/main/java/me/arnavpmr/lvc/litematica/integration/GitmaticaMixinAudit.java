@@ -35,6 +35,8 @@ public final class GitmaticaMixinAudit
             "net.minecraft.client.gui.Gui",
             "net.minecraft.client.gui.GuiGraphicsExtractor",
             "net.minecraft.client.gui.components.inventory.SlotWidget",
+            "net.minecraft.client.multiplayer.ClientChunkCache",
+            "net.minecraft.client.multiplayer.ClientLevel",
             "net.minecraft.client.multiplayer.ClientPacketListener",
             "net.minecraft.client.multiplayer.MultiPlayerGameMode"
     };

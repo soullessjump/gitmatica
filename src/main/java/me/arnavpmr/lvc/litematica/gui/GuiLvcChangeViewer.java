@@ -57,6 +57,7 @@ import me.arnavpmr.lvc.core.task.LvcTaskRegistry;
 import me.arnavpmr.lvc.litematica.task.LvcTaskScheduling;
 import me.arnavpmr.lvc.litematica.gui.widgets.LvcChangeEntry;
 import me.arnavpmr.lvc.litematica.gui.widgets.LvcChangeViewerView;
+import me.arnavpmr.lvc.litematica.compare.LvcVersionCompare;
 import me.arnavpmr.lvc.litematica.gui.widgets.WidgetListLvcChangeViewerEntries;
 import me.arnavpmr.lvc.litematica.gui.widgets.WidgetLvcChangeViewerEntry;
 
@@ -242,7 +243,8 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
                 String revision = StringUtils.translate(this.overlayRevision == LvcTrackingOverlayRevision.CURRENT ?
                         "gitmatica.gui.label.lvc_change_viewer.overlay_current" :
                         "gitmatica.gui.label.lvc_change_viewer.overlay_parent");
-                label = StringUtils.translate("gitmatica.gui.button.lvc_change_viewer.overlay_revision", revision);
+                label = LvcVersionCompare.isComparing(this.repositoryDirectory) ?
+                        StringUtils.translate("gitmatica.gui.button.version_compare.end") : StringUtils.translate("gitmatica.gui.button.lvc_change_viewer.overlay_revision", revision);
                 break;
         }
 
@@ -262,11 +264,6 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
         return width;
     }
 
-    public SchematicPlacement getPlacement()
-    {
-        return this.placement;
-    }
-
     private void updateTitle()
     {
         this.title = StringUtils.translate("gitmatica.gui.title.lvc_change_viewer", this.placement.getName());
@@ -274,6 +271,13 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
 
     private void switchOverlayRevision()
     {
+        if (LvcVersionCompare.isComparing(this.repositoryDirectory))
+        {
+            LvcVersionCompare.end(null);
+            this.closeGui(true);
+            return;
+        }
+
         if (this.overlaySwitchInProgress)
         {
             return;

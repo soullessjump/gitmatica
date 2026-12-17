@@ -4,6 +4,7 @@ import me.arnavpmr.lvc.core.task.LvcTaskCallbacks;
 import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import me.arnavpmr.lvc.litematica.overlay.LvcTrackingOverlayService;
 import me.arnavpmr.lvc.litematica.overlay.LvcTrackingOverlay;
+import me.arnavpmr.lvc.core.compare.LvcComparePlan;
 import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -48,6 +49,7 @@ public final class LvcSemanticOverlayTask extends LvcChunkedTaskBase<LvcTracking
     private final boolean startVerifier;
     private final boolean forceRebuild;
     @Nullable private final LvcTrackingOverlayRevision requestedRevision;
+    @Nullable private LvcComparePlan.Side comparedSide;
     @Nullable private LvcTrackingOverlayRevisionTarget revisionTarget;
     @Nullable private LvcManifest manifest;
     @Nullable private LvcSitePlacement placementState;
@@ -77,7 +79,7 @@ public final class LvcSemanticOverlayTask extends LvcChunkedTaskBase<LvcTracking
                                   LvcTaskCallbacks<LvcTrackingOverlay> callbacks)
     {
         this(handle, repositoryDirectory, projectName, clientLevel, completionListener, startVerifier, false,
-                null, callbacks);
+                null, true, callbacks);
     }
 
     public LvcSemanticOverlayTask(LvcOperationHandle handle, Path repositoryDirectory, String projectName,
@@ -86,7 +88,7 @@ public final class LvcSemanticOverlayTask extends LvcChunkedTaskBase<LvcTracking
                                   LvcTaskCallbacks<LvcTrackingOverlay> callbacks)
     {
         this(handle, repositoryDirectory, projectName, clientLevel, completionListener, startVerifier, forceRebuild,
-                null, callbacks);
+                null, true, callbacks);
     }
 
     public LvcSemanticOverlayTask(LvcOperationHandle handle, Path repositoryDirectory, String projectName,
@@ -95,7 +97,7 @@ public final class LvcSemanticOverlayTask extends LvcChunkedTaskBase<LvcTracking
                                   LvcTaskCallbacks<LvcTrackingOverlay> callbacks)
     {
         this(handle, repositoryDirectory, projectName, clientLevel, completionListener, startVerifier, true,
-                Objects.requireNonNull(requestedRevision, "requestedRevision"), callbacks);
+                Objects.requireNonNull(requestedRevision, "requestedRevision"), true, callbacks);
     }
 
     public static LvcSemanticOverlayTask workingTreeRebuild(
@@ -104,16 +106,27 @@ public final class LvcSemanticOverlayTask extends LvcChunkedTaskBase<LvcTracking
             boolean startVerifier, LvcTaskCallbacks<LvcTrackingOverlay> callbacks)
     {
         return new LvcSemanticOverlayTask(handle, repositoryDirectory, projectName, clientLevel,
-                completionListener, startVerifier, true, null, callbacks);
+                completionListener, startVerifier, true, null, true, callbacks);
+    }
+
+    public static LvcSemanticOverlayTask compared(
+            LvcOperationHandle handle, Path repositoryDirectory, LvcComparePlan.Side side, ClientLevel clientLevel,
+            @Nullable ICompletionListener completionListener, boolean startVerifier, boolean releaseLockOnSuccess,
+            LvcTaskCallbacks<LvcTrackingOverlay> callbacks)
+    {
+        LvcSemanticOverlayTask task = new LvcSemanticOverlayTask(handle, repositoryDirectory, side.manifest().name(), clientLevel,
+                completionListener, startVerifier, true, LvcTrackingOverlayRevision.COMPARED, releaseLockOnSuccess, callbacks);
+        task.comparedSide = side;
+        return task;
     }
 
     private LvcSemanticOverlayTask(LvcOperationHandle handle, Path repositoryDirectory, String projectName,
                                    @Nullable ClientLevel clientLevel, @Nullable ICompletionListener completionListener,
                                    boolean startVerifier, boolean forceRebuild,
-                                   @Nullable LvcTrackingOverlayRevision requestedRevision,
+                                   @Nullable LvcTrackingOverlayRevision requestedRevision, boolean releaseLockOnSuccess,
                                    LvcTaskCallbacks<LvcTrackingOverlay> callbacks)
     {
-        super(handle, OPERATION_NAME, callbacks, true, OVERLAY_BUILD_BUDGET_NANOS);
+        super(handle, OPERATION_NAME, callbacks, releaseLockOnSuccess, OVERLAY_BUILD_BUDGET_NANOS);
         this.repositoryDirectory = Objects.requireNonNull(repositoryDirectory, "repositoryDirectory");
         this.projectName = Objects.requireNonNull(projectName, "projectName");
         this.clientLevel = clientLevel;
@@ -141,7 +154,15 @@ public final class LvcSemanticOverlayTask extends LvcChunkedTaskBase<LvcTracking
                         LvcSubRegionStructuralDiffLoader.open(this.repositoryDirectory);
             }
 
-            if (this.requestedRevision != null)
+            if (this.comparedSide != null)
+            {
+                ObjectId head = Objects.requireNonNull(LvcRepository.resolveHead(this.repositoryDirectory), "head");
+                this.revisionTarget = new LvcTrackingOverlayRevisionTarget(head.getName(), this.comparedSide.commitId(), false);
+                this.committedHeadSource = true;
+                this.openCommittedSource(this.comparedSide.commitId());
+                this.manifest = this.comparedSide.manifest();
+            }
+            else if (this.requestedRevision != null)
             {
                 this.revisionTarget = LvcTrackingOverlayRevisionResolver.resolve(
                         this.repositoryDirectory, this.requestedRevision);
@@ -475,7 +496,7 @@ public final class LvcSemanticOverlayTask extends LvcChunkedTaskBase<LvcTracking
         if (this.revisionTarget != null)
         {
             return this.revisionTarget.airSchematic() ? "parent-air" :
-                    this.requestedRevision == LvcTrackingOverlayRevision.CURRENT ? "current-commit" : "parent-commit";
+                    this.requestedRevision.name().toLowerCase(java.util.Locale.ROOT) + "-commit";
         }
 
         if (this.workingDefinitionSource)
