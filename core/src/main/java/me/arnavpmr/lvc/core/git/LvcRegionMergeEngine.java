@@ -31,54 +31,68 @@ final class LvcRegionMergeEngine
     private static final LvcMergeBlockPayload AIR_PAYLOAD =
             new LvcMergeBlockPayload("minecraft:air", null);
 
-    private LvcRegionMergeEngine()
+    private final LvcManifest.Site mergedSite;
+    private final Map<LvcChunkCoordinate, BitSet> mergedMasks;
+    private final Side base;
+    private final Side current;
+    private final Side source;
+    private final LvcMergeDecisions decisions;
+    private final LvcMergeNbtReaders nbtReaders;
+
+    private LvcRegionMergeEngine(LvcManifest.Site mergedSite, Side base, Side current, Side source,
+                                 LvcMergeDecisions decisions, LvcMergeNbtReaders nbtReaders)
     {
+        this.mergedSite = mergedSite;
+        this.mergedMasks = new TreeMap<>(LvcCapturePlanner.planSite(mergedSite));
+        this.base = base;
+        this.current = current;
+        this.source = source;
+        this.decisions = decisions;
+        this.nbtReaders = nbtReaders;
     }
 
-    static LvcRegionMergeResult merge(Path repositoryDirectory, Repository repository,
-                                      RevCommit baseCommit, RevCommit currentCommit,
-                                      RevCommit sourceCommit, LvcManifest.Site metadataSite,
-                                      LvcManifest.Site baseSite, LvcManifest.Site currentSite,
-                                      LvcManifest.Site sourceSite,
-                                      @Nullable LvcBranchMergeConflictResolution resolution,
-                                      LvcMergeNbtReaders nbtReaders)
+    /** Reports conflicts to {@code decisions}; returns null while a sub-region definition is undecided. */
+    @Nullable
+    static LvcRegionMergeEngine plan(Repository repository,
+                                     RevCommit baseCommit, RevCommit currentCommit,
+                                     RevCommit sourceCommit, LvcManifest.Site metadataSite,
+                                     LvcManifest.Site baseSite, LvcManifest.Site currentSite,
+                                     LvcManifest.Site sourceSite,
+                                     LvcMergeDecisions decisions,
+                                     LvcMergeNbtReaders nbtReaders)
             throws IOException
     {
         Side base = Side.read(repository, baseCommit, baseSite);
         Side current = Side.read(repository, currentCommit, currentSite);
         Side source = Side.read(repository, sourceCommit, sourceSite);
-        Map<String, SelectedRegion> selectedRegions =
-                mergeRegionDefinitions(base, current, source, resolution);
-        List<LvcManifest.Region> mergedRegions = selectedRegions.values().stream()
-                .map(SelectedRegion::region)
-                .filter(Objects::nonNull)
-                .toList();
+        List<LvcManifest.Region> mergedRegions = new ArrayList<>();
+        boolean regionsDecided = mergeRegionDefinitions(
+                metadataSite.id(), base, current, source, decisions, mergedRegions);
         LvcManifest.Site mergedSite = new LvcManifest.Site(
                 metadataSite.id(),
                 metadataSite.name(),
                 metadataSite.dimension(),
-                mergedRegions,
+                List.copyOf(mergedRegions),
                 metadataSite.manualOrigin(),
                 metadataSite.hashIndex(),
                 Map.of(),
                 Map.of()
         );
-
-        return mergeTrackedContents(
-                repositoryDirectory, mergedSite, base, current, source, resolution, nbtReaders);
+        LvcRegionMergeEngine engine = new LvcRegionMergeEngine(
+                mergedSite, base, current, source, decisions, nbtReaders);
+        engine.findContentConflicts(regionsDecided);
+        return regionsDecided ? engine : null;
     }
 
-    private static Map<String, SelectedRegion> mergeRegionDefinitions(
-            Side base, Side current, Side source,
-            @Nullable LvcBranchMergeConflictResolution resolution)
-            throws LvcMergeConflictException
+    private static boolean mergeRegionDefinitions(
+            String siteId, Side base, Side current, Side source,
+            LvcMergeDecisions decisions, List<LvcManifest.Region> mergedRegions)
     {
         LinkedHashSet<String> names = new LinkedHashSet<>();
         names.addAll(current.regions().keySet());
         names.addAll(source.regions().keySet());
         names.addAll(base.regions().keySet());
-        Map<String, SelectedRegion> selected = new LinkedHashMap<>();
-        List<String> conflicts = new ArrayList<>();
+        boolean decided = true;
 
         for (String name : names)
         {
@@ -101,44 +115,26 @@ final class LvcRegionMergeEngine
             }
             else
             {
-                conflicts.add(name);
+                LvcBranchMergeConflictResolution resolution = decisions.choose(new LvcMergeConflict.Region(
+                        siteId, name, baseRegion, currentRegion, sourceRegion));
 
                 if (resolution == null)
                 {
+                    decided = false;
                     continue;
                 }
 
-                selectedRegion = regionForResolution(
+                selectedRegion = LvcMergeDecisions.pick(
                         resolution, baseRegion, currentRegion, sourceRegion);
             }
 
-            selected.put(name, new SelectedRegion(selectedRegion));
+            if (selectedRegion != null)
+            {
+                mergedRegions.add(selectedRegion);
+            }
         }
 
-        if (!conflicts.isEmpty() && resolution == null)
-        {
-            throw new LvcMergeConflictException(
-                    LvcMergeConflictException.Reason.SUBREGION,
-                    "LVC sub-region definition conflicts: " + String.join(", ", conflicts)
-            );
-        }
-
-        return Collections.unmodifiableMap(new LinkedHashMap<>(selected));
-    }
-
-    @Nullable
-    private static LvcManifest.Region regionForResolution(
-            LvcBranchMergeConflictResolution resolution,
-            @Nullable LvcManifest.Region base,
-            @Nullable LvcManifest.Region current,
-            @Nullable LvcManifest.Region source)
-    {
-        return switch (resolution)
-        {
-            case BASE -> base;
-            case INCOMING -> source;
-            case YOURS -> current;
-        };
+        return decided;
     }
 
     private static boolean sameDefinition(@Nullable LvcManifest.Region left,
@@ -153,26 +149,16 @@ final class LvcRegionMergeEngine
                 Objects.equals(left.size(), right.size());
     }
 
-    private static LvcRegionMergeResult mergeTrackedContents(
-            Path repositoryDirectory, LvcManifest.Site mergedSite,
-            Side base, Side current, Side source,
-            @Nullable LvcBranchMergeConflictResolution resolution,
-            LvcMergeNbtReaders nbtReaders)
-            throws IOException
+    LvcRegionMergeResult write(Path repositoryDirectory) throws IOException
     {
-        Map<LvcChunkCoordinate, BitSet> mergedMasks = LvcCapturePlanner.planSite(mergedSite);
-        validateMergedPayloads(
-                mergedMasks, mergedSite.regions(), base, current, source, resolution, nbtReaders);
         TreeMap<String, String> fullHashes = new TreeMap<>();
         TreeMap<String, String> trackedHashes = new TreeMap<>();
 
-        for (Map.Entry<LvcChunkCoordinate, BitSet> entry : mergedMasks.entrySet())
+        for (Map.Entry<LvcChunkCoordinate, BitSet> entry : this.mergedMasks.entrySet())
         {
+            ChunkSides chunk = this.chunkSides(entry.getKey());
             String chunkKey = entry.getKey().key();
             BitSet mask = entry.getValue();
-            ChunkContent baseChunk = base.chunkContent(chunkKey);
-            ChunkContent currentChunk = current.chunkContent(chunkKey);
-            ChunkContent sourceChunk = source.chunkContent(chunkKey);
             List<String> states = new ArrayList<>(mask.cardinality());
             List<LvcChunk.BlockEntityRecord> blockEntities = new ArrayList<>();
 
@@ -180,14 +166,7 @@ final class LvcRegionMergeEngine
                  maskIndex >= 0;
                  maskIndex = mask.nextSetBit(maskIndex + 1))
             {
-                LvcMergeBlockPayload payload = choosePayload(
-                        chunkKey,
-                        maskIndex,
-                        baseChunk.payloads().get(maskIndex),
-                        currentChunk.payloads().get(maskIndex),
-                        sourceChunk.payloads().get(maskIndex),
-                        resolution
-                );
+                LvcMergeBlockPayload payload = materialize(this.choosePayload(chunk, maskIndex));
                 states.add(payload.blockState());
 
                 if (payload.blockEntityNbt() != null)
@@ -197,15 +176,6 @@ final class LvcRegionMergeEngine
                 }
             }
 
-            List<LvcChunk.EntityRecord> entities = chooseEntityPayload(
-                    chunkKey,
-                    mergedSite.regions(),
-                    baseChunk.entities(),
-                    currentChunk.entities(),
-                    sourceChunk.entities(),
-                    resolution,
-                    nbtReaders
-            );
             LvcChunk mergedChunk = LvcChunk.fromTrackedContent(
                     CHUNK_SIZE,
                     CHUNK_SIZE,
@@ -213,12 +183,12 @@ final class LvcRegionMergeEngine
                     mask,
                     states,
                     blockEntities,
-                    entities
+                    this.chooseEntityPayload(chunk)
             );
             byte[] hashContentBytes = LvcChunkCodec.encodeHashContent(mergedChunk);
             String fullHash = LvcChunkStore.objectId(hashContentBytes);
-            String trackedHash =
-                    LvcChunkStore.objectId(LvcChunkCodec.encodeTrackedContent(mergedChunk, nbtReaders.trackedInventory()));
+            String trackedHash = LvcChunkStore.objectId(
+                    LvcChunkCodec.encodeTrackedContent(mergedChunk, this.nbtReaders.trackedInventory()));
             LvcChunkStore.writeObjectIfMissing(
                     repositoryDirectory,
                     fullHash,
@@ -230,104 +200,70 @@ final class LvcRegionMergeEngine
 
         LvcDiagnostics.debug(
                 "LvcRegionMergeEngine: merged definitions then payloads site='{}' regions={} chunks={}",
-                mergedSite.id(), mergedSite.regions().size(), mergedMasks.size());
+                this.mergedSite.id(), this.mergedSite.regions().size(), this.mergedMasks.size());
         return new LvcRegionMergeResult(
-                mergedSite.withHashRefs(Map.copyOf(fullHashes), Map.copyOf(trackedHashes)),
-                mergedMasks.size()
+                this.mergedSite.withHashRefs(Map.copyOf(fullHashes), Map.copyOf(trackedHashes)),
+                this.mergedMasks.size()
         );
     }
 
-    private static void validateMergedPayloads(
-            Map<LvcChunkCoordinate, BitSet> mergedMasks,
-            List<LvcManifest.Region> mergedRegions,
-            Side base, Side current, Side source,
-            @Nullable LvcBranchMergeConflictResolution resolution,
-            LvcMergeNbtReaders nbtReaders)
-            throws IOException
+    // Blocks in already decided sub-regions are merged whatever the open ones become. Entities are
+    // compared per chunk across all sub-regions, so they have to wait for every definition.
+    private void findContentConflicts(boolean includeEntities) throws IOException
     {
-        for (Map.Entry<LvcChunkCoordinate, BitSet> entry : mergedMasks.entrySet())
+        for (Map.Entry<LvcChunkCoordinate, BitSet> entry : this.mergedMasks.entrySet())
         {
-            String chunkKey = entry.getKey().key();
-            ChunkContent baseChunk = base.chunkContent(chunkKey);
-            ChunkContent currentChunk = current.chunkContent(chunkKey);
-            ChunkContent sourceChunk = source.chunkContent(chunkKey);
+            ChunkSides chunk = this.chunkSides(entry.getKey());
             BitSet mask = entry.getValue();
 
             for (int maskIndex = mask.nextSetBit(0);
                  maskIndex >= 0;
                  maskIndex = mask.nextSetBit(maskIndex + 1))
             {
-                choosePayload(
-                        chunkKey,
-                        maskIndex,
-                        baseChunk.payloads().get(maskIndex),
-                        currentChunk.payloads().get(maskIndex),
-                        sourceChunk.payloads().get(maskIndex),
-                        resolution
-                );
+                this.choosePayload(chunk, maskIndex);
             }
 
-            chooseEntityPayload(
-                    chunkKey,
-                    mergedRegions,
-                    baseChunk.entities(),
-                    currentChunk.entities(),
-                    sourceChunk.entities(),
-                    resolution,
-                    nbtReaders
-            );
+            if (includeEntities)
+            {
+                this.chooseEntityPayload(chunk);
+            }
         }
     }
 
-    private static LvcMergeBlockPayload choosePayload(
-            String chunkKey,
-            int maskIndex,
-            @Nullable LvcMergeBlockPayload base,
-            @Nullable LvcMergeBlockPayload current,
-            @Nullable LvcMergeBlockPayload source,
-            @Nullable LvcBranchMergeConflictResolution resolution)
-            throws LvcMergeConflictException
+    private ChunkSides chunkSides(LvcChunkCoordinate coordinate) throws IOException
     {
+        String chunkKey = coordinate.key();
+        return new ChunkSides(coordinate, this.base.chunkContent(chunkKey),
+                this.current.chunkContent(chunkKey), this.source.chunkContent(chunkKey));
+    }
+
+    @Nullable
+    private LvcMergeBlockPayload choosePayload(ChunkSides chunk, int maskIndex)
+    {
+        LvcMergeBlockPayload base = chunk.base().payloads().get(maskIndex);
+        LvcMergeBlockPayload current = chunk.current().payloads().get(maskIndex);
+        LvcMergeBlockPayload source = chunk.source().payloads().get(maskIndex);
+
         if (trackedPayloadEquals(current, source))
         {
-            return materialize(chooseEquivalentPayload(base, current, source));
+            return chooseEquivalentPayload(base, current, source);
         }
 
         if (trackedPayloadEquals(current, base))
         {
-            return materialize(source);
+            return source;
         }
 
         if (trackedPayloadEquals(source, base))
         {
-            return materialize(current);
+            return current;
         }
 
-        if (resolution == null)
-        {
-            LvcDiagnostics.debug(
-                    "LvcRegionMergeEngine: block payload conflict chunk='{}' index={} baseState='{}' currentState='{}' sourceState='{}' baseBE={} currentBE={} sourceBE={}",
-                    chunkKey,
-                    maskIndex,
-                    canonicalState(base),
-                    canonicalState(current),
-                    canonicalState(source),
-                    hasBlockEntity(base),
-                    hasBlockEntity(current),
-                    hasBlockEntity(source)
-            );
-            throw new LvcMergeConflictException(
-                    LvcMergeConflictException.Reason.BLOCK_PAYLOAD,
-                    "LVC block conflict at " + chunkKey + " index " + maskIndex
-            );
-        }
-
-        return materialize(switch (resolution)
-        {
-            case BASE -> base;
-            case INCOMING -> source;
-            case YOURS -> current;
-        });
+        LvcBranchMergeConflictResolution resolution = this.decisions.choose(new LvcMergeConflict.Block(
+                this.mergedSite.id(),
+                LvcCapturePlanner.projectPosition(chunk.coordinate(), maskIndex, CHUNK_SIZE, CHUNK_SIZE, CHUNK_SIZE),
+                base, current, source));
+        return resolution == null ? null : LvcMergeDecisions.pick(resolution, base, current, source);
     }
 
     @Nullable
@@ -381,26 +317,15 @@ final class LvcRegionMergeEngine
                 LvcChunkCodec.canonicalTrackedBlockState(payload.blockState());
     }
 
-    private static boolean hasBlockEntity(@Nullable LvcMergeBlockPayload payload)
+    private List<LvcChunk.EntityRecord> chooseEntityPayload(ChunkSides chunk) throws IOException
     {
-        return payload != null && payload.blockEntityNbt() != null;
-    }
-
-    private static List<LvcChunk.EntityRecord> chooseEntityPayload(
-            String chunkKey,
-            List<LvcManifest.Region> mergedRegions,
-            List<LvcChunk.EntityRecord> baseEntities,
-            List<LvcChunk.EntityRecord> currentEntities,
-            List<LvcChunk.EntityRecord> sourceEntities,
-            @Nullable LvcBranchMergeConflictResolution resolution,
-            LvcMergeNbtReaders nbtReaders)
-            throws IOException
-    {
-        List<LvcChunk.EntityRecord> base = entitiesWithinRegions(baseEntities, mergedRegions, nbtReaders);
-        List<LvcChunk.EntityRecord> current =
-                entitiesWithinRegions(currentEntities, mergedRegions, nbtReaders);
-        List<LvcChunk.EntityRecord> source =
-                entitiesWithinRegions(sourceEntities, mergedRegions, nbtReaders);
+        List<LvcManifest.Region> regions = this.mergedSite.regions();
+        List<LvcChunk.EntityRecord> base = entitiesWithinRegions(
+                chunk.base().entities(), regions, this.nbtReaders);
+        List<LvcChunk.EntityRecord> current = entitiesWithinRegions(
+                chunk.current().entities(), regions, this.nbtReaders);
+        List<LvcChunk.EntityRecord> source = entitiesWithinRegions(
+                chunk.source().entities(), regions, this.nbtReaders);
 
         if (entityPayloadEquals(current, source))
         {
@@ -417,20 +342,9 @@ final class LvcRegionMergeEngine
             return current;
         }
 
-        if (resolution != null)
-        {
-            return switch (resolution)
-            {
-                case BASE -> base;
-                case INCOMING -> source;
-                case YOURS -> current;
-            };
-        }
-
-        LvcDiagnostics.debug(
-                "LvcRegionMergeEngine: hidden entity payload changed on both sides chunk='{}'; kept current side entities={}",
-                chunkKey, current.size());
-        return current;
+        LvcBranchMergeConflictResolution resolution = this.decisions.choose(new LvcMergeConflict.Entities(
+                this.mergedSite.id(), chunk.coordinate(), base, current, source));
+        return resolution == null ? current : LvcMergeDecisions.pick(resolution, base, current, source);
     }
 
     private static List<LvcChunk.EntityRecord> entitiesWithinRegions(
@@ -482,10 +396,6 @@ final class LvcRegionMergeEngine
         return position.x() >= min.x() && position.x() < (long) min.x() + size.x() &&
                 position.y() >= min.y() && position.y() < (long) min.y() + size.y() &&
                 position.z() >= min.z() && position.z() < (long) min.z() + size.z();
-    }
-
-    private record SelectedRegion(@Nullable LvcManifest.Region region)
-    {
     }
 
     private record Side(Repository repository, RevCommit commit, LvcManifest.Site site,
@@ -551,6 +461,11 @@ final class LvcRegionMergeEngine
             this.chunkCache.put(chunkKey, content);
             return content;
         }
+    }
+
+    private record ChunkSides(LvcChunkCoordinate coordinate, ChunkContent base,
+                              ChunkContent current, ChunkContent source)
+    {
     }
 
     private record ChunkContent(Map<Integer, LvcMergeBlockPayload> payloads,

@@ -20,28 +20,30 @@ final class LvcSemanticMergeEngine
     {
     }
 
-    static LvcSemanticMergeResult merge(Path repositoryDirectory, Repository repository,
-                                        RevCommit baseCommit, RevCommit currentCommit,
-                                        RevCommit sourceCommit,
-                                        @Nullable LvcBranchMergeConflictResolution resolution,
-                                        LvcMergeNbtReaders nbtReaders)
-            throws IOException
+    /** Finds every conflict without writing anything; {@link LvcSemanticMergePlan#write} stores the merged objects. */
+    static LvcSemanticMergePlan plan(Repository repository, RevCommit baseCommit, RevCommit currentCommit,
+                                     RevCommit sourceCommit, LvcMergeDecisions decisions,
+                                     LvcMergeNbtReaders nbtReaders) throws IOException
     {
         LvcManifest baseManifest = LvcSemanticRepository.readCommitManifest(repository, baseCommit);
         LvcManifest currentManifest = LvcSemanticRepository.readCommitManifest(repository, currentCommit);
         LvcManifest sourceManifest = LvcSemanticRepository.readCommitManifest(repository, sourceCommit);
         LvcManifest metadata = chooseManifestMetadata(
-                baseManifest, currentManifest, sourceManifest, resolution);
+                baseManifest, currentManifest, sourceManifest, decisions);
+
+        if (metadata == null)
+        {
+            return LvcSemanticMergeEngine::writeUnresolved;
+        }
+
         Map<String, LvcManifest.Site> baseSites = sitesById(baseManifest);
         Map<String, LvcManifest.Site> currentSites = sitesById(currentManifest);
         Map<String, LvcManifest.Site> sourceSites = sitesById(sourceManifest);
-        List<LvcManifest.Site> mergedSites = new ArrayList<>(metadata.sites().size());
-        int mergedChunks = 0;
+        List<SitePlan> sitePlans = new ArrayList<>(metadata.sites().size());
 
         for (LvcManifest.Site metadataSite : metadata.sites())
         {
-            LvcMergeSiteResult siteMerge = mergeSite(
-                    repositoryDirectory,
+            sitePlans.add(planSite(
                     repository,
                     baseCommit,
                     currentCommit,
@@ -50,33 +52,48 @@ final class LvcSemanticMergeEngine
                     baseSites.get(metadataSite.id()),
                     currentSites.get(metadataSite.id()),
                     sourceSites.get(metadataSite.id()),
-                    resolution,
+                    decisions,
                     nbtReaders
-            );
-            LvcManifest.Site mergedSite = metadataSite
+            ));
+        }
+
+        String format = mergedFormat(baseManifest, currentManifest, sourceManifest);
+        return repositoryDirectory -> write(repositoryDirectory, format, metadata, sitePlans);
+    }
+
+    private static LvcSemanticMergeResult write(Path repositoryDirectory, String format, LvcManifest metadata,
+                                                List<SitePlan> sitePlans) throws IOException
+    {
+        List<LvcManifest.Site> mergedSites = new ArrayList<>(sitePlans.size());
+        int mergedChunks = 0;
+
+        for (int index = 0; index < sitePlans.size(); index++)
+        {
+            LvcMergeSiteResult siteMerge = sitePlans.get(index).write(repositoryDirectory);
+            mergedSites.add(metadata.sites().get(index)
                     .withManualOrigin(siteMerge.manualOrigin())
                     .withRegions(siteMerge.regions())
-                    .withHashRefs(siteMerge.fullHashes(), siteMerge.trackedHashes());
-            mergedSites.add(mergedSite);
+                    .withHashRefs(siteMerge.fullHashes(), siteMerge.trackedHashes()));
             mergedChunks += siteMerge.mergedChunks();
         }
 
         return new LvcSemanticMergeResult(
-                new LvcManifest(
-                        mergedFormat(baseManifest, currentManifest, sourceManifest),
-                        metadata.name(),
-                        metadata.content(),
-                        mergedSites),
+                new LvcManifest(format, metadata.name(), metadata.content(), mergedSites),
                 mergedChunks
         );
     }
 
+    private static <T> T writeUnresolved(Path repositoryDirectory)
+    {
+        throw new IllegalStateException("Cannot write a merge with unresolved structural conflicts");
+    }
+
+    @Nullable
     private static LvcManifest chooseManifestMetadata(
             LvcManifest baseManifest,
             LvcManifest currentManifest,
             LvcManifest sourceManifest,
-            @Nullable LvcBranchMergeConflictResolution resolution)
-            throws LvcMergeConflictException
+            LvcMergeDecisions decisions)
     {
         String baseJson = metadataJson(baseManifest);
         String currentJson = metadataJson(currentManifest);
@@ -97,20 +114,10 @@ final class LvcSemanticMergeEngine
             return currentManifest;
         }
 
-        if (resolution == null)
-        {
-            throw new LvcMergeConflictException(
-                    LvcMergeConflictException.Reason.MANIFEST_METADATA,
-                    "LVC manifest metadata changed on both branches"
-            );
-        }
-
-        return switch (resolution)
-        {
-            case BASE -> baseManifest;
-            case INCOMING -> sourceManifest;
-            case YOURS -> currentManifest;
-        };
+        LvcBranchMergeConflictResolution resolution = decisions.choose(
+                new LvcMergeConflict.Metadata(baseManifest, currentManifest, sourceManifest));
+        return resolution == null ? null :
+                LvcMergeDecisions.pick(resolution, baseManifest, currentManifest, sourceManifest);
     }
 
     private static String metadataJson(LvcManifest manifest)
@@ -140,8 +147,7 @@ final class LvcSemanticMergeEngine
         return LvcManifest.FORMAT_V1;
     }
 
-    private static LvcMergeSiteResult mergeSite(
-            Path repositoryDirectory,
+    private static SitePlan planSite(
             Repository repository,
             RevCommit baseCommit,
             RevCommit currentCommit,
@@ -150,91 +156,80 @@ final class LvcSemanticMergeEngine
             @Nullable LvcManifest.Site baseSite,
             @Nullable LvcManifest.Site currentSite,
             @Nullable LvcManifest.Site sourceSite,
-            @Nullable LvcBranchMergeConflictResolution resolution,
+            LvcMergeDecisions decisions,
             LvcMergeNbtReaders nbtReaders)
             throws IOException
     {
         if (baseSite == null)
         {
-            if (currentSite == null && sourceSite == null)
-            {
-                return emptySite();
-            }
-
             if (currentSite == null)
             {
-                return retainedSite(
-                        repositoryDirectory, repository, sourceCommit, sourceSite);
+                return wholeSite(repository, sourceCommit, sourceSite);
             }
 
             if (sourceSite == null || sameSite(currentSite, sourceSite))
             {
-                return retainedSite(
-                        repositoryDirectory, repository, currentCommit, currentSite);
+                return wholeSite(repository, currentCommit, currentSite);
+            }
+        }
+
+        if (baseSite == null || currentSite == null || sourceSite == null)
+        {
+            LvcBranchMergeConflictResolution resolution = decisions.choose(new LvcMergeConflict.Site(
+                    baseSite == null ? LvcMergeConflictException.Reason.SITE_ADD :
+                            LvcMergeConflictException.Reason.SITE_DELETE,
+                    metadataSite.id(), baseSite, currentSite, sourceSite));
+
+            if (resolution == null)
+            {
+                return LvcSemanticMergeEngine::writeUnresolved;
             }
 
-            return resolveWholeSite(
-                    repositoryDirectory,
+            return wholeSite(
                     repository,
-                    baseCommit,
-                    currentCommit,
-                    sourceCommit,
-                    null,
-                    currentSite,
-                    sourceSite,
-                    resolution,
-                    LvcMergeConflictException.Reason.SITE_ADD,
-                    "LVC site was added differently on both branches: " + currentSite.id()
-            );
+                    LvcMergeDecisions.pick(resolution, baseCommit, currentCommit, sourceCommit),
+                    LvcMergeDecisions.pick(resolution, baseSite, currentSite, sourceSite));
         }
 
-        if (currentSite == null || sourceSite == null)
-        {
-            return resolveWholeSite(
-                    repositoryDirectory,
-                    repository,
-                    baseCommit,
-                    currentCommit,
-                    sourceCommit,
-                    baseSite,
-                    currentSite,
-                    sourceSite,
-                    resolution,
-                    LvcMergeConflictException.Reason.SITE_DELETE,
-                    "LVC site was deleted on one branch and changed on another: " + baseSite.id()
-            );
-        }
-
-        LvcRegionMergeResult regionMerge = LvcRegionMergeEngine.merge(
-                repositoryDirectory,
+        List<Integer> manualOrigin = mergeManualOrigin(baseSite, currentSite, sourceSite, decisions);
+        LvcRegionMergeEngine regionMerge = LvcRegionMergeEngine.plan(
                 repository,
                 baseCommit,
                 currentCommit,
                 sourceCommit,
-                metadataSite.withManualOrigin(mergeManualOrigin(
-                        baseSite, currentSite, sourceSite, resolution)),
+                metadataSite,
                 baseSite,
                 currentSite,
                 sourceSite,
-                resolution,
+                decisions,
                 nbtReaders
         );
-        LvcManifest.Site site = regionMerge.site();
-        return new LvcMergeSiteResult(
-                site.fullHashes(),
-                site.trackedHashesForComparison(),
-                regionMerge.mergedChunks(),
-                site.regions(),
-                site.manualOrigin()
-        );
+
+        if (manualOrigin == null || regionMerge == null)
+        {
+            return LvcSemanticMergeEngine::writeUnresolved;
+        }
+
+        return repositoryDirectory ->
+        {
+            LvcRegionMergeResult result = regionMerge.write(repositoryDirectory);
+            LvcManifest.Site site = result.site();
+            return new LvcMergeSiteResult(
+                    site.fullHashes(),
+                    site.trackedHashesForComparison(),
+                    result.mergedChunks(),
+                    site.regions(),
+                    manualOrigin
+            );
+        };
     }
 
+    @Nullable
     private static List<Integer> mergeManualOrigin(
             LvcManifest.Site baseSite,
             LvcManifest.Site currentSite,
             LvcManifest.Site sourceSite,
-            @Nullable LvcBranchMergeConflictResolution resolution)
-            throws LvcMergeConflictException
+            LvcMergeDecisions decisions)
     {
         List<Integer> base = baseSite.manualOrigin();
         List<Integer> current = currentSite.manualOrigin();
@@ -255,60 +250,15 @@ final class LvcSemanticMergeEngine
             return current;
         }
 
-        if (resolution == null)
-        {
-            throw new LvcMergeConflictException(
-                    LvcMergeConflictException.Reason.MANUAL_ORIGIN,
-                    "LVC manual origin changed differently on both branches: " +
-                            baseSite.id());
-        }
-
-        return switch (resolution)
-        {
-            case BASE -> base;
-            case INCOMING -> source;
-            case YOURS -> current;
-        };
+        LvcBranchMergeConflictResolution resolution = decisions.choose(
+                new LvcMergeConflict.ManualOrigin(baseSite.id(), base, current, source));
+        return resolution == null ? null : LvcMergeDecisions.pick(resolution, base, current, source);
     }
 
-    private static LvcMergeSiteResult resolveWholeSite(
-            Path repositoryDirectory,
-            Repository repository,
-            RevCommit baseCommit,
-            RevCommit currentCommit,
-            RevCommit sourceCommit,
-            @Nullable LvcManifest.Site baseSite,
-            @Nullable LvcManifest.Site currentSite,
-            @Nullable LvcManifest.Site sourceSite,
-            @Nullable LvcBranchMergeConflictResolution resolution,
-            LvcMergeConflictException.Reason reason,
-            String conflictMessage) throws IOException
+    private static SitePlan wholeSite(Repository repository, RevCommit commit, @Nullable LvcManifest.Site site)
     {
-        if (resolution == null)
-        {
-            throw new LvcMergeConflictException(reason, conflictMessage);
-        }
-
-        LvcManifest.Site selectedSite = switch (resolution)
-        {
-            case BASE -> baseSite;
-            case INCOMING -> sourceSite;
-            case YOURS -> currentSite;
-        };
-        RevCommit selectedCommit = switch (resolution)
-        {
-            case BASE -> baseCommit;
-            case INCOMING -> sourceCommit;
-            case YOURS -> currentCommit;
-        };
-
-        if (selectedSite == null)
-        {
-            return emptySite();
-        }
-
-        return retainedSite(
-                repositoryDirectory, repository, selectedCommit, selectedSite);
+        return repositoryDirectory -> site == null ? emptySite() :
+                retainedSite(repositoryDirectory, repository, commit, site);
     }
 
     private static LvcMergeSiteResult retainedSite(
@@ -356,6 +306,18 @@ final class LvcSemanticMergeEngine
 
         return sites;
     }
+
+    @FunctionalInterface
+    private interface SitePlan
+    {
+        LvcMergeSiteResult write(Path repositoryDirectory) throws IOException;
+    }
+}
+
+@FunctionalInterface
+interface LvcSemanticMergePlan
+{
+    LvcSemanticMergeResult write(Path repositoryDirectory) throws IOException;
 }
 
 record LvcSemanticMergeResult(LvcManifest manifest, int mergedChunks)
@@ -372,13 +334,4 @@ record LvcMergeSiteResult(Map<String, String> fullHashes,
 
 record LvcMergeChunkRef(String fullHash, String trackedHash)
 {
-}
-
-record LvcMergeBlockPayload(String blockState, @Nullable byte[] blockEntityNbt)
-{
-    @Override
-    public byte[] blockEntityNbt()
-    {
-        return this.blockEntityNbt == null ? null : this.blockEntityNbt.clone();
-    }
 }

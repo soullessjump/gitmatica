@@ -4,6 +4,7 @@ import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import javax.annotation.Nullable;
 import org.eclipse.jgit.api.Git;
@@ -36,52 +37,84 @@ public final class LvcBranchMergeOps
                                                    @Nullable LvcBranchMergeConflictResolution conflictResolution,
                                                    LvcMergeNbtReaders nbtReaders) throws IOException, GitAPIException
     {
+        return mergeBranch(repositoryDirectory, sourceBranch, player,
+                LvcMergeDecisions.same(conflictResolution), null, nbtReaders);
+    }
+
+    /** Lists every conflict of merging {@code sourceBranch} into the current branch without changing anything. */
+    public static LvcMergeConflictReport findConflicts(
+            Path repositoryDirectory, String sourceBranch,
+            Map<LvcMergeConflict.Key, LvcBranchMergeConflictResolution> choices,
+            LvcMergeNbtReaders nbtReaders) throws IOException
+    {
         Objects.requireNonNull(nbtReaders, "nbtReaders");
         Objects.requireNonNull(repositoryDirectory, "repositoryDirectory");
-        Objects.requireNonNull(player, "player");
-        String normalizedSourceBranch = LvcGitBranchOps.normalizeLocalBranchName(sourceBranch);
 
         try (Git git = LvcGitBranchOps.openGit(repositoryDirectory);
              RevWalk revWalk = new RevWalk(git.getRepository()))
         {
             Repository repository = git.getRepository();
-            String targetFullBranch = repository.getFullBranch();
+            MergeTips tips = MergeTips.resolve(repository, revWalk, sourceBranch);
+            LvcMergeDecisions decisions = LvcMergeDecisions.each(choices);
+            RevCommit base = null;
 
-            if (targetFullBranch == null || !targetFullBranch.startsWith(Constants.R_HEADS))
+            if (!revWalk.isMergedInto(tips.source(), tips.current()) &&
+                    !revWalk.isMergedInto(tips.current(), tips.source()))
             {
-                throw new IOException("Cannot merge while HEAD is detached");
+                base = requireMergeBase(repository, tips);
+                LvcSemanticMergeEngine.plan(repository, base, tips.current(), tips.source(), decisions, nbtReaders);
             }
 
-            String targetBranch = targetFullBranch.substring(Constants.R_HEADS.length());
+            LvcMergeConflictReport report = new LvcMergeConflictReport(
+                    tips.targetBranch(), tips.sourceBranch(), base == null ? null : base.getName(),
+                    tips.current().getName(), tips.source().getName(),
+                    decisions.conflicts(), decisions.unresolved());
+            LvcDiagnostics.debug("LvcBranchMergeOps: listed conflicts repo='{}' target='{}' source='{}' conflicts={} unresolved={} complete={}",
+                    repositoryDirectory, tips.targetBranch(), tips.sourceBranch(),
+                    report.conflicts().size(), report.unresolved().size(), report.complete());
+            return report;
+        }
+    }
 
-            if (targetBranch.equals(normalizedSourceBranch))
-            {
-                throw new IllegalArgumentException("Cannot merge a branch into itself");
-            }
+    /** Merges with one choice per conflict. Every conflict needs a choice, entity conflicts included. */
+    public static LvcBranchMergeResult mergeBranch(
+            Path repositoryDirectory, LvcMergeConflictReport report, LvcPlayerIdentity player,
+            Map<LvcMergeConflict.Key, LvcBranchMergeConflictResolution> choices,
+            LvcMergeNbtReaders nbtReaders) throws IOException, GitAPIException
+    {
+        Objects.requireNonNull(report, "report");
+        return mergeBranch(repositoryDirectory, report.sourceBranch(), player,
+                LvcMergeDecisions.each(choices), report, nbtReaders);
+    }
 
-            String sourceRefName = sourceRefName(repository, normalizedSourceBranch);
+    private static LvcBranchMergeResult mergeBranch(
+            Path repositoryDirectory, String sourceBranch, LvcPlayerIdentity player,
+            LvcMergeDecisions decisions, @Nullable LvcMergeConflictReport report,
+            LvcMergeNbtReaders nbtReaders) throws IOException, GitAPIException
+    {
+        Objects.requireNonNull(nbtReaders, "nbtReaders");
+        Objects.requireNonNull(repositoryDirectory, "repositoryDirectory");
+        Objects.requireNonNull(player, "player");
+
+        try (Git git = LvcGitBranchOps.openGit(repositoryDirectory);
+             RevWalk revWalk = new RevWalk(git.getRepository()))
+        {
+            Repository repository = git.getRepository();
+            MergeTips tips = MergeTips.resolve(repository, revWalk, sourceBranch);
+            String targetBranch = tips.targetBranch();
+            String normalizedSourceBranch = tips.sourceBranch();
+            RevCommit currentCommit = tips.current();
+            RevCommit sourceCommit = tips.source();
 
             if (LvcGitBranchOps.hasUncommittedChanges(repositoryDirectory))
             {
                 throw new IOException("Commit or discard changes before merging");
             }
 
-            ObjectId headId = repository.resolve(Constants.HEAD + "^{commit}");
-            ObjectId sourceId = repository.resolve(sourceRefName + "^{commit}");
-
-            if (headId == null)
+            if (report != null && !tips.matches(report))
             {
-                throw new LvcUserActionException(LvcUserActionException.Reason.MISSING_HEAD,
-                        "LVC repository has no HEAD commit to merge into");
+                throw new IOException("The branches changed after the merge conflicts were listed");
             }
-
-            if (sourceId == null)
-            {
-                throw new IOException("Branch has no commit: " + normalizedSourceBranch);
-            }
-
-            RevCommit currentCommit = revWalk.parseCommit(headId);
-            RevCommit sourceCommit = revWalk.parseCommit(sourceId);
 
             LvcDiagnostics.debug(
                     "LvcBranchMergeOps: merge start repo='{}' target='{}' targetCommit='{}' source='{}' sourceCommit='{}'",
@@ -127,17 +160,26 @@ public final class LvcBranchMergeOps
                 );
             }
 
-            RevCommit mergeBase = mergeBase(repository, currentCommit, sourceCommit);
+            RevCommit mergeBase = requireMergeBase(repository, tips);
+            LvcManifest currentManifest = LvcSemanticRepository.readCommitManifest(repository, currentCommit);
+            LvcSemanticMergePlan mergePlan = LvcSemanticMergeEngine.plan(
+                    repository, mergeBase, currentCommit, sourceCommit, decisions, nbtReaders);
+            List<LvcMergeConflict> blocking = decisions.unresolved();
 
-            if (mergeBase == null)
+            if (report == null)
             {
-                throw new LvcMergeConflictException(LvcMergeConflictException.Reason.NO_MERGE_BASE, "No merge base for LVC branches");
+                // The one-choice dialog cannot show entity conflicts, so an entity-only conflict keeps the current side.
+                blocking = blocking.stream()
+                        .filter(conflict -> !(conflict instanceof LvcMergeConflict.Entities))
+                        .toList();
             }
 
-            LvcManifest currentManifest = LvcSemanticRepository.readCommitManifest(repository, currentCommit);
-            LvcSemanticMergeResult semanticMerge = LvcSemanticMergeEngine.merge(
-                    repositoryDirectory, repository, mergeBase, currentCommit, sourceCommit, conflictResolution,
-                    nbtReaders);
+            if (!blocking.isEmpty())
+            {
+                throw LvcMergeConflictException.unresolved(blocking);
+            }
+
+            LvcSemanticMergeResult semanticMerge = mergePlan.write(repositoryDirectory);
             writeMergeJournal(repositoryDirectory, null, targetBranch, normalizedSourceBranch, currentCommit.getName(),
                     LvcOperationJournal.PHASE_MERGE_GIT);
             LvcSemanticRepository.writeVersionedProjectFiles(repositoryDirectory, semanticMerge.manifest());
@@ -196,16 +238,66 @@ public final class LvcBranchMergeOps
         throw new IllegalArgumentException("Branch does not exist: " + sourceBranch);
     }
 
-    @Nullable
-    private static RevCommit mergeBase(Repository repository, RevCommit currentCommit, RevCommit sourceCommit) throws IOException
+    private static RevCommit requireMergeBase(Repository repository, MergeTips tips) throws IOException
     {
         try (RevWalk mergeWalk = new RevWalk(repository))
         {
             mergeWalk.setRevFilter(RevFilter.MERGE_BASE);
-            mergeWalk.markStart(mergeWalk.parseCommit(currentCommit.getId()));
-            mergeWalk.markStart(mergeWalk.parseCommit(sourceCommit.getId()));
-            return mergeWalk.next();
+            mergeWalk.markStart(mergeWalk.parseCommit(tips.current().getId()));
+            mergeWalk.markStart(mergeWalk.parseCommit(tips.source().getId()));
+            RevCommit mergeBase = mergeWalk.next();
+
+            if (mergeBase == null)
+            {
+                throw new LvcMergeConflictException(LvcMergeConflictException.Reason.NO_MERGE_BASE, "No merge base for LVC branches");
+            }
+
+            return mergeBase;
         }
     }
 
+    private record MergeTips(String targetBranch, String sourceBranch, RevCommit current, RevCommit source)
+    {
+        private static MergeTips resolve(Repository repository, RevWalk revWalk, String sourceBranch) throws IOException
+        {
+            String normalizedSourceBranch = LvcGitBranchOps.normalizeLocalBranchName(sourceBranch);
+            String targetFullBranch = repository.getFullBranch();
+
+            if (targetFullBranch == null || !targetFullBranch.startsWith(Constants.R_HEADS))
+            {
+                throw new IOException("Cannot merge while HEAD is detached");
+            }
+
+            String targetBranch = targetFullBranch.substring(Constants.R_HEADS.length());
+
+            if (targetBranch.equals(normalizedSourceBranch))
+            {
+                throw new IllegalArgumentException("Cannot merge a branch into itself");
+            }
+
+            ObjectId sourceId = repository.resolve(sourceRefName(repository, normalizedSourceBranch) + "^{commit}");
+            ObjectId headId = repository.resolve(Constants.HEAD + "^{commit}");
+
+            if (headId == null)
+            {
+                throw new LvcUserActionException(LvcUserActionException.Reason.MISSING_HEAD,
+                        "LVC repository has no HEAD commit to merge into");
+            }
+
+            if (sourceId == null)
+            {
+                throw new IOException("Branch has no commit: " + normalizedSourceBranch);
+            }
+
+            return new MergeTips(targetBranch, normalizedSourceBranch,
+                    revWalk.parseCommit(headId), revWalk.parseCommit(sourceId));
+        }
+
+        private boolean matches(LvcMergeConflictReport report)
+        {
+            return this.targetBranch.equals(report.targetBranch()) &&
+                    this.current.getName().equals(report.currentCommitId()) &&
+                    this.source.getName().equals(report.sourceCommitId());
+        }
+    }
 }
