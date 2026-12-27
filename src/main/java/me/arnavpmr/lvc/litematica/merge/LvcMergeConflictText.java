@@ -21,8 +21,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
+import me.arnavpmr.lvc.core.git.LvcBranchMergeConflictResolution;
+import me.arnavpmr.lvc.core.git.LvcContainerNbt;
 import me.arnavpmr.lvc.core.git.LvcMergeBlockPayload;
 import me.arnavpmr.lvc.core.git.LvcMergeConflict;
+import me.arnavpmr.lvc.core.git.LvcMergeContainer;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
@@ -69,6 +72,8 @@ public final class LvcMergeConflictText
             case LvcMergeConflict.ManualOrigin ignored -> translate("origin");
             case LvcMergeConflict.Region region -> translate("region", region.name());
             case LvcMergeConflict.Block block -> LvcMergeSession.blockPos(block.position()).toShortString();
+            case LvcMergeConflict.Slot slot -> slot.slot() == LvcMergeContainer.OTHER_DATA ? translate("container_data") :
+                    translate("slot", slot.slot() + 1);
             case LvcMergeConflict.Entities entities -> translate("entities_near",
                     entities.chunk().x() * LvcChunk.DEFAULT_SIZE + ", " + entities.chunk().y() * LvcChunk.DEFAULT_SIZE + ", " +
                             entities.chunk().z() * LvcChunk.DEFAULT_SIZE);
@@ -87,6 +92,8 @@ public final class LvcMergeConflictText
             case LvcMergeConflict.Region region -> Sides.of(region.current(), region.base(), region.source(),
                     side -> List.of(translate("region_from", vector(side.min())), translate("region_size", vector(side.size()))));
             case LvcMergeConflict.Block block -> block(block);
+            case LvcMergeConflict.Slot slot -> new Sides(slot(slot, LvcBranchMergeConflictResolution.YOURS),
+                    slot(slot, LvcBranchMergeConflictResolution.BASE), slot(slot, LvcBranchMergeConflictResolution.INCOMING));
             case LvcMergeConflict.Entities entities -> new Sides(entities(entities.current(), entities.base()),
                     entities(entities.base(), entities.base()), entities(entities.source(), entities.base()));
         };
@@ -96,7 +103,10 @@ public final class LvcMergeConflictText
     @Nullable
     public static Inventories inventories(LvcMergeConflict conflict)
     {
-        if (!(conflict instanceof LvcMergeConflict.Block block) || Minecraft.getInstance().level == null)
+        LvcMergeConflict.Block block = conflict instanceof LvcMergeConflict.Slot slot ? slot.block() :
+                conflict instanceof LvcMergeConflict.Block whole ? whole : null;
+
+        if (block == null || Minecraft.getInstance().level == null)
         {
             return null;
         }
@@ -108,7 +118,7 @@ public final class LvcMergeConflictText
     }
 
     @Nullable
-    private static VerifierInventorySide inventory(BlockPos pos, @Nullable LvcMergeBlockPayload payload)
+    public static VerifierInventorySide inventory(BlockPos pos, @Nullable LvcMergeBlockPayload payload)
     {
         if (payload == null || payload.blockEntityNbt() == null)
         {
@@ -127,6 +137,49 @@ public final class LvcMergeConflictText
             LvcDiagnostics.warn("Merge conflict has an unreadable block entity pos={} error='{}'", pos, e.getMessage());
             return null;
         }
+    }
+
+    private static List<String> slot(LvcMergeConflict.Slot conflict, LvcBranchMergeConflictResolution side)
+    {
+        LvcMergeContainer container = conflict.block().container();
+        LvcContainerNbt.Contents contents = container.side(side);
+
+        try
+        {
+            if (conflict.slot() == LvcMergeContainer.OTHER_DATA)
+            {
+                List<String> lines = new ArrayList<>();
+
+                for (String key : container.conflictingData())
+                {
+                    byte[] value = contents.other().get(key);
+                    lines.add(key + ": " + (value == null ? translate("missing") : LvcCanonicalNbt.decodeUnnamed(value)));
+                }
+
+                return lines;
+            }
+
+            byte[] item = contents.slots().get(conflict.slot());
+            return item == null ? List.of(translate("empty_slot")) : item(LvcCanonicalNbt.decodeUnnamedCompound(item));
+        }
+        catch (IOException e)
+        {
+            LvcDiagnostics.warn("Merge conflict has an unreadable item pos={} slot={} error='{}'",
+                    conflict.block().position(), conflict.slot(), e.getMessage());
+            return List.of("?");
+        }
+    }
+
+    private static List<String> item(CompoundTag item)
+    {
+        String id = item.getStringOr("id", "?");
+        String name = BuiltInRegistries.ITEM.getOptional(Identifier.tryParse(id))
+                .map(type -> StringUtils.translate(type.getDescriptionId())).orElse(id);
+        List<String> lines = new ArrayList<>();
+        lines.add(name + " x" + item.getIntOr("count", 1));
+        CompoundTag components = item.getCompoundOrEmpty("components");
+        components.keySet().stream().sorted().forEach(key -> lines.add(key + ": " + components.get(key)));
+        return lines;
     }
 
     private static Sides block(LvcMergeConflict.Block conflict)

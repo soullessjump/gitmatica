@@ -4,6 +4,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import me.arnavpmr.lvc.litematica.gui.widgets.WidgetLvcBranchDropdown;
 
+import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
 import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.util.StringUtils;
@@ -73,10 +74,16 @@ class GuiLvcMergeBranchDialog extends GuiLvcPanelDialog
         int cancelWidth = Math.max(60, this.getStringWidth(cancelLabel) + 18);
         int y = this.dialogTop + this.dialogHeight - PADDING - BUTTON_HEIGHT;
         int mergeX = this.getDropdownAlignedButtonX();
-        int cancelX = mergeX + mergeWidth + BUTTON_GAP;
+        String compareLabel = StringUtils.translate("gitmatica.gui.button.lvc_merge.compare");
+        int compareWidth = Math.max(60, this.getStringWidth(compareLabel) + 18);
+        int compareX = mergeX + mergeWidth + BUTTON_GAP;
+        int cancelX = compareX + compareWidth + BUTTON_GAP;
 
         this.addButton(new ButtonGeneric(mergeX, y, mergeWidth, BUTTON_HEIGHT, mergeLabel),
                 (button, mouseButton) -> { this.mergeSelectedBranch(); return true; });
+        this.addButton(new ButtonGeneric(compareX, y, compareWidth, BUTTON_HEIGHT, compareLabel,
+                        "gitmatica.gui.button.lvc_merge.compare.hover"),
+                (button, mouseButton) -> { this.compareSelectedBranch(); return true; });
         this.addButton(new ButtonGeneric(cancelX, y, cancelWidth, BUTTON_HEIGHT, cancelLabel),
                 (button, mouseButton) -> { this.closeGui(true); return true; });
     }
@@ -95,4 +102,12 @@ class GuiLvcMergeBranchDialog extends GuiLvcPanelDialog
         }
     }
 
+    private void compareSelectedBranch()
+    {
+        if (this.selectedBranch != null)
+        {
+            GuiBase.openGui(new GuiLvcMergeConflicts(this.controller.gui, this.controller.gui.repositoryDirectory,
+                    this.selectedBranch, null, () -> {}));
+        }
+    }
 }

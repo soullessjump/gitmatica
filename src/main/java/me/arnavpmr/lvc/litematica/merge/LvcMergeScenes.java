@@ -142,8 +142,10 @@ public record LvcMergeScenes(LvcPreviewScene yours, LvcPreviewScene base, LvcPre
             LvcMergeBlockSides.Outcome outcome = block.outcome();
             LvcBranchMergeConflictResolution choice = outcome != LvcMergeBlockSides.Outcome.CONFLICT ? null :
                     this.choices.get(new LvcMergeConflict.Key(LvcMergeConflictException.Reason.BLOCK_PAYLOAD, siteId, null, position, null));
+            // A container merged by slot is the same block on all sides; only its items differ.
             return hideOpen && outcome == LvcMergeBlockSides.Outcome.CONFLICT && choice == null ? null :
-                    state(block.merged(outcome, choice));
+                    state(block.merged(outcome, choice == LvcBranchMergeConflictResolution.SLOTS ?
+                            LvcBranchMergeConflictResolution.YOURS : choice));
         }
 
         private LvcMergeBlockSides block(String siteId, BlockPos pos)

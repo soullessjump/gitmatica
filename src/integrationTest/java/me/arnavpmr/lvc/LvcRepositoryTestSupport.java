@@ -29,6 +29,7 @@ final class LvcRepositoryTestSupport
             case BASE -> "minecraft:stone";
             case INCOMING -> "minecraft:gold_block";
             case YOURS -> "minecraft:dirt";
+            case SLOTS -> throw new IllegalArgumentException("A container merged by slot takes no single side");
         };
     }
 

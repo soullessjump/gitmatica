@@ -50,18 +50,21 @@ public final class LvcCanonicalNbt
 
     public static CompoundTag decodeUnnamedCompound(byte[] bytes) throws IOException
     {
+        if (decodeUnnamed(bytes) instanceof CompoundTag compoundTag)
+        {
+            return compoundTag;
+        }
+
+        throw new IOException("LVC canonical NBT payload is not a compound tag");
+    }
+
+    public static Tag decodeUnnamed(byte[] bytes) throws IOException
+    {
         Objects.requireNonNull(bytes, "bytes");
 
         try (DataInputStream input = new DataInputStream(new ByteArrayInputStream(bytes)))
         {
-            Tag tag = NbtIo.readAnyTag(input, NbtAccounter.unlimitedHeap());
-
-            if (tag instanceof CompoundTag compoundTag)
-            {
-                return compoundTag;
-            }
-
-            throw new IOException("LVC canonical NBT payload is not a compound tag");
+            return NbtIo.readAnyTag(input, NbtAccounter.unlimitedHeap());
         }
     }
 

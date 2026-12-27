@@ -10,6 +10,7 @@ import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.storage.LvcChunkCodec;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 import me.arnavpmr.lvc.mc.nbt.LvcCanonicalNbt;
+import me.arnavpmr.lvc.mc.nbt.LvcMinecraftContainerNbt;
 import me.arnavpmr.lvc.mc.nbt.LvcMinecraftEntityPositionReader;
 import me.arnavpmr.lvc.mc.nbt.LvcMinecraftTrackedInventoryReader;
 import net.minecraft.nbt.CompoundTag;
@@ -67,8 +68,9 @@ final class LvcCoreNbtInterfaceIntegrationTest
     private static void mergeNbtReadersRequireBothReaders()
     {
         for (Runnable create : List.<Runnable>of(
-                () -> new LvcMergeNbtReaders(null, LvcMinecraftTrackedInventoryReader.INSTANCE),
-                () -> new LvcMergeNbtReaders(LvcMinecraftEntityPositionReader.INSTANCE, null)))
+                () -> new LvcMergeNbtReaders(null, LvcMinecraftTrackedInventoryReader.INSTANCE, LvcMinecraftContainerNbt.INSTANCE),
+                () -> new LvcMergeNbtReaders(LvcMinecraftEntityPositionReader.INSTANCE, null, LvcMinecraftContainerNbt.INSTANCE),
+                () -> new LvcMergeNbtReaders(LvcMinecraftEntityPositionReader.INSTANCE, LvcMinecraftTrackedInventoryReader.INSTANCE, null)))
         {
             try
             {

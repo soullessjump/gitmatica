@@ -47,6 +47,23 @@ public final class LvcBranchMergeOps
             Map<LvcMergeConflict.Key, LvcBranchMergeConflictResolution> choices,
             LvcMergeNbtReaders nbtReaders) throws IOException
     {
+        return listConflicts(repositoryDirectory, sourceBranch, choices, nbtReaders, false);
+    }
+
+    /** Like {@link #findConflicts}, but also lists the changes when the branches need no three-way merge. */
+    public static LvcMergeConflictReport compare(
+            Path repositoryDirectory, String sourceBranch,
+            Map<LvcMergeConflict.Key, LvcBranchMergeConflictResolution> choices,
+            LvcMergeNbtReaders nbtReaders) throws IOException
+    {
+        return listConflicts(repositoryDirectory, sourceBranch, choices, nbtReaders, true);
+    }
+
+    private static LvcMergeConflictReport listConflicts(
+            Path repositoryDirectory, String sourceBranch,
+            Map<LvcMergeConflict.Key, LvcBranchMergeConflictResolution> choices,
+            LvcMergeNbtReaders nbtReaders, boolean always) throws IOException
+    {
         Objects.requireNonNull(nbtReaders, "nbtReaders");
         Objects.requireNonNull(repositoryDirectory, "repositoryDirectory");
 
@@ -58,7 +75,7 @@ public final class LvcBranchMergeOps
             LvcMergeDecisions decisions = LvcMergeDecisions.each(choices).collectingAutomatic();
             RevCommit base = null;
 
-            if (!revWalk.isMergedInto(tips.source(), tips.current()) &&
+            if (always || !revWalk.isMergedInto(tips.source(), tips.current()) &&
                     !revWalk.isMergedInto(tips.current(), tips.source()))
             {
                 base = requireMergeBase(repository, tips);
@@ -69,7 +86,7 @@ public final class LvcBranchMergeOps
                     tips.targetBranch(), tips.sourceBranch(), base == null ? null : base.getName(),
                     tips.current().getName(), tips.source().getName(),
                     decisions.conflicts(), decisions.unresolved(),
-                    decisions.automatic(), decisions.regions());
+                    decisions.automatic(), decisions.automaticEntities(), decisions.regions());
             LvcDiagnostics.debug("LvcBranchMergeOps: listed conflicts repo='{}' target='{}' source='{}' conflicts={} unresolved={} complete={}",
                     repositoryDirectory, tips.targetBranch(), tips.sourceBranch(),
                     report.conflicts().size(), report.unresolved().size(), report.complete());

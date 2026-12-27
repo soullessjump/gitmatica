@@ -167,10 +167,10 @@ public class VerifierInventoryOverlay
                 new Column(foundLabelKey, found, preview, true)), mouseX, mouseY);
     }
 
-    /** Compares a container on the three sides of a merge; the colors show what each branch changed from the base. */
+    /** Compares a container on the sides of a merge, and its result if there is one; the colors show changes from the base. */
     public static void renderMergeTooltip(GuiContext ctx, BlockPos pos, @Nullable VerifierInventorySide yours,
                                           @Nullable VerifierInventorySide base, @Nullable VerifierInventorySide incoming,
-                                          int mouseX, int mouseY)
+                                          @Nullable VerifierInventorySide merged, int mouseX, int mouseY)
     {
         List<Column> columns = new ArrayList<>();
         columns.add(new Column("gitmatica.gui.button.lvc_project.merge_accept_yours", yours,
@@ -180,19 +180,12 @@ public class VerifierInventoryOverlay
         columns.add(new Column("gitmatica.gui.button.lvc_project.merge_accept_incoming", incoming,
                 new VerifierInventoryPreview(pos, base, incoming), true));
 
-        // Items the base had are drawn faded where a branch removed them, so the base may be left out.
-        if (columnsWidth(columns) > GuiUtils.getCurrentScreenWidth())
+        if (merged != null)
         {
-            columns.remove(1);
+            columns.add(new Column("gitmatica.gui.label.lvc_merge.result", merged, new VerifierInventoryPreview(pos, base, merged), true));
         }
 
         renderColumns(ctx, columns, mouseX, mouseY);
-    }
-
-    private static int columnsWidth(List<Column> columns)
-    {
-        SideMetrics fallback = fallbackMetrics(columns);
-        return columns.stream().mapToInt(column -> column.metrics(fallback).width()).sum() + COLUMN_GAP * (columns.size() - 1) + 20;
     }
 
     private static SideMetrics fallbackMetrics(List<Column> columns)
@@ -204,26 +197,31 @@ public class VerifierInventoryOverlay
     {
         SideMetrics fallback = fallbackMetrics(columns);
         int labelHeight = 14;
-        int totalWidth = columnsWidth(columns);
-        int totalHeight = columns.stream().mapToInt(column -> column.metrics(fallback).height()).max().orElse(0) + labelHeight + 12;
+        int columnWidth = columns.stream().mapToInt(column -> column.metrics(fallback).width()).max().orElse(0) + COLUMN_GAP;
+        int lineHeight = columns.stream().mapToInt(column -> column.metrics(fallback).height()).max().orElse(0) + labelHeight + 6;
         int screenWidth = GuiUtils.getCurrentScreenWidth();
         int screenHeight = GuiUtils.getCurrentScreenHeight();
+        int perLine = Math.clamp((screenWidth - 16) / columnWidth, 1, columns.size());
+        int lines = (columns.size() + perLine - 1) / perLine;
+        int totalWidth = columnWidth * perLine + 12;
+        int totalHeight = lineHeight * lines + 6;
         int x = Math.max(2, (screenWidth - totalWidth) / 2);
         int y = Math.max(2, screenHeight / 2 - totalHeight);
 
         RenderUtils.renderBackgroundMask(ctx, x + 1, y + 1, totalWidth - 1, totalHeight - 1);
         fi.dy.masa.malilib.render.RenderUtils.drawOutlinedBox(ctx, x, y, totalWidth, totalHeight, 0xFF000000, GuiBase.COLOR_HORIZONTAL_BAR);
 
-        int columnX = x + 8;
         delayRenderingHoveredStack = true;
 
-        for (Column column : columns)
+        for (int i = 0; i < columns.size(); i++)
         {
-            SideMetrics metrics = column.metrics(fallback);
+            Column column = columns.get(i);
+            int columnX = x + 8 + i % perLine * columnWidth;
+            int lineY = y + i / perLine * lineHeight;
             ctx.drawString(ctx.fontRenderer(), GuiBase.TXT_WHITE + GuiBase.TXT_BOLD + StringUtils.translate(column.labelKey()) + GuiBase.TXT_RST,
-                    columnX, y + 5, 0xFFFFFFFF, false);
-            renderSide(ctx, column.preview(), column.side(), metrics, column.colorSlots(), columnX, y + labelHeight + 6, mouseX, mouseY);
-            columnX += metrics.width() + COLUMN_GAP;
+                    columnX, lineY + 5, 0xFFFFFFFF, false);
+            renderSide(ctx, column.preview(), column.side(), column.metrics(fallback), column.colorSlots(),
+                    columnX, lineY + labelHeight + 6, mouseX, mouseY);
         }
 
         delayRenderingHoveredStack = false;

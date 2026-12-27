@@ -2,6 +2,7 @@ package me.arnavpmr.lvc.core.git;
 
 import java.util.Arrays;
 import java.util.Objects;
+import java.util.function.BiPredicate;
 import javax.annotation.Nullable;
 import me.arnavpmr.lvc.core.storage.LvcChunkCodec;
 
@@ -14,22 +15,27 @@ public record LvcMergeBlockSides(@Nullable LvcMergeBlockPayload base, @Nullable 
         SAME,
         ONLY_YOURS_CHANGED,
         ONLY_INCOMING_CHANGED,
-        CONFLICT
+        CONFLICT;
+
+        static <T> Outcome of(@Nullable T base, @Nullable T current, @Nullable T source, BiPredicate<T, T> same)
+        {
+            if (same.test(current, source))
+            {
+                return SAME;
+            }
+
+            if (same.test(current, base))
+            {
+                return ONLY_INCOMING_CHANGED;
+            }
+
+            return same.test(source, base) ? ONLY_YOURS_CHANGED : CONFLICT;
+        }
     }
 
     public Outcome outcome()
     {
-        if (trackedPayloadEquals(this.current, this.source))
-        {
-            return Outcome.SAME;
-        }
-
-        if (trackedPayloadEquals(this.current, this.base))
-        {
-            return Outcome.ONLY_INCOMING_CHANGED;
-        }
-
-        return trackedPayloadEquals(this.source, this.base) ? Outcome.ONLY_YOURS_CHANGED : Outcome.CONFLICT;
+        return Outcome.of(this.base, this.current, this.source, LvcMergeBlockSides::trackedPayloadEquals);
     }
 
     /** What the merge puts here; an undecided conflict stays at its base. */

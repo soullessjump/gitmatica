@@ -1,14 +1,20 @@
 package me.arnavpmr.lvc.litematica.gui.widgets;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.client.input.MouseButtonEvent;
 import me.arnavpmr.lvc.core.git.LvcBranchMergeConflictResolution;
+import me.arnavpmr.lvc.core.LvcDiagnostics;
+import me.arnavpmr.lvc.core.git.LvcMergeAutoChange;
+import me.arnavpmr.lvc.core.git.LvcMergeAutoEntities;
 import me.arnavpmr.lvc.core.git.LvcMergeConflict;
 import me.arnavpmr.lvc.litematica.gui.GitmaticaIcons;
 import me.arnavpmr.lvc.litematica.gui.LvcGuiText;
 import me.arnavpmr.lvc.litematica.integration.verifier.VerifierInventoryOverlay;
+import me.arnavpmr.lvc.litematica.integration.verifier.VerifierInventorySide;
 import me.arnavpmr.lvc.litematica.merge.LvcMergeConflictText;
 import me.arnavpmr.lvc.litematica.merge.LvcMergeRow;
 import me.arnavpmr.lvc.litematica.merge.LvcMergeSession;
@@ -32,6 +38,7 @@ public class WidgetLvcMergeRow extends WidgetListEntryBase<LvcMergeRow>
     private final String label;
     private boolean inventoriesRead;
     @Nullable private LvcMergeConflictText.Inventories inventories;
+    @Nullable private VerifierInventorySide merged;
 
     public WidgetLvcMergeRow(int x, int y, int width, int height, boolean isOdd, LvcMergeRow entry, int listIndex,
                              LvcMergeSession session, Runnable toggle)
@@ -51,6 +58,7 @@ public class WidgetLvcMergeRow extends WidgetListEntryBase<LvcMergeRow>
             case YOURS -> 0xFF60B0FF;
             case BASE -> 0xFFC0C0C0;
             case INCOMING -> 0xFF60E060;
+            case SLOTS -> 0xFFFFD060;
         };
     }
 
@@ -66,10 +74,11 @@ public class WidgetLvcMergeRow extends WidgetListEntryBase<LvcMergeRow>
             case STRUCTURE -> StringUtils.translate("gitmatica.gui.label.lvc_merge.section_structure");
             case BLOCKS -> StringUtils.translate("gitmatica.gui.label.lvc_merge.section_blocks", row.conflicts().size());
             case ENTITIES -> StringUtils.translate("gitmatica.gui.label.lvc_merge.section_entities");
-            case AUTOMATIC -> StringUtils.translate("gitmatica.gui.label.lvc_merge.section_automatic", row.automatic().size());
+            case AUTOMATIC -> StringUtils.translate("gitmatica.gui.label.lvc_merge.section_automatic", row.automatic().size() + row.automaticEntities().size());
             case GROUP -> StringUtils.translate("gitmatica.gui.label.lvc_merge.group", row.number(), row.conflicts().size());
             case AUTOMATIC_GROUP -> StringUtils.translate("gitmatica.gui.label.lvc_merge.group", row.number(), row.automatic().size());
-            case CONFLICT, GROUP_CONFLICT -> LvcMergeConflictText.title(row.conflicts().getFirst());
+            case AUTOMATIC_ENTITIES -> LvcMergeConflictText.title(row.automaticEntities().getFirst().sides());
+            case CONFLICT, GROUP_CONFLICT, CONTAINER, SLOT -> LvcMergeConflictText.title(row.conflicts().getFirst());
         };
     }
 
@@ -123,11 +132,12 @@ public class WidgetLvcMergeRow extends WidgetListEntryBase<LvcMergeRow>
             textX += ARROW_SPACE;
         }
 
-        LvcBranchMergeConflictResolution side = this.side();
+        boolean open = this.session.openConflicts(this.entry.conflicts()) > 0;
+        LvcBranchMergeConflictResolution side = open ? null : this.side();
         String status = side != null ? sideName(side) : this.openText();
         int statusX = this.x + this.width - this.getStringWidth(status) - 4;
         this.drawString(ctx, textX, textY, 0xFFFFFFFF, LvcGuiText.ellipsizeToWidth(this.label, statusX - textX - 4, this::getStringWidth));
-        this.drawString(ctx, statusX, textY, side == null && this.session.openConflicts(this.entry.conflicts()) == 0 ? MIXED_COLOR : sideColor(side), status);
+        this.drawString(ctx, statusX, textY, side == null && !open ? MIXED_COLOR : sideColor(side), status);
         super.render(ctx, selected);
     }
 
@@ -139,8 +149,10 @@ public class WidgetLvcMergeRow extends WidgetListEntryBase<LvcMergeRow>
             return this.session.commonChoice(this.entry.conflicts());
         }
 
-        LvcBranchMergeConflictResolution first = this.entry.automatic().getFirst().from();
-        return this.entry.automatic().stream().allMatch(change -> change.from() == first) ? first : null;
+        List<LvcBranchMergeConflictResolution> sides = Stream.concat(
+                this.entry.automatic().stream().map(LvcMergeAutoChange::from),
+                this.entry.automaticEntities().stream().map(LvcMergeAutoEntities::from)).distinct().toList();
+        return sides.size() == 1 ? sides.getFirst() : null;
     }
 
     private String openText()
@@ -154,7 +166,8 @@ public class WidgetLvcMergeRow extends WidgetListEntryBase<LvcMergeRow>
     /** MaLiLib does not tell list rows that they are hovered, so the screen calls this last. */
     public void renderInventories(GuiContext ctx)
     {
-        if (!this.isMouseOver(ctx.mouseX(), ctx.mouseY()) || this.entry.conflicts().size() != 1 || this.entry.type().expandable())
+        if (!this.isMouseOver(ctx.mouseX(), ctx.mouseY()) || this.entry.conflicts().size() != 1 ||
+                this.entry.type().depth() < LvcMergeRow.Type.GROUP_CONFLICT.depth())
         {
             return;
         }
@@ -168,7 +181,29 @@ public class WidgetLvcMergeRow extends WidgetListEntryBase<LvcMergeRow>
         if (this.inventories != null)
         {
             VerifierInventoryOverlay.renderMergeTooltip(ctx, this.inventories.pos(), this.inventories.yours(),
-                    this.inventories.base(), this.inventories.incoming(), ctx.mouseX(), ctx.mouseY());
+                    this.inventories.base(), this.inventories.incoming(), this.mergedInventory(), ctx.mouseX(), ctx.mouseY());
         }
+    }
+
+    // Choosing a side makes the rows anew, so what is shown here never gets old.
+    @Nullable
+    private VerifierInventorySide mergedInventory()
+    {
+        LvcMergeConflict conflict = this.entry.conflicts().getFirst();
+        LvcMergeConflict.Block block = conflict instanceof LvcMergeConflict.Slot slot ? slot.block() : (LvcMergeConflict.Block) conflict;
+
+        if (this.merged == null && this.session.choice(block) == LvcBranchMergeConflictResolution.SLOTS)
+        {
+            try
+            {
+                this.merged = LvcMergeConflictText.inventory(this.inventories.pos(), this.session.mergedContainer(block));
+            }
+            catch (IOException e)
+            {
+                LvcDiagnostics.warn("Merged container cannot be shown pos={} error='{}'", block.position(), e.getMessage());
+            }
+        }
+
+        return this.merged;
     }
 }

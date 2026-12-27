@@ -16,6 +16,7 @@ final class LvcMergeDecisions
     private final Map<LvcMergeConflict.Key, LvcMergeConflict> conflicts = new LinkedHashMap<>();
     private final Map<LvcMergeConflict.Key, LvcMergeConflict> unresolved = new LinkedHashMap<>();
     private final Map<String, List<LvcManifest.Region>> regions = new HashMap<>();
+    private final List<LvcMergeAutoEntities> automaticEntities = new ArrayList<>();
     @Nullable private List<LvcMergeAutoChange> automatic;
 
     private LvcMergeDecisions(Function<LvcMergeConflict, LvcBranchMergeConflictResolution> choices)
@@ -38,6 +39,14 @@ final class LvcMergeDecisions
         }
     }
 
+    void noteAutomatic(LvcMergeConflict.Entities sides, LvcBranchMergeConflictResolution from)
+    {
+        if (this.automatic != null)
+        {
+            this.automaticEntities.add(new LvcMergeAutoEntities(sides, from));
+        }
+    }
+
     void noteRegions(String siteId, List<LvcManifest.Region> regions)
     {
         this.regions.put(siteId, List.copyOf(regions));
@@ -46,6 +55,11 @@ final class LvcMergeDecisions
     List<LvcMergeAutoChange> automatic()
     {
         return this.automatic == null ? List.of() : List.copyOf(this.automatic);
+    }
+
+    List<LvcMergeAutoEntities> automaticEntities()
+    {
+        return List.copyOf(this.automaticEntities);
     }
 
     Map<String, List<LvcManifest.Region>> regions()
@@ -70,6 +84,12 @@ final class LvcMergeDecisions
         LvcMergeConflict.Key key = conflict.key();
         LvcBranchMergeConflictResolution resolution = this.choices.apply(conflict);
         this.conflicts.putIfAbsent(key, conflict);
+
+        if (resolution == LvcBranchMergeConflictResolution.SLOTS &&
+                !(conflict instanceof LvcMergeConflict.Block block && block.container() != null))
+        {
+            resolution = null;
+        }
 
         if (resolution == null)
         {
@@ -98,6 +118,7 @@ final class LvcMergeDecisions
             case BASE -> base;
             case INCOMING -> source;
             case YOURS -> current;
+            case SLOTS -> throw new IllegalArgumentException("A container merged by slot takes no single side");
         };
     }
 }

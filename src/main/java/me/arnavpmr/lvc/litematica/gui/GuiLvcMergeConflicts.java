@@ -12,9 +12,11 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Util;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.core.git.LvcBranchMergeConflictResolution;
 import me.arnavpmr.lvc.core.git.LvcMergeConflict;
+import me.arnavpmr.lvc.core.git.LvcMergeConflictException;
 import me.arnavpmr.lvc.core.git.LvcMergeConflictReport;
 import me.arnavpmr.lvc.core.git.LvcMergeSides;
 import me.arnavpmr.lvc.litematica.gui.widgets.WidgetListLvcMergeRows;
@@ -33,7 +35,10 @@ import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.malilib.util.input.ScanCodes;
 
-/** Lists the conflicts of a merge and lets the player pick a side for each; nothing is written until Merge. */
+/**
+ * Lists the conflicts of a merge and lets the player pick a side for each; nothing is written until Merge. Without a
+ * merge action it only compares the branches.
+ */
 public class GuiLvcMergeConflicts extends GuiListBase<LvcMergeRow, WidgetLvcMergeRow, WidgetListLvcMergeRows>
         implements ISelectionListener<LvcMergeRow>
 {
@@ -49,7 +54,7 @@ public class GuiLvcMergeConflicts extends GuiListBase<LvcMergeRow, WidgetLvcMerg
 
     private final Path repositoryDirectory;
     private final String sourceBranch;
-    private final MergeAction mergeAction;
+    @Nullable private final MergeAction mergeAction;
     private final Runnable cancelAction;
     private final LvcMergeSession session;
     private final WidgetLvcMergeViews views;
@@ -60,16 +65,18 @@ public class GuiLvcMergeConflicts extends GuiListBase<LvcMergeRow, WidgetLvcMerg
     @Nullable private CompletableFuture<List<BlockPos>> splitCheck;
     @Nullable private ButtonGeneric previousButton;
     @Nullable private ButtonGeneric nextButton;
+    @Nullable private ButtonGeneric slotsButton;
     @Nullable private ButtonGeneric mergeButton;
     private boolean handled;
 
-    public GuiLvcMergeConflicts(@Nullable Screen parent, Path repositoryDirectory, String sourceBranch, MergeAction mergeAction,
-                                Runnable cancelAction)
+    public GuiLvcMergeConflicts(@Nullable Screen parent, Path repositoryDirectory, String sourceBranch,
+                                @Nullable MergeAction mergeAction, Runnable cancelAction)
     {
         super(MARGIN, TOP);
         this.setParent(parent);
         this.useTitleHierarchy = false;
-        this.title = StringUtils.translate("gitmatica.gui.title.lvc_merge", sourceBranch);
+        this.title = StringUtils.translate(mergeAction == null ?
+                "gitmatica.gui.title.lvc_merge.compare" : "gitmatica.gui.title.lvc_merge", sourceBranch);
         this.repositoryDirectory = repositoryDirectory;
         this.sourceBranch = sourceBranch;
         this.mergeAction = mergeAction;
@@ -126,7 +133,14 @@ public class GuiLvcMergeConflicts extends GuiListBase<LvcMergeRow, WidgetLvcMerg
         int y = this.getScreenHeight() - BUTTON_HEIGHT - 4;
         this.previousButton = this.addNavigationButton(viewsX, y, "<", -1);
         this.nextButton = this.addNavigationButton(viewsX + 20 + NAVIGATION_WIDTH, y, ">", 1);
-        String cancel = StringUtils.translate("malilib.gui.button.cancel");
+        String slots = StringUtils.translate("gitmatica.gui.button.lvc_merge.slots");
+        this.slotsButton = this.addButton(new ButtonGeneric(this.nextButton.getX() + 24, y, this.getStringWidth(slots) + 16, BUTTON_HEIGHT, slots,
+                "gitmatica.gui.button.lvc_merge.slots.hover"), (ignored, ignoredMouseButton) ->
+        {
+            this.choose(LvcBranchMergeConflictResolution.SLOTS);
+            return true;
+        });
+        String cancel = StringUtils.translate(this.mergeAction == null ? "gitmatica.gui.button.lvc_merge.close" : "malilib.gui.button.cancel");
         String merge = StringUtils.translate("gitmatica.gui.button.lvc_merge.merge");
         int cancelWidth = this.getStringWidth(cancel) + 20;
         int mergeWidth = this.getStringWidth(merge) + 20;
@@ -136,12 +150,17 @@ public class GuiLvcMergeConflicts extends GuiListBase<LvcMergeRow, WidgetLvcMerg
             this.closeGui(true);
             return true;
         });
-        this.mergeButton = this.addButton(new ButtonGeneric(x - mergeWidth - 4, y, mergeWidth, BUTTON_HEIGHT, merge),
-                (ignored, ignoredMouseButton) ->
-                {
-                    this.merge();
-                    return true;
-                });
+
+        if (this.mergeAction != null)
+        {
+            this.mergeButton = this.addButton(new ButtonGeneric(x - mergeWidth - 4, y, mergeWidth, BUTTON_HEIGHT, merge),
+                    (ignored, ignoredMouseButton) ->
+                    {
+                        this.merge();
+                        return true;
+                    });
+        }
+
         this.restoreSelection();
         this.updateButtons();
     }
@@ -198,6 +217,7 @@ public class GuiLvcMergeConflicts extends GuiListBase<LvcMergeRow, WidgetLvcMerg
         }
 
         this.session.choose(this.selected.conflicts(), side);
+        this.getListWidget().refreshEntries();
         this.views.refresh(this.lookup());
         this.checkSplitStructures();
 
@@ -221,7 +241,9 @@ public class GuiLvcMergeConflicts extends GuiListBase<LvcMergeRow, WidgetLvcMerg
         {
             try
             {
-                return new Listing(LvcMinecraftBranchMerge.findConflicts(this.repositoryDirectory, this.sourceBranch, choices), choices);
+                return new Listing(this.mergeAction == null ?
+                        LvcMinecraftBranchMerge.compare(this.repositoryDirectory, this.sourceBranch, choices) :
+                        LvcMinecraftBranchMerge.findConflicts(this.repositoryDirectory, this.sourceBranch, choices), choices);
             }
             catch (IOException e)
             {
@@ -264,7 +286,7 @@ public class GuiLvcMergeConflicts extends GuiListBase<LvcMergeRow, WidgetLvcMerg
         {
             this.listing = null;
             LvcDiagnostics.error("listing merge conflicts failed repo='{}'", this.repositoryDirectory, e);
-            this.giveUpListing();
+            this.giveUpListing(e);
             return;
         }
 
@@ -272,7 +294,7 @@ public class GuiLvcMergeConflicts extends GuiListBase<LvcMergeRow, WidgetLvcMerg
 
         if (finished.report().baseCommitId() == null)
         {
-            this.giveUpListing();
+            this.giveUpListing(null);
             return;
         }
 
@@ -289,7 +311,11 @@ public class GuiLvcMergeConflicts extends GuiListBase<LvcMergeRow, WidgetLvcMerg
         if (this.selected == null || !rows.contains(this.selected))
         {
             this.selected = rows.stream()
-                    .filter(row -> row.type() == LvcMergeRow.Type.GROUP || row.type() == LvcMergeRow.Type.CONFLICT)
+                    .filter(row -> switch (row.type())
+                    {
+                        case GROUP, CONFLICT, AUTOMATIC_GROUP, AUTOMATIC_ENTITIES -> true;
+                        default -> false;
+                    })
                     .findFirst().orElse(null);
         }
 
@@ -297,9 +323,12 @@ public class GuiLvcMergeConflicts extends GuiListBase<LvcMergeRow, WidgetLvcMerg
         this.checkSplitStructures();
     }
 
-    private void giveUpListing()
+    private void giveUpListing(@Nullable RuntimeException error)
     {
-        LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_merge.listing_failed");
+        boolean unrelated = error != null && ExceptionUtils.getRootCause(error) instanceof LvcMergeConflictException conflict &&
+                conflict.reason() == LvcMergeConflictException.Reason.NO_MERGE_BASE;
+        LvcGuiMessages.show(MessageType.ERROR, unrelated ?
+                "gitmatica.error.lvc_merge.no_common_version" : "gitmatica.error.lvc_merge.listing_failed");
         this.mc.schedule(() -> this.closeGui(true));
     }
 
@@ -314,10 +343,15 @@ public class GuiLvcMergeConflicts extends GuiListBase<LvcMergeRow, WidgetLvcMerg
             button.setEnabled(!conflicts.isEmpty());
         });
 
-        if (this.mergeButton != null)
+        if (this.slotsButton != null)
         {
+            this.slotsButton.setEnabled(conflicts.stream().anyMatch(LvcMergeSession::canMergeBySlot));
             this.previousButton.setEnabled(this.views.placeCount() > 1);
             this.nextButton.setEnabled(this.views.placeCount() > 1);
+        }
+
+        if (this.mergeButton != null)
+        {
             this.mergeButton.setEnabled(this.listing == null && this.session.canMerge());
         }
     }
@@ -387,9 +421,21 @@ public class GuiLvcMergeConflicts extends GuiListBase<LvcMergeRow, WidgetLvcMerg
             return StringUtils.translate("gitmatica.gui.label.lvc_merge.listing");
         }
 
+        if (this.session.visibleRows().isEmpty())
+        {
+            return StringUtils.translate("gitmatica.gui.label.lvc_merge.same");
+        }
+
         int open = this.session.openConflicts(report.conflicts());
+        int total = this.session.choiceCount(report.conflicts());
+
+        if (this.mergeAction == null && total == 0)
+        {
+            return StringUtils.translate("gitmatica.gui.label.lvc_merge.no_conflicts");
+        }
+
         String key = report.complete() ? "chosen" : "chosen_incomplete";
-        return StringUtils.translate("gitmatica.gui.label.lvc_merge." + key, report.conflicts().size() - open, report.conflicts().size());
+        return StringUtils.translate("gitmatica.gui.label.lvc_merge." + key, total - open, total);
     }
 
     private record Listing(LvcMergeConflictReport report, Map<LvcMergeConflict.Key, LvcBranchMergeConflictResolution> choices)

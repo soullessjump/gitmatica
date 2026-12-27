@@ -244,7 +244,7 @@ final class LvcRegionMergeEngine
     }
 
     @Nullable
-    private LvcMergeBlockPayload choosePayload(ChunkSides chunk, int maskIndex)
+    private LvcMergeBlockPayload choosePayload(ChunkSides chunk, int maskIndex) throws IOException
     {
         LvcMergeBlockSides sides = new LvcMergeBlockSides(chunk.base().payloads().get(maskIndex),
                 chunk.current().payloads().get(maskIndex), chunk.source().payloads().get(maskIndex));
@@ -266,8 +266,16 @@ final class LvcRegionMergeEngine
             return sides.merged(outcome, null);
         }
 
-        return sides.merged(outcome, this.decisions.choose(new LvcMergeConflict.Block(
-                this.mergedSite.id(), position, sides.base(), sides.current(), sides.source())));
+        LvcMergeConflict.Block conflict = new LvcMergeConflict.Block(this.mergedSite.id(), position,
+                sides.base(), sides.current(), sides.source(), LvcMergeContainer.of(sides, this.nbtReaders.containers()));
+        LvcBranchMergeConflictResolution resolution = this.decisions.choose(conflict);
+
+        if (resolution == LvcBranchMergeConflictResolution.SLOTS)
+        {
+            return conflict.container().merge(slot -> this.decisions.choose(new LvcMergeConflict.Slot(conflict, slot)));
+        }
+
+        return sides.merged(outcome, resolution);
     }
 
     private static LvcMergeBlockPayload materialize(@Nullable LvcMergeBlockPayload payload)
@@ -285,23 +293,31 @@ final class LvcRegionMergeEngine
         List<LvcChunk.EntityRecord> source = entitiesWithinRegions(
                 chunk.source().entities(), regions, this.nbtReaders);
 
-        if (entityPayloadEquals(current, source))
+        LvcMergeConflict.Entities sides = new LvcMergeConflict.Entities(
+                this.mergedSite.id(), chunk.coordinate(), base, current, source);
+
+        switch (LvcMergeBlockSides.Outcome.of(base, current, source, LvcRegionMergeEngine::entityPayloadEquals))
         {
-            return current;
+            case SAME ->
+            {
+                return current;
+            }
+            case ONLY_YOURS_CHANGED ->
+            {
+                this.decisions.noteAutomatic(sides, LvcBranchMergeConflictResolution.YOURS);
+                return current;
+            }
+            case ONLY_INCOMING_CHANGED ->
+            {
+                this.decisions.noteAutomatic(sides, LvcBranchMergeConflictResolution.INCOMING);
+                return source;
+            }
+            default ->
+            {
+            }
         }
 
-        if (entityPayloadEquals(current, base))
-        {
-            return source;
-        }
-
-        if (entityPayloadEquals(source, base))
-        {
-            return current;
-        }
-
-        LvcBranchMergeConflictResolution resolution = this.decisions.choose(new LvcMergeConflict.Entities(
-                this.mergedSite.id(), chunk.coordinate(), base, current, source));
+        LvcBranchMergeConflictResolution resolution = this.decisions.choose(sides);
         return resolution == null ? current : LvcMergeDecisions.pick(resolution, base, current, source);
     }
 

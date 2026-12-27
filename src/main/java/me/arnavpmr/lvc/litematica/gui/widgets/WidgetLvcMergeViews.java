@@ -90,8 +90,9 @@ public class WidgetLvcMergeViews extends WidgetBase
         boolean sameRow = row != null && row.equals(this.row);
         this.row = row;
         this.lookup = lookup;
-        this.text = row != null && row.conflicts().size() == 1 ? LvcMergeConflictText.sides(row.conflicts().getFirst()) : null;
-        this.container = this.text != null && LvcMergeConflictText.inventories(row.conflicts().getFirst()) != null;
+        this.text = row == null ? null : row.conflicts().size() == 1 ? LvcMergeConflictText.sides(row.conflicts().getFirst()) :
+                row.type() == LvcMergeRow.Type.AUTOMATIC_ENTITIES ? LvcMergeConflictText.sides(row.automaticEntities().getFirst().sides()) : null;
+        this.container = row != null && row.conflicts().size() == 1 && LvcMergeConflictText.inventories(row.conflicts().getFirst()) != null;
         this.conflicts = new TreeMap<>();
         this.automaticColors = new TreeMap<>();
 

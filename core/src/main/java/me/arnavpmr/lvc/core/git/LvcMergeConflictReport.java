@@ -14,6 +14,7 @@ public record LvcMergeConflictReport(String targetBranch, String sourceBranch, @
                                      String currentCommitId, String sourceCommitId,
                                      List<LvcMergeConflict> conflicts, List<LvcMergeConflict> unresolved,
                                      List<LvcMergeAutoChange> automatic,
+                                     List<LvcMergeAutoEntities> automaticEntities,
                                      Map<String, List<LvcManifest.Region>> mergedRegions)
 {
     public LvcMergeConflictReport
@@ -21,6 +22,7 @@ public record LvcMergeConflictReport(String targetBranch, String sourceBranch, @
         conflicts = List.copyOf(conflicts);
         unresolved = List.copyOf(unresolved);
         automatic = List.copyOf(automatic);
+        automaticEntities = List.copyOf(automaticEntities);
         mergedRegions = Map.copyOf(mergedRegions);
     }
 

@@ -19,6 +19,7 @@ public class LvcMergeConflictException extends IOException
         CHUNK_DELETE,
         CHUNK_SHAPE,
         BLOCK_PAYLOAD,
+        CONTAINER_SLOT,
         ENTITY_PAYLOAD
     }
 
@@ -58,6 +59,7 @@ public class LvcMergeConflictException extends IOException
                     .map(conflict -> ((LvcMergeConflict.Region) conflict).name())
                     .collect(Collectors.joining(", "));
             case LvcMergeConflict.Block block -> "LVC block conflict at " + block.position();
+            case LvcMergeConflict.Slot slot -> "LVC container conflict at " + slot.block().position() + " slot " + slot.slot();
             case LvcMergeConflict.Entities entities -> "LVC entity conflict in chunk " + entities.chunk().key();
         };
         return new LvcMergeConflictException(first.key().reason(),

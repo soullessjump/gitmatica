@@ -510,5 +510,17 @@
   "gitmatica.gui.label.lvc_merge.item_stacks": "物品堆：%s",
   "gitmatica.error.lvc_merge.listing_failed": "无法比较两个分支，没有改动任何内容。详见日志。",
   "gitmatica.error.lvc_merge.no_common_version": "这两个分支没有共同的版本，无法合并。",
-  "gitmatica.message.lvc_merge.cancelled": "合并已取消，世界和分支都没有变。"
+  "gitmatica.message.lvc_merge.cancelled": "合并已取消，世界和分支都没有变。",
+  "gitmatica.gui.title.lvc_merge.compare": "与“%s”对比",
+  "gitmatica.gui.button.lvc_project.merge_accept_slots": "逐格",
+  "gitmatica.gui.button.lvc_merge.slots": "逐格合并",
+  "gitmatica.gui.button.lvc_merge.slots.hover": "用于容器：两边改的不同格子都保留，同一格都改过的再逐个选。\n如果有一边只是挪了物品，请检查结果里有没有多出或缺少的。",
+  "gitmatica.gui.button.lvc_merge.close": "关闭",
+  "gitmatica.gui.button.lvc_merge.compare": "只看对比",
+  "gitmatica.gui.button.lvc_merge.compare.hover": "只看两个分支的差异，不合并，也不改动任何东西。",
+  "gitmatica.gui.label.lvc_merge.same": "没有差异",
+  "gitmatica.gui.label.lvc_merge.no_conflicts": "没有冲突",
+  "gitmatica.gui.label.lvc_merge.slot": "第 %s 格",
+  "gitmatica.gui.label.lvc_merge.container_data": "其他数据",
+  "gitmatica.gui.label.lvc_merge.empty_slot": "空"
 }

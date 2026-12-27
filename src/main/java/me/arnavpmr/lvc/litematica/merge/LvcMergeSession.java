@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc.litematica.merge;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -9,10 +10,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import me.arnavpmr.lvc.core.git.LvcBranchMergeConflictResolution;
 import me.arnavpmr.lvc.core.git.LvcMergeAutoChange;
+import me.arnavpmr.lvc.core.git.LvcMergeBlockPayload;
 import me.arnavpmr.lvc.core.git.LvcMergeConflict;
 import me.arnavpmr.lvc.core.git.LvcMergeConflictReport;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
@@ -97,7 +100,8 @@ public final class LvcMergeSession
 
     public void choose(Collection<LvcMergeConflict> conflicts, LvcBranchMergeConflictResolution resolution)
     {
-        conflicts.forEach(conflict -> this.choices.put(conflict.key(), resolution));
+        conflicts.stream().filter(conflict -> resolution != LvcBranchMergeConflictResolution.SLOTS || canMergeBySlot(conflict))
+                .forEach(conflict -> this.choices.put(conflict.key(), resolution));
 
         if (this.report != null)
         {
@@ -106,9 +110,36 @@ public final class LvcMergeSession
         }
     }
 
+    public static boolean canMergeBySlot(LvcMergeConflict conflict)
+    {
+        return conflict instanceof LvcMergeConflict.Block block && block.container() != null;
+    }
+
     public int openConflicts(Collection<LvcMergeConflict> conflicts)
     {
-        return (int) conflicts.stream().filter(conflict -> this.choice(conflict) == null).count();
+        return (int) this.withSlots(conflicts).filter(conflict -> this.choice(conflict) == null).count();
+    }
+
+    /** How many choices there are to make, the slots of containers merged by slot included. */
+    public int choiceCount(Collection<LvcMergeConflict> conflicts)
+    {
+        return (int) this.withSlots(conflicts).count();
+    }
+
+    private Stream<LvcMergeConflict> withSlots(Collection<LvcMergeConflict> conflicts)
+    {
+        return conflicts.stream().flatMap(conflict -> Stream.concat(Stream.of(conflict), this.slotsToChoose(conflict).stream()));
+    }
+
+    private List<LvcMergeConflict.Slot> slotsToChoose(LvcMergeConflict conflict)
+    {
+        return this.choice(conflict) == LvcBranchMergeConflictResolution.SLOTS ? ((LvcMergeConflict.Block) conflict).slots() : List.of();
+    }
+
+    /** What a container merged by slot will hold; an open slot is still at its base. */
+    public LvcMergeBlockPayload mergedContainer(LvcMergeConflict.Block block) throws IOException
+    {
+        return block.container().merge(slot -> this.choice(new LvcMergeConflict.Slot(block, slot)));
     }
 
     /** True when a structural choice changed since the list was made, so blocks may have come or gone. */
@@ -132,7 +163,8 @@ public final class LvcMergeSession
     {
         boolean openAtFirst = switch (row.type())
         {
-            case STRUCTURE, BLOCKS, ENTITIES -> true;
+            case STRUCTURE, BLOCKS, ENTITIES, CONTAINER -> true;
+            case AUTOMATIC -> this.report.conflicts().isEmpty();
             default -> false;
         };
         return row.type().expandable() && openAtFirst != this.toggled.contains(row.id());
@@ -169,8 +201,13 @@ public final class LvcMergeSession
     private List<LvcMergeRow> childrenOf(LvcMergeRow row)
     {
         // The rows below a group can be many, so they are only made while it is open.
-        return row.type() == LvcMergeRow.Type.GROUP ? conflictRows(LvcMergeRow.Type.GROUP_CONFLICT, row.conflicts()) :
-                this.children.getOrDefault(row.id(), List.of());
+        return switch (row.type())
+        {
+            case GROUP -> row.conflicts().stream().map(conflict -> conflictRow(this.slotsToChoose(conflict).isEmpty() ?
+                    LvcMergeRow.Type.GROUP_CONFLICT : LvcMergeRow.Type.CONTAINER, conflict)).toList();
+            case CONTAINER -> conflictRows(LvcMergeRow.Type.SLOT, this.slotsToChoose(row.conflicts().getFirst()));
+            default -> this.children.getOrDefault(row.id(), List.of());
+        };
     }
 
     private void buildRows()
@@ -180,26 +217,31 @@ public final class LvcMergeSession
         List<LvcMergeConflict> entities = this.report.conflicts().stream().filter(LvcMergeConflict.Entities.class::isInstance).toList();
         this.sections = new ArrayList<>();
         this.children = new HashMap<>();
-        this.addSection(LvcMergeRow.Type.STRUCTURE, structural, List.of(), conflictRows(LvcMergeRow.Type.CONFLICT, structural));
-        this.addSection(LvcMergeRow.Type.BLOCKS, blocks, List.of(), this.conflictGroups(blocks));
-        this.addSection(LvcMergeRow.Type.ENTITIES, entities, List.of(), conflictRows(LvcMergeRow.Type.CONFLICT, entities));
-        this.addSection(LvcMergeRow.Type.AUTOMATIC, List.of(), this.report.automatic(), this.automaticGroups());
+        this.addSection(LvcMergeRow.Type.STRUCTURE, structural, conflictRows(LvcMergeRow.Type.CONFLICT, structural));
+        this.addSection(LvcMergeRow.Type.BLOCKS, blocks, this.conflictGroups(blocks));
+        this.addSection(LvcMergeRow.Type.ENTITIES, entities, conflictRows(LvcMergeRow.Type.CONFLICT, entities));
+        this.addSection(LvcMergeRow.Type.AUTOMATIC, List.of(), this.automaticGroups());
     }
 
-    private void addSection(LvcMergeRow.Type type, List<LvcMergeConflict> conflicts, List<LvcMergeAutoChange> automatic,
-                            List<LvcMergeRow> children)
+    private void addSection(LvcMergeRow.Type type, List<LvcMergeConflict> conflicts, List<LvcMergeRow> children)
     {
         if (!children.isEmpty())
         {
-            this.sections.add(new LvcMergeRow(type, type.name(), 0, conflicts, automatic));
+            boolean automatic = type == LvcMergeRow.Type.AUTOMATIC;
+            this.sections.add(new LvcMergeRow(type, type.name(), 0, conflicts, automatic ? this.report.automatic() : List.of(),
+                    automatic ? this.report.automaticEntities() : List.of()));
             this.children.put(type.name(), children);
         }
     }
 
-    private static List<LvcMergeRow> conflictRows(LvcMergeRow.Type type, List<LvcMergeConflict> conflicts)
+    private static List<LvcMergeRow> conflictRows(LvcMergeRow.Type type, List<? extends LvcMergeConflict> conflicts)
     {
-        return conflicts.stream().map(conflict ->
-                new LvcMergeRow(type, "conflict " + conflict.key(), 0, List.of(conflict), List.of())).toList();
+        return conflicts.stream().map(conflict -> conflictRow(type, conflict)).toList();
+    }
+
+    private static LvcMergeRow conflictRow(LvcMergeRow.Type type, LvcMergeConflict conflict)
+    {
+        return new LvcMergeRow(type, "conflict " + conflict.key(), 0, List.of(conflict), List.of(), List.of());
     }
 
     private List<LvcMergeRow> conflictGroups(List<LvcMergeConflict> conflicts)
@@ -215,7 +257,7 @@ public final class LvcMergeSession
         List<LvcMergeRow> rows = new ArrayList<>();
         bySite.forEach((site, blocks) -> LvcSpatialDiffGroups.nearbyComponents(blocks.keySet()).forEach(group ->
                 rows.add(new LvcMergeRow(LvcMergeRow.Type.GROUP, "group " + site + " " + group.getFirst().toShortString(),
-                        rows.size() + 1, group.stream().map(blocks::get).toList(), List.of()))));
+                        rows.size() + 1, group.stream().map(blocks::get).toList(), List.of(), List.of()))));
         return rows;
     }
 
@@ -227,7 +269,9 @@ public final class LvcMergeSession
         List<LvcMergeRow> rows = new ArrayList<>();
         bySite.forEach((site, blocks) -> LvcSpatialDiffGroups.nearbyComponents(blocks.keySet()).forEach(group ->
                 rows.add(new LvcMergeRow(LvcMergeRow.Type.AUTOMATIC_GROUP, "automatic " + site + " " + group.getFirst().toShortString(),
-                        rows.size() + 1, List.of(), group.stream().map(blocks::get).toList()))));
+                        rows.size() + 1, List.of(), group.stream().map(blocks::get).toList(), List.of()))));
+        this.report.automaticEntities().forEach(change -> rows.add(new LvcMergeRow(LvcMergeRow.Type.AUTOMATIC_ENTITIES,
+                "automatic " + change.sides().key(), 0, List.of(), List.of(), List.of(change))));
         return rows;
     }
 

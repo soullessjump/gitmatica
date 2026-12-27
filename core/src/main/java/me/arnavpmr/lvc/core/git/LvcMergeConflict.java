@@ -15,12 +15,17 @@ public sealed interface LvcMergeConflict
     /** Structural choices decide which blocks and entities are merged at all. */
     default boolean structural()
     {
-        return !(this instanceof Block) && !(this instanceof Entities);
+        return !(this instanceof Block) && !(this instanceof Slot) && !(this instanceof Entities);
     }
 
     record Key(LvcMergeConflictException.Reason reason, @Nullable String siteId, @Nullable String regionName,
-               @Nullable LvcIntPosition position, @Nullable LvcChunkCoordinate chunk)
+               @Nullable LvcIntPosition position, @Nullable LvcChunkCoordinate chunk, @Nullable Integer slot)
     {
+        public Key(LvcMergeConflictException.Reason reason, @Nullable String siteId, @Nullable String regionName,
+                   @Nullable LvcIntPosition position, @Nullable LvcChunkCoordinate chunk)
+        {
+            this(reason, siteId, regionName, position, chunk, null);
+        }
     }
 
     record Metadata(LvcManifest base, LvcManifest current, LvcManifest source) implements LvcMergeConflict
@@ -62,13 +67,33 @@ public sealed interface LvcMergeConflict
         }
     }
 
+    /** {@code container} is there when the block can be merged slot by slot. */
     record Block(String siteId, LvcIntPosition position, @Nullable LvcMergeBlockPayload base,
-                 @Nullable LvcMergeBlockPayload current, @Nullable LvcMergeBlockPayload source) implements LvcMergeConflict
+                 @Nullable LvcMergeBlockPayload current, @Nullable LvcMergeBlockPayload source,
+                 @Nullable LvcMergeContainer container) implements LvcMergeConflict
     {
+        /** What is left to choose when this block is merged slot by slot. */
+        public List<Slot> slots()
+        {
+            return this.container == null ? List.of() :
+                    this.container.conflictingSlots().stream().map(slot -> new Slot(this, slot)).toList();
+        }
+
         @Override
         public Key key()
         {
             return new Key(LvcMergeConflictException.Reason.BLOCK_PAYLOAD, this.siteId, null, this.position, null);
+        }
+    }
+
+    /** A slot of a container that is merged slot by slot, or {@link LvcMergeContainer#OTHER_DATA}. */
+    record Slot(Block block, int slot) implements LvcMergeConflict
+    {
+        @Override
+        public Key key()
+        {
+            return new Key(LvcMergeConflictException.Reason.CONTAINER_SLOT, this.block.siteId(), null,
+                    this.block.position(), null, this.slot);
         }
     }
 

@@ -510,5 +510,17 @@
   "gitmatica.gui.label.lvc_merge.item_stacks": "Item stacks: %s",
   "gitmatica.error.lvc_merge.listing_failed": "Could not compare the branches; nothing was changed. See the log.",
   "gitmatica.error.lvc_merge.no_common_version": "These branches have no version in common, so they cannot be merged.",
-  "gitmatica.message.lvc_merge.cancelled": "Merge cancelled; the world and the branches are unchanged."
+  "gitmatica.message.lvc_merge.cancelled": "Merge cancelled; the world and the branches are unchanged.",
+  "gitmatica.gui.title.lvc_merge.compare": "Compare with \"%s\"",
+  "gitmatica.gui.button.lvc_project.merge_accept_slots": "By slot",
+  "gitmatica.gui.button.lvc_merge.slots": "Merge slots",
+  "gitmatica.gui.button.lvc_merge.slots.hover": "For containers: keep what each branch changed in different slots, and choose the slots both changed.\nIf a branch only moved items around, check the result for doubled or missing ones.",
+  "gitmatica.gui.button.lvc_merge.close": "Close",
+  "gitmatica.gui.button.lvc_merge.compare": "Compare only",
+  "gitmatica.gui.button.lvc_merge.compare.hover": "Look at the differences without merging. Nothing is changed.",
+  "gitmatica.gui.label.lvc_merge.same": "No differences",
+  "gitmatica.gui.label.lvc_merge.no_conflicts": "No conflicts",
+  "gitmatica.gui.label.lvc_merge.slot": "Slot %s",
+  "gitmatica.gui.label.lvc_merge.container_data": "Other data",
+  "gitmatica.gui.label.lvc_merge.empty_slot": "Empty"
 }
