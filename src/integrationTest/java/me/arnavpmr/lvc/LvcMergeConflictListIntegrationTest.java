@@ -35,7 +35,7 @@ import me.arnavpmr.lvc.mc.git.LvcMinecraftBranchMerge;
 
 final class LvcMergeConflictListIntegrationTest
 {
-    private static final String FEATURE = "feature/conflicts";
+    static final String FEATURE = "feature/conflicts";
     private static final LvcBranchMergeConflictResolution BASE = LvcBranchMergeConflictResolution.BASE;
     private static final LvcBranchMergeConflictResolution INCOMING = LvcBranchMergeConflictResolution.INCOMING;
     private static final LvcBranchMergeConflictResolution YOURS = LvcBranchMergeConflictResolution.YOURS;
@@ -201,7 +201,19 @@ final class LvcMergeConflictListIntegrationTest
         assertOnlyEntity("minecraft:item_frame", strict);
 
         Path oneChoice = entityConflictRepo();
-        LvcMinecraftBranchMerge.mergeBranch(oneChoice, FEATURE, player("EntityMerger"));
+
+        try
+        {
+            LvcMinecraftBranchMerge.mergeBranch(oneChoice, FEATURE, player("EntityMerger"));
+            throw new AssertionError("an entity conflict should stop a merge without choices");
+        }
+        catch (LvcMergeConflictException expected)
+        {
+            IntegrationTestSupport.assertEquals(List.of(key),
+                    expected.conflicts().stream().map(LvcMergeConflict::key).toList(), "conflicts the exception carries");
+        }
+
+        LvcMinecraftBranchMerge.mergeBranch(oneChoice, FEATURE, player("EntityMerger"), YOURS);
         assertOnlyEntity("minecraft:armor_stand", oneChoice);
     }
 
@@ -222,18 +234,7 @@ final class LvcMergeConflictListIntegrationTest
 
     private static void originAndBlockConflictsAreListedTogether() throws Exception
     {
-        Path repoDir = Files.createTempDirectory("lvc-merge-list-origin-");
-        FakeWorldReader reader = new FakeWorldReader("minecraft:stone");
-        LvcSemanticRepository.initProject(repoDir, "Origin List", singleLineSite(), placementAt(0, 0, 0), reader, player("OriginInitial"));
-        LvcGitBranchOps.createAndCheckoutBranch(repoDir, FEATURE);
-        editSite(repoDir, site -> site.withManualOrigin(List.of(1, 2, 3)));
-        reader.setBlock(new LvcIntPosition(0, 0, 0), "minecraft:gold_block");
-        commitCurrent(repoDir, reader, "OriginFeature", "feature");
-        LvcGitBranchOps.checkoutBranchToWorkingTree(repoDir, LvcGitBranchOps.DEFAULT_BRANCH);
-        editSite(repoDir, site -> site.withManualOrigin(List.of(4, 5, 6)));
-        reader.setBlock(new LvcIntPosition(0, 0, 0), "minecraft:dirt");
-        commitCurrent(repoDir, reader, "OriginMain", "main");
-
+        Path repoDir = originConflictRepo();
         LvcMergeConflict.Key origin = new LvcMergeConflict.Key(
                 LvcMergeConflictException.Reason.MANUAL_ORIGIN, "main", null, null, null);
         LvcMergeConflictReport report = LvcMinecraftBranchMerge.findConflicts(repoDir, FEATURE, Map.of());
@@ -245,7 +246,23 @@ final class LvcMergeConflictListIntegrationTest
         IntegrationTestSupport.assertEquals("minecraft:dirt", readOnlyChunk(repoDir).blockStateAtTrackedOrdinal(0), "yours block");
     }
 
-    private static LineRepo conflictingLine() throws Exception
+    static Path originConflictRepo() throws Exception
+    {
+        Path repoDir = Files.createTempDirectory("lvc-merge-list-origin-");
+        FakeWorldReader reader = new FakeWorldReader("minecraft:stone");
+        LvcSemanticRepository.initProject(repoDir, "Origin List", singleLineSite(), placementAt(0, 0, 0), reader, player("OriginInitial"));
+        LvcGitBranchOps.createAndCheckoutBranch(repoDir, FEATURE);
+        editSite(repoDir, site -> site.withManualOrigin(List.of(1, 2, 3)));
+        reader.setBlock(new LvcIntPosition(0, 0, 0), "minecraft:gold_block");
+        commitCurrent(repoDir, reader, "OriginFeature", "feature");
+        LvcGitBranchOps.checkoutBranchToWorkingTree(repoDir, LvcGitBranchOps.DEFAULT_BRANCH);
+        editSite(repoDir, site -> site.withManualOrigin(List.of(4, 5, 6)));
+        reader.setBlock(new LvcIntPosition(0, 0, 0), "minecraft:dirt");
+        commitCurrent(repoDir, reader, "OriginMain", "main");
+        return repoDir;
+    }
+
+    static LineRepo conflictingLine() throws Exception
     {
         Path repoDir = Files.createTempDirectory("lvc-merge-list-");
         FakeWorldReader reader = new FakeWorldReader("minecraft:stone");
@@ -292,7 +309,7 @@ final class LvcMergeConflictListIntegrationTest
         IntegrationTestSupport.assertTrue(Arrays.equals(entity(id).canonicalNbt(), entities.getFirst().canonicalNbt()), "merged entity should be " + id);
     }
 
-    private static LvcMergeConflict.Key block(int x)
+    static LvcMergeConflict.Key block(int x)
     {
         return new LvcMergeConflict.Key(LvcMergeConflictException.Reason.BLOCK_PAYLOAD, "main", null, new LvcIntPosition(x, 0, 0), null);
     }
@@ -305,7 +322,7 @@ final class LvcMergeConflictListIntegrationTest
         }
     }
 
-    private static String stateAt(Path repoDir, int x) throws Exception
+    static String stateAt(Path repoDir, int x) throws Exception
     {
         LvcManifest manifest = LvcSemanticRepository.readManifest(repoDir);
         String objectId = manifest.site("main").fullHashes().get(Math.floorDiv(x, 16) + ",0,0");
@@ -347,7 +364,7 @@ final class LvcMergeConflictListIntegrationTest
         return site.regions().stream().filter(region -> region.name().equals("Right")).findFirst().orElseThrow();
     }
 
-    private record LineRepo(Path path, FakeWorldReader reader, String base, String feature, String main)
+    record LineRepo(Path path, FakeWorldReader reader, String base, String feature, String main)
     {
     }
 }

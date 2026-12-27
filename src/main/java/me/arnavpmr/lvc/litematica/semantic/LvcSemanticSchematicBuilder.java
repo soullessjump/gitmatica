@@ -643,12 +643,9 @@ public final class LvcSemanticSchematicBuilder
 
                         if (chunkBlock.blockEntityNbt() != null)
                         {
-                            CompoundTag blockEntity = decodeBlockEntity(chunkBlock.blockEntityNbt());
-                            promoteContainerComponentItems(blockEntity);
-                            blockEntity.putInt("x", x);
-                            blockEntity.putInt("y", y);
-                            blockEntity.putInt("z", z);
-                            blockEntities.put(new BlockPos(x, y, z), DataConverterNbt.fromVanillaCompound(blockEntity));
+                            BlockPos position = new BlockPos(x, y, z);
+                            CompoundTag blockEntity = loadableBlockEntity(chunkBlock.blockEntityNbt(), position);
+                            blockEntities.put(position, DataConverterNbt.fromVanillaCompound(blockEntity));
                         }
                     }
                 }
@@ -689,6 +686,16 @@ public final class LvcSemanticSchematicBuilder
     {
         return BlockUtils.getBlockStateFromString(blockState, LitematicaSchematic.MINECRAFT_DATA_VERSION)
                 .orElseThrow(() -> new IOException("Invalid LVC block state: " + blockState));
+    }
+
+    public static CompoundTag loadableBlockEntity(byte[] canonicalNbt, BlockPos position) throws IOException
+    {
+        CompoundTag blockEntity = decodeBlockEntity(canonicalNbt);
+        promoteContainerComponentItems(blockEntity);
+        blockEntity.putInt("x", position.getX());
+        blockEntity.putInt("y", position.getY());
+        blockEntity.putInt("z", position.getZ());
+        return blockEntity;
     }
 
     private static CompoundTag decodeBlockEntity(byte[] canonicalNbt) throws IOException

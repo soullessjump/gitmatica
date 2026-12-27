@@ -1,20 +1,56 @@
 package me.arnavpmr.lvc.core.git;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import javax.annotation.Nullable;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcManifest;
 
 final class LvcMergeDecisions
 {
     private final Function<LvcMergeConflict, LvcBranchMergeConflictResolution> choices;
     private final Map<LvcMergeConflict.Key, LvcMergeConflict> conflicts = new LinkedHashMap<>();
     private final Map<LvcMergeConflict.Key, LvcMergeConflict> unresolved = new LinkedHashMap<>();
+    private final Map<String, List<LvcManifest.Region>> regions = new HashMap<>();
+    @Nullable private List<LvcMergeAutoChange> automatic;
 
     private LvcMergeDecisions(Function<LvcMergeConflict, LvcBranchMergeConflictResolution> choices)
     {
         this.choices = choices;
+    }
+
+    /** Also remembers what merges by itself; only wanted for showing it. */
+    LvcMergeDecisions collectingAutomatic()
+    {
+        this.automatic = new ArrayList<>();
+        return this;
+    }
+
+    void noteAutomatic(String siteId, LvcIntPosition position, LvcBranchMergeConflictResolution from)
+    {
+        if (this.automatic != null)
+        {
+            this.automatic.add(new LvcMergeAutoChange(siteId, position, from));
+        }
+    }
+
+    void noteRegions(String siteId, List<LvcManifest.Region> regions)
+    {
+        this.regions.put(siteId, List.copyOf(regions));
+    }
+
+    List<LvcMergeAutoChange> automatic()
+    {
+        return this.automatic == null ? List.of() : List.copyOf(this.automatic);
+    }
+
+    Map<String, List<LvcManifest.Region>> regions()
+    {
+        return Map.copyOf(this.regions);
     }
 
     static LvcMergeDecisions same(@Nullable LvcBranchMergeConflictResolution resolution)

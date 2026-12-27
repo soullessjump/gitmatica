@@ -4,7 +4,6 @@ import me.arnavpmr.lvc.mc.git.LvcMinecraftBranchMerge;
 import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
 import me.arnavpmr.lvc.core.git.LvcGitRemoteOps;
 import me.arnavpmr.lvc.core.git.LvcBranchMergeResult;
-import me.arnavpmr.lvc.core.git.LvcBranchMergeConflictResolution;
 import me.arnavpmr.lvc.core.git.LvcBranchMergeStatus;
 import me.arnavpmr.lvc.core.semantic.LvcSemanticScanResult;
 import java.io.IOException;
@@ -18,6 +17,7 @@ import me.arnavpmr.lvc.core.LvcPlayerIdentity;
 import me.arnavpmr.lvc.core.git.LvcMergeConflictException;
 import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 import me.arnavpmr.lvc.core.task.LvcOperationJournal;
+import me.arnavpmr.lvc.litematica.merge.LvcMergeSession;
 import me.arnavpmr.lvc.litematica.task.LvcRemoteServerApplyTask;
 import me.arnavpmr.lvc.litematica.task.LvcSemanticDiscardTask;
 import me.arnavpmr.lvc.litematica.task.LvcSemanticScanTask;
@@ -111,16 +111,32 @@ final class LvcMergeWorkflow
 
         try
         {
-            Level scanWorld = LvcWorldAccess.resolveSemanticCaptureWorld(world);
             Level restoreWorld = LvcWorldBackend.resolve(world) == LvcWorldBackend.DIRECT ?
                     LvcWorldAccess.resolveSemanticRestoreWorld(world) : world;
+            LvcPlayerIdentity identity = new LvcPlayerIdentity(player.getName().getString(), player.getUUID());
+            String branch = sourceBranch.trim();
+            scanThenMerge(controller, handle.get(), world, restoreWorld, () ->
+                            LvcMinecraftBranchMerge.mergeBranch(controller.gui.repositoryDirectory, branch, identity),
+                    () -> openConflicts(controller, handle.get(), world, restoreWorld, branch, identity));
+        }
+        catch (Exception e)
+        {
+            failMerge(controller, handle.get(), e);
+        }
+    }
+
+    private static void scanThenMerge(GuiLvcProjectController controller, LvcOperationHandle handle, Level world,
+                                      Level restoreWorld, MergeStep merge, Runnable onConflicts)
+    {
+        try
+        {
+            Level scanWorld = LvcWorldAccess.resolveSemanticCaptureWorld(world);
             LvcSemanticScanTask task = new LvcSemanticScanTask(
-                    handle.get(),
+                    handle,
                     controller.gui.repositoryDirectory,
                     scanWorld,
                     LvcTaskCallbacks.of(
-                            scan -> handleMergePreflight(controller, handle.get(), restoreWorld,
-                                    sourceBranch.trim(), player, scan),
+                            scan -> mergeAfterScan(controller, handle, restoreWorld, scan, merge, onConflicts),
                             e -> LvcGuiMessages.showTaskError(Operation.MERGE_BRANCH,
                                     "gitmatica.error.lvc_project.merge_branch_failed", e),
                             () -> LvcGuiMessages.show(MessageType.INFO,
@@ -132,14 +148,12 @@ final class LvcMergeWorkflow
         }
         catch (Exception e)
         {
-            LvcTaskRegistry.release(handle.get());
-            LvcGuiMessages.showTaskError(Operation.MERGE_BRANCH, "gitmatica.error.lvc_project.merge_branch_failed", e);
+            failMerge(controller, handle, e);
         }
     }
 
-    private static void handleMergePreflight(GuiLvcProjectController controller, LvcOperationHandle handle,
-                                             Level restoreWorld, String sourceBranch, Player player,
-                                             LvcSemanticScanResult scan)
+    private static void mergeAfterScan(GuiLvcProjectController controller, LvcOperationHandle handle, Level restoreWorld,
+                                       LvcSemanticScanResult scan, MergeStep merge, Runnable onConflicts)
     {
         try
         {
@@ -163,10 +177,9 @@ final class LvcMergeWorkflow
                 return;
             }
 
-            LvcPlayerIdentity identity = new LvcPlayerIdentity(player.getName().getString(), player.getUUID());
             validateRemoteMergeApplyReady(restoreWorld);
-            LvcBranchMergeResult result = LvcMinecraftBranchMerge.mergeBranch(
-                    controller.gui.repositoryDirectory, sourceBranch, identity);
+            LvcBranchMergeResult result = merge.run();
+            LvcMergeSession.forgetChoices();
 
             if (result.status() == LvcBranchMergeStatus.UP_TO_DATE)
             {
@@ -184,84 +197,53 @@ final class LvcMergeWorkflow
         }
         catch (LvcMergeConflictException e)
         {
-            openMergeConflictDialog(controller, handle, restoreWorld, sourceBranch, player, e);
-            LvcDiagnostics.debug("LVC merge conflict detected repo='{}' source='{}' error='{}'",
-                    controller.gui.repositoryDirectory, sourceBranch, e.getMessage());
+            if (e.conflicts().isEmpty())
+            {
+                failMerge(controller, handle, e);
+                return;
+            }
+
+            LvcDiagnostics.debug("LVC merge needs choices repo='{}' conflicts={} first='{}'",
+                    controller.gui.repositoryDirectory, e.conflicts().size(), e.getMessage());
+            onConflicts.run();
         }
         catch (Exception e)
         {
-            LvcTaskRegistry.release(handle);
-            LvcGuiMessages.showTaskError(Operation.MERGE_BRANCH, "gitmatica.error.lvc_project.merge_branch_failed", e);
-            LvcDiagnostics.debug("LVC merge failed repo='{}' source='{}' error='{}'",
-                    controller.gui.repositoryDirectory, sourceBranch, e.getMessage());
+            failMerge(controller, handle, e);
         }
     }
 
-    private static void openMergeConflictDialog(GuiLvcProjectController controller, LvcOperationHandle handle,
-                                                Level restoreWorld, String sourceBranch, Player player,
-                                                LvcMergeConflictException conflict)
+    private static void openConflicts(GuiLvcProjectController controller, LvcOperationHandle handle, Level world,
+                                      Level restoreWorld, String sourceBranch, LvcPlayerIdentity identity)
     {
-        LvcDiagnostics.debug("LVC merge conflict requires user choice repo='{}' source='{}' conflict='{}'",
-                controller.gui.repositoryDirectory, sourceBranch, conflict.getMessage());
-        GuiBase.openGui(new GuiLvcMergeConflictDialog(
+        // The player may take minutes to choose, so the world is scanned again before anything is written.
+        GuiBase.openGui(new GuiLvcMergeConflicts(
                 LvcOperationCoordinator.confirmParent(controller),
-                resolution -> resolveMergeConflict(controller, handle, restoreWorld, sourceBranch, player, resolution),
+                controller.gui.repositoryDirectory,
+                sourceBranch,
+                (report, choices) -> scanThenMerge(controller, handle, world, restoreWorld, () ->
+                                LvcMinecraftBranchMerge.mergeBranch(controller.gui.repositoryDirectory, report, identity, choices),
+                        () -> openConflicts(controller, handle, world, restoreWorld, sourceBranch, identity)),
                 () ->
                 {
                     LvcTaskRegistry.release(handle);
-                    LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.merge_branch_conflicts");
+                    LvcGuiMessages.show(MessageType.INFO, "gitmatica.message.lvc_merge.cancelled");
                 }
         ));
     }
 
-    private static void resolveMergeConflict(GuiLvcProjectController controller, LvcOperationHandle handle,
-                                             Level restoreWorld, String sourceBranch, Player player,
-                                             LvcBranchMergeConflictResolution resolution)
+    private static void failMerge(GuiLvcProjectController controller, LvcOperationHandle handle, Exception error)
     {
-        try
-        {
-            if (LvcGitBranchOps.hasUncommittedChanges(controller.gui.repositoryDirectory))
-            {
-                LvcTaskRegistry.release(handle);
-                LvcOperationCoordinator.showUnsavedChangesNotice(controller, "LVC Merge Branch");
-                return;
-            }
+        LvcTaskRegistry.release(handle);
+        LvcDiagnostics.debug("LVC merge failed repo='{}' error='{}'", controller.gui.repositoryDirectory, error.getMessage());
 
-            LvcPlayerIdentity identity = new LvcPlayerIdentity(player.getName().getString(), player.getUUID());
-            validateRemoteMergeApplyReady(restoreWorld);
-            LvcBranchMergeResult result = LvcMinecraftBranchMerge.mergeBranch(
-                    controller.gui.repositoryDirectory, sourceBranch, identity, resolution);
-
-            if (result.status() == LvcBranchMergeStatus.UP_TO_DATE)
-            {
-                LvcTaskRegistry.release(handle);
-                controller.focusTrackingOverlay();
-                controller.refreshRepositoryState();
-                controller.gui.refreshHistory();
-                controller.gui.initGui();
-                LvcGuiMessages.show(MessageType.INFO, "gitmatica.message.lvc_project.merge_branch_up_to_date",
-                        result.sourceBranch(), result.targetBranch());
-                return;
-            }
-
-            LvcDiagnostics.debug("LVC merge conflict resolved repo='{}' source='{}' resolution='{}' commit='{}'",
-                    controller.gui.repositoryDirectory, sourceBranch, resolution, result.commitId());
-            scheduleMergeRestore(controller, handle, restoreWorld, result);
-        }
-        catch (LvcMergeConflictException e)
+        if (error instanceof LvcMergeConflictException conflict && conflict.reason() == LvcMergeConflictException.Reason.NO_MERGE_BASE)
         {
-            LvcTaskRegistry.release(handle);
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.merge_branch_conflicts");
-            LvcDiagnostics.debug("LVC merge conflict resolution failed repo='{}' source='{}' resolution='{}' error='{}'",
-                    controller.gui.repositoryDirectory, sourceBranch, resolution, e.getMessage());
+            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_merge.no_common_version");
+            return;
         }
-        catch (Exception e)
-        {
-            LvcTaskRegistry.release(handle);
-            LvcGuiMessages.showTaskError(Operation.MERGE_BRANCH, "gitmatica.error.lvc_project.merge_branch_failed", e);
-            LvcDiagnostics.debug("LVC merge conflict resolution failed repo='{}' source='{}' resolution='{}' error='{}'",
-                    controller.gui.repositoryDirectory, sourceBranch, resolution, e.getMessage());
-        }
+
+        LvcGuiMessages.showTaskError(Operation.MERGE_BRANCH, "gitmatica.error.lvc_project.merge_branch_failed", error);
     }
 
     private static void scheduleMergeRestore(GuiLvcProjectController controller, LvcOperationHandle handle,
@@ -372,4 +354,9 @@ final class LvcMergeWorkflow
         }
     }
 
+    @FunctionalInterface
+    private interface MergeStep
+    {
+        LvcBranchMergeResult run() throws Exception;
+    }
 }

@@ -215,7 +215,7 @@ public class WidgetLvcChangePreview extends WidgetBase
 
         if (this.scenes != null)
         {
-            ctx.addSpecialElement(new LvcPreviewRenderState(this.showSchematic ? this.scenes.schematic() : this.scenes.world(),
+            ctx.addSpecialElement(new LvcPreviewRenderState(0, this.showSchematic ? this.scenes.schematic() : this.scenes.world(),
                     this.yaw, this.pitch, Math.min(this.fittingScale() * this.zoom, this.maxScale()), this.x, this.y,
                     this.x + this.width, this.y + this.height, ctx.peekLastScissor()));
         }

@@ -1,5 +1,8 @@
 package me.arnavpmr.lvc.litematica.integration.verifier;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import javax.annotation.Nullable;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
@@ -32,6 +35,8 @@ import me.arnavpmr.lvc.litematica.gui.LvcGuiMouse;
 
 public class VerifierInventoryOverlay
 {
+    private static final int COLUMN_GAP = 8;
+
     public static final float MISSING_ITEM_ALPHA = 0.5F;
 
     @Nullable public static VerifierInventoryOverlay infoOverlayInstance;
@@ -158,12 +163,49 @@ public class VerifierInventoryOverlay
             return;
         }
 
-        SideMetrics expectedMetrics = SideMetrics.of(expected != null ? expected : found);
-        SideMetrics foundMetrics = SideMetrics.of(found != null ? found : expected);
-        int gap = 8;
+        renderColumns(ctx, List.of(new Column(expectedLabelKey, expected, preview, false),
+                new Column(foundLabelKey, found, preview, true)), mouseX, mouseY);
+    }
+
+    /** Compares a container on the three sides of a merge; the colors show what each branch changed from the base. */
+    public static void renderMergeTooltip(GuiContext ctx, BlockPos pos, @Nullable VerifierInventorySide yours,
+                                          @Nullable VerifierInventorySide base, @Nullable VerifierInventorySide incoming,
+                                          int mouseX, int mouseY)
+    {
+        List<Column> columns = new ArrayList<>();
+        columns.add(new Column("gitmatica.gui.button.lvc_project.merge_accept_yours", yours,
+                new VerifierInventoryPreview(pos, base, yours), true));
+        columns.add(new Column("gitmatica.gui.button.lvc_project.merge_accept_base", base,
+                new VerifierInventoryPreview(pos, base, base), false));
+        columns.add(new Column("gitmatica.gui.button.lvc_project.merge_accept_incoming", incoming,
+                new VerifierInventoryPreview(pos, base, incoming), true));
+
+        // Items the base had are drawn faded where a branch removed them, so the base may be left out.
+        if (columnsWidth(columns) > GuiUtils.getCurrentScreenWidth())
+        {
+            columns.remove(1);
+        }
+
+        renderColumns(ctx, columns, mouseX, mouseY);
+    }
+
+    private static int columnsWidth(List<Column> columns)
+    {
+        SideMetrics fallback = fallbackMetrics(columns);
+        return columns.stream().mapToInt(column -> column.metrics(fallback).width()).sum() + COLUMN_GAP * (columns.size() - 1) + 20;
+    }
+
+    private static SideMetrics fallbackMetrics(List<Column> columns)
+    {
+        return SideMetrics.of(columns.stream().map(Column::side).filter(Objects::nonNull).findFirst().orElse(null));
+    }
+
+    private static void renderColumns(GuiContext ctx, List<Column> columns, int mouseX, int mouseY)
+    {
+        SideMetrics fallback = fallbackMetrics(columns);
         int labelHeight = 14;
-        int totalWidth = expectedMetrics.width() + foundMetrics.width() + gap + 20;
-        int totalHeight = Math.max(expectedMetrics.height(), foundMetrics.height()) + labelHeight + 12;
+        int totalWidth = columnsWidth(columns);
+        int totalHeight = columns.stream().mapToInt(column -> column.metrics(fallback).height()).max().orElse(0) + labelHeight + 12;
         int screenWidth = GuiUtils.getCurrentScreenWidth();
         int screenHeight = GuiUtils.getCurrentScreenHeight();
         int x = Math.max(2, (screenWidth - totalWidth) / 2);
@@ -172,17 +214,18 @@ public class VerifierInventoryOverlay
         RenderUtils.renderBackgroundMask(ctx, x + 1, y + 1, totalWidth - 1, totalHeight - 1);
         fi.dy.masa.malilib.render.RenderUtils.drawOutlinedBox(ctx, x, y, totalWidth, totalHeight, 0xFF000000, GuiBase.COLOR_HORIZONTAL_BAR);
 
-        int xExpected = x + 8;
-        int xFound = xExpected + expectedMetrics.width() + gap;
-        int yInv = y + labelHeight + 6;
-        String pre = GuiBase.TXT_WHITE + GuiBase.TXT_BOLD;
-
-        ctx.drawString(ctx.fontRenderer(), pre + StringUtils.translate(expectedLabelKey) + GuiBase.TXT_RST, xExpected, y + 5, 0xFFFFFFFF, false);
-        ctx.drawString(ctx.fontRenderer(), pre + StringUtils.translate(foundLabelKey) + GuiBase.TXT_RST, xFound, y + 5, 0xFFFFFFFF, false);
-
+        int columnX = x + 8;
         delayRenderingHoveredStack = true;
-        renderSide(ctx, preview, expected, expectedMetrics, false, xExpected, yInv, mouseX, mouseY);
-        renderSide(ctx, preview, found, foundMetrics, true, xFound, yInv, mouseX, mouseY);
+
+        for (Column column : columns)
+        {
+            SideMetrics metrics = column.metrics(fallback);
+            ctx.drawString(ctx.fontRenderer(), GuiBase.TXT_WHITE + GuiBase.TXT_BOLD + StringUtils.translate(column.labelKey()) + GuiBase.TXT_RST,
+                    columnX, y + 5, 0xFFFFFFFF, false);
+            renderSide(ctx, column.preview(), column.side(), metrics, column.colorSlots(), columnX, y + labelHeight + 6, mouseX, mouseY);
+            columnX += metrics.width() + COLUMN_GAP;
+        }
+
         delayRenderingHoveredStack = false;
 
         if (hoveredStackToRender != null)
@@ -380,6 +423,14 @@ public class VerifierInventoryOverlay
         InventoryOverlay.renderInventoryStacks(LvcGuiMouse.at(ctx, mouseX, mouseY), type, inventory, x + metrics.slotOffsetX(),
                 y + metrics.slotOffsetY(), metrics.slotsPerRow(), 0, inventory.getContainerSize(), disabledSlots);
         infoOverlayInstance = null;
+    }
+
+    private record Column(String labelKey, @Nullable VerifierInventorySide side, VerifierInventoryPreview preview, boolean colorSlots)
+    {
+        private SideMetrics metrics(SideMetrics fallback)
+        {
+            return this.side != null ? SideMetrics.of(this.side) : fallback;
+        }
     }
 
     private record SideMetrics(int width, int height, int slotsPerRow, int slotOffsetX, int slotOffsetY, int totalSlots)

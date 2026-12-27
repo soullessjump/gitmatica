@@ -52,7 +52,7 @@ public final class LvcSpatialDiffGroups
         return List.copyOf(groups);
     }
 
-    static List<List<BlockPos>> nearbyComponents(Set<BlockPos> positions)
+    public static List<List<BlockPos>> nearbyComponents(Set<BlockPos> positions)
     {
         List<BlockPos> orderedPositions = new ArrayList<>(positions);
         orderedPositions.sort(POSITION_ORDER);

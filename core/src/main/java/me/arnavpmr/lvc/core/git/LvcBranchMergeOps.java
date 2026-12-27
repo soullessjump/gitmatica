@@ -55,7 +55,7 @@ public final class LvcBranchMergeOps
         {
             Repository repository = git.getRepository();
             MergeTips tips = MergeTips.resolve(repository, revWalk, sourceBranch);
-            LvcMergeDecisions decisions = LvcMergeDecisions.each(choices);
+            LvcMergeDecisions decisions = LvcMergeDecisions.each(choices).collectingAutomatic();
             RevCommit base = null;
 
             if (!revWalk.isMergedInto(tips.source(), tips.current()) &&
@@ -68,7 +68,8 @@ public final class LvcBranchMergeOps
             LvcMergeConflictReport report = new LvcMergeConflictReport(
                     tips.targetBranch(), tips.sourceBranch(), base == null ? null : base.getName(),
                     tips.current().getName(), tips.source().getName(),
-                    decisions.conflicts(), decisions.unresolved());
+                    decisions.conflicts(), decisions.unresolved(),
+                    decisions.automatic(), decisions.regions());
             LvcDiagnostics.debug("LvcBranchMergeOps: listed conflicts repo='{}' target='{}' source='{}' conflicts={} unresolved={} complete={}",
                     repositoryDirectory, tips.targetBranch(), tips.sourceBranch(),
                     report.conflicts().size(), report.unresolved().size(), report.complete());
@@ -164,19 +165,11 @@ public final class LvcBranchMergeOps
             LvcManifest currentManifest = LvcSemanticRepository.readCommitManifest(repository, currentCommit);
             LvcSemanticMergePlan mergePlan = LvcSemanticMergeEngine.plan(
                     repository, mergeBase, currentCommit, sourceCommit, decisions, nbtReaders);
-            List<LvcMergeConflict> blocking = decisions.unresolved();
+            List<LvcMergeConflict> unresolved = decisions.unresolved();
 
-            if (report == null)
+            if (!unresolved.isEmpty())
             {
-                // The one-choice dialog cannot show entity conflicts, so an entity-only conflict keeps the current side.
-                blocking = blocking.stream()
-                        .filter(conflict -> !(conflict instanceof LvcMergeConflict.Entities))
-                        .toList();
-            }
-
-            if (!blocking.isEmpty())
-            {
-                throw LvcMergeConflictException.unresolved(blocking);
+                throw LvcMergeConflictException.unresolved(unresolved);
             }
 
             LvcSemanticMergeResult semanticMerge = mergePlan.write(repositoryDirectory);

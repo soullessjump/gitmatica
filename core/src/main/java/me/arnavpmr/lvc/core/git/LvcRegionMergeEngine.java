@@ -81,6 +81,12 @@ final class LvcRegionMergeEngine
         LvcRegionMergeEngine engine = new LvcRegionMergeEngine(
                 mergedSite, base, current, source, decisions, nbtReaders);
         engine.findContentConflicts(regionsDecided);
+
+        if (regionsDecided)
+        {
+            decisions.noteRegions(metadataSite.id(), mergedSite.regions());
+        }
+
         return regionsDecided ? engine : null;
     }
 
@@ -240,81 +246,33 @@ final class LvcRegionMergeEngine
     @Nullable
     private LvcMergeBlockPayload choosePayload(ChunkSides chunk, int maskIndex)
     {
-        LvcMergeBlockPayload base = chunk.base().payloads().get(maskIndex);
-        LvcMergeBlockPayload current = chunk.current().payloads().get(maskIndex);
-        LvcMergeBlockPayload source = chunk.source().payloads().get(maskIndex);
+        LvcMergeBlockSides sides = new LvcMergeBlockSides(chunk.base().payloads().get(maskIndex),
+                chunk.current().payloads().get(maskIndex), chunk.source().payloads().get(maskIndex));
+        LvcMergeBlockSides.Outcome outcome = sides.outcome();
 
-        if (trackedPayloadEquals(current, source))
+        if (outcome == LvcMergeBlockSides.Outcome.SAME)
         {
-            return chooseEquivalentPayload(base, current, source);
+            return sides.merged(outcome, null);
         }
 
-        if (trackedPayloadEquals(current, base))
+        LvcIntPosition position = LvcCapturePlanner.projectPosition(
+                chunk.coordinate(), maskIndex, CHUNK_SIZE, CHUNK_SIZE, CHUNK_SIZE);
+
+        if (outcome != LvcMergeBlockSides.Outcome.CONFLICT)
         {
-            return source;
+            this.decisions.noteAutomatic(this.mergedSite.id(), position,
+                    outcome == LvcMergeBlockSides.Outcome.ONLY_YOURS_CHANGED ?
+                            LvcBranchMergeConflictResolution.YOURS : LvcBranchMergeConflictResolution.INCOMING);
+            return sides.merged(outcome, null);
         }
 
-        if (trackedPayloadEquals(source, base))
-        {
-            return current;
-        }
-
-        LvcBranchMergeConflictResolution resolution = this.decisions.choose(new LvcMergeConflict.Block(
-                this.mergedSite.id(),
-                LvcCapturePlanner.projectPosition(chunk.coordinate(), maskIndex, CHUNK_SIZE, CHUNK_SIZE, CHUNK_SIZE),
-                base, current, source));
-        return resolution == null ? null : LvcMergeDecisions.pick(resolution, base, current, source);
-    }
-
-    @Nullable
-    private static LvcMergeBlockPayload chooseEquivalentPayload(
-            @Nullable LvcMergeBlockPayload base,
-            @Nullable LvcMergeBlockPayload current,
-            @Nullable LvcMergeBlockPayload source)
-    {
-        if (current == null || source == null || fullPayloadEquals(current, source))
-        {
-            return current;
-        }
-
-        if (base != null && fullPayloadEquals(current, base))
-        {
-            return source;
-        }
-
-        return current;
+        return sides.merged(outcome, this.decisions.choose(new LvcMergeConflict.Block(
+                this.mergedSite.id(), position, sides.base(), sides.current(), sides.source())));
     }
 
     private static LvcMergeBlockPayload materialize(@Nullable LvcMergeBlockPayload payload)
     {
         return payload != null ? payload : AIR_PAYLOAD;
-    }
-
-    private static boolean trackedPayloadEquals(
-            @Nullable LvcMergeBlockPayload left,
-            @Nullable LvcMergeBlockPayload right)
-    {
-        if (left == null || right == null)
-        {
-            return left == right;
-        }
-
-        return Objects.equals(canonicalState(left), canonicalState(right)) &&
-                Arrays.equals(left.blockEntityNbt(), right.blockEntityNbt());
-    }
-
-    private static boolean fullPayloadEquals(
-            LvcMergeBlockPayload left, LvcMergeBlockPayload right)
-    {
-        return Objects.equals(left.blockState(), right.blockState()) &&
-                Arrays.equals(left.blockEntityNbt(), right.blockEntityNbt());
-    }
-
-    @Nullable
-    private static String canonicalState(@Nullable LvcMergeBlockPayload payload)
-    {
-        return payload == null ? null :
-                LvcChunkCodec.canonicalTrackedBlockState(payload.blockState());
     }
 
     private List<LvcChunk.EntityRecord> chooseEntityPayload(ChunkSides chunk) throws IOException
@@ -475,7 +433,7 @@ final class LvcRegionMergeEngine
                 new ChunkContent(Map.of(), List.of());
     }
 
-    private static Map<Integer, LvcMergeBlockPayload> payloadsByMaskIndex(LvcChunk chunk)
+    static Map<Integer, LvcMergeBlockPayload> payloadsByMaskIndex(LvcChunk chunk)
     {
         Map<Integer, byte[]> blockEntities = new HashMap<>();
         Map<Integer, LvcMergeBlockPayload> payloads = new HashMap<>();
