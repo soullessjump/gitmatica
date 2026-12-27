@@ -1,9 +1,9 @@
 package me.arnavpmr.lvc.litematica.integration.verifier;
 
-import java.util.HashSet;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Set;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
@@ -17,7 +17,7 @@ final class VerifierStructuralMismatches
 {
     private final Map<BlockPos, BlockMismatch> active = new LinkedHashMap<>();
     private final Map<BlockPos, BlockMismatch> hidden = new LinkedHashMap<>();
-    private final Set<Key> ignored = new HashSet<>();
+    private final Map<BlockPos, BlockMismatch> ignored = new HashMap<>();
 
     void clearForVerifierReset()
     {
@@ -43,7 +43,7 @@ final class VerifierStructuralMismatches
             BlockMismatch mismatch = new BlockMismatch(
                     MismatchType.MISSING, entry.getValue(), air, 1);
             Map<BlockPos, BlockMismatch> destination =
-                    this.ignored.contains(Key.of(mismatch)) ? this.hidden : this.active;
+                    mismatch.equals(this.ignored.get(entry.getKey())) ? this.hidden : this.active;
             destination.put(entry.getKey().immutable(), mismatch);
         }
     }
@@ -58,25 +58,21 @@ final class VerifierStructuralMismatches
         return this.active.size();
     }
 
-    boolean hide(BlockMismatch mismatch)
+    boolean hide(BlockMismatch mismatch, Collection<BlockPos> positions)
     {
-        Key key = Key.of(mismatch);
         boolean found = false;
 
-        for (Map.Entry<BlockPos, BlockMismatch> entry :
-                new LinkedHashMap<>(this.active).entrySet())
+        for (BlockPos position : positions)
         {
-            if (key.equals(Key.of(entry.getValue())))
+            BlockMismatch current = this.active.get(position);
+
+            if (mismatch.equals(current))
             {
-                this.active.remove(entry.getKey());
-                this.hidden.put(entry.getKey(), entry.getValue());
+                this.active.remove(position);
+                this.hidden.put(position.immutable(), current);
+                this.ignored.put(position.immutable(), current);
                 found = true;
             }
-        }
-
-        if (found)
-        {
-            this.ignored.add(key);
         }
 
         return found;
@@ -92,19 +88,5 @@ final class VerifierStructuralMismatches
     boolean hasHidden()
     {
         return !this.hidden.isEmpty() || !this.ignored.isEmpty();
-    }
-
-    private record Key(
-            MismatchType type,
-            BlockState expected,
-            BlockState found)
-    {
-        private static Key of(BlockMismatch mismatch)
-        {
-            return new Key(
-                    mismatch.mismatchType(),
-                    mismatch.stateExpected(),
-                    mismatch.stateFound());
-        }
     }
 }

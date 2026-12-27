@@ -2,10 +2,12 @@ package me.arnavpmr.lvc.litematica.integration.verifier;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
@@ -23,6 +25,8 @@ public final class GitmaticaVerifierState
     private final Map<BlockPos, BlockMismatch> inventoryMismatches = new LinkedHashMap<>();
     private final Map<BlockPos, BlockMismatch> hiddenInventoryMismatches = new LinkedHashMap<>();
     private final Map<BlockPos, BlockMismatch> hiddenBlockMismatches = new LinkedHashMap<>();
+    // Survives a verifier restart, unlike the hidden mismatches found by the current run.
+    private final Map<BlockPos, BlockMismatch> ignoredBlockMismatches = new HashMap<>();
     private final Set<BlockPos> ignoredInventoryPositions = new java.util.HashSet<>();
     private final VerifierStructuralMismatches structuralMismatches =
             new VerifierStructuralMismatches();
@@ -138,9 +142,9 @@ public final class GitmaticaVerifierState
         return this.structuralMismatches.activeCount();
     }
 
-    public boolean hideStructuralMismatches(BlockMismatch mismatch)
+    public boolean hideStructuralMismatches(BlockMismatch mismatch, Collection<BlockPos> positions)
     {
-        return this.structuralMismatches.hide(mismatch);
+        return this.structuralMismatches.hide(mismatch, positions);
     }
 
     public void resetHiddenStructuralMismatches()
@@ -148,9 +152,29 @@ public final class GitmaticaVerifierState
         this.structuralMismatches.resetHidden();
     }
 
-    public void rememberHiddenBlockMismatches(Map<BlockPos, BlockMismatch> hidden)
+    public void hideBlockMismatches(Map<BlockPos, BlockMismatch> hidden)
     {
         this.hiddenBlockMismatches.putAll(hidden);
+        this.ignoredBlockMismatches.putAll(hidden);
+    }
+
+    public boolean ignoresBlockMismatches()
+    {
+        return !this.ignoredBlockMismatches.isEmpty();
+    }
+
+    /** Returns whether the mismatch just found at the position is one the player has hidden there. */
+    public boolean keepBlockMismatchHidden(BlockPos position, @Nullable BlockMismatch found)
+    {
+        this.hiddenBlockMismatches.remove(position);
+
+        if (found == null || !found.equals(this.ignoredBlockMismatches.get(position)))
+        {
+            return false;
+        }
+
+        this.hiddenBlockMismatches.put(position.immutable(), found);
+        return true;
     }
 
     public void hideInventoryMismatch(BlockMismatch mismatch)
@@ -180,12 +204,13 @@ public final class GitmaticaVerifierState
 
     public void clearHiddenBlockMismatches()
     {
+        this.ignoredBlockMismatches.clear();
         this.hiddenBlockMismatches.clear();
     }
 
     public boolean hasHiddenMismatches()
     {
-        return !this.hiddenBlockMismatches.isEmpty() ||
+        return !this.ignoredBlockMismatches.isEmpty() ||
                !this.hiddenInventoryMismatches.isEmpty() ||
                !this.ignoredInventoryPositions.isEmpty() ||
                this.structuralMismatches.hasHidden();

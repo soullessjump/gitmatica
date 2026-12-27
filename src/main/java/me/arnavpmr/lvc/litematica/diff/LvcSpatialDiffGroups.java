@@ -5,17 +5,15 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 
 public final class LvcSpatialDiffGroups
 {
-    private static final Direction[] NEIGHBORS = Direction.values();
+    private static final int CELL_SIZE = 4;
     private static final Comparator<BlockPos> POSITION_ORDER = Comparator
             .comparingInt((BlockPos position) -> position.getX())
             .thenComparingInt(position -> position.getY())
@@ -36,7 +34,7 @@ public final class LvcSpatialDiffGroups
 
         List<Group<T>> groups = new ArrayList<>();
 
-        for (List<BlockPos> positions : connectedComponents(changesByPosition.keySet()))
+        for (List<BlockPos> positions : nearbyComponents(changesByPosition.keySet()))
         {
             EnumMap<Kind, List<T>> entries = emptyEntries();
 
@@ -54,36 +52,44 @@ public final class LvcSpatialDiffGroups
         return List.copyOf(groups);
     }
 
-    static List<List<BlockPos>> connectedComponents(Set<BlockPos> positions)
+    static List<List<BlockPos>> nearbyComponents(Set<BlockPos> positions)
     {
         List<BlockPos> orderedPositions = new ArrayList<>(positions);
         orderedPositions.sort(POSITION_ORDER);
-        Set<BlockPos> unvisited = new HashSet<>(positions);
+        Map<BlockPos, List<BlockPos>> unvisitedCells = new HashMap<>();
+
+        for (BlockPos position : orderedPositions)
+        {
+            unvisitedCells.computeIfAbsent(cell(position), ignored -> new ArrayList<>()).add(position);
+        }
+
         List<List<BlockPos>> components = new ArrayList<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
 
         for (BlockPos seed : orderedPositions)
         {
-            if (unvisited.remove(seed) == false)
+            BlockPos seedCell = cell(seed);
+
+            if (!unvisitedCells.containsKey(seedCell))
             {
                 continue;
             }
 
-            List<BlockPos> component = new ArrayList<>();
-            queue.add(seed);
+            List<BlockPos> component = new ArrayList<>(unvisitedCells.remove(seedCell));
+            queue.add(seedCell);
 
-            while (queue.isEmpty() == false)
+            while (!queue.isEmpty())
             {
-                BlockPos position = queue.removeFirst();
-                component.add(position);
+                BlockPos cell = queue.removeFirst();
 
-                for (Direction direction : NEIGHBORS)
+                for (BlockPos neighbor : BlockPos.betweenClosed(cell.offset(-1, -1, -1), cell.offset(1, 1, 1)))
                 {
-                    BlockPos neighbor = position.relative(direction);
+                    List<BlockPos> nearby = unvisitedCells.remove(neighbor);
 
-                    if (unvisited.remove(neighbor))
+                    if (nearby != null)
                     {
-                        queue.addLast(neighbor);
+                        component.addAll(nearby);
+                        queue.addLast(neighbor.immutable());
                     }
                 }
             }
@@ -93,6 +99,14 @@ public final class LvcSpatialDiffGroups
         }
 
         return List.copyOf(components);
+    }
+
+    private static BlockPos cell(BlockPos position)
+    {
+        return new BlockPos(
+                Math.floorDiv(position.getX(), CELL_SIZE),
+                Math.floorDiv(position.getY(), CELL_SIZE),
+                Math.floorDiv(position.getZ(), CELL_SIZE));
     }
 
     private static <T> EnumMap<Kind, List<T>> emptyEntries()

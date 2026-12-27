@@ -1,6 +1,7 @@
 package me.arnavpmr.lvc.litematica.diff;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import me.arnavpmr.lvc.litematica.diff.LvcSpatialDiffGroups.Group;
@@ -15,12 +16,13 @@ public final class LvcSpatialDiffGroupsIntegrationTest
 
     public static void runAll()
     {
-        run("diff groups use six-direction spatial connectivity", LvcSpatialDiffGroupsIntegrationTest::sixDirectionConnectivity);
-        run("diff groups keep diagonal changes separate and deterministically ordered", LvcSpatialDiffGroupsIntegrationTest::diagonalSeparationAndOrder);
+        run("diff groups keep every kind of adjacent change together", LvcSpatialDiffGroupsIntegrationTest::adjacentChangesShareGroup);
+        run("diff groups join changes up to four blocks apart", LvcSpatialDiffGroupsIntegrationTest::nearbyChangesShareGroup);
+        run("diff groups keep distant changes apart and deterministically ordered", LvcSpatialDiffGroupsIntegrationTest::distantChangesStayApart);
         run("diff group entry projection follows subgroup filters without losing entries", LvcSpatialDiffGroupsIntegrationTest::filteredEntryProjection);
     }
 
-    private static void sixDirectionConnectivity()
+    private static void adjacentChangesShareGroup()
     {
         BlockPos center = new BlockPos(0, 0, 0);
         List<BlockPos> positions = List.of(center, center.east(), center.west(), center.above(), center.below(),
@@ -44,22 +46,38 @@ public final class LvcSpatialDiffGroupsIntegrationTest
                 "categories without changes should remain available and empty");
     }
 
-    private static void diagonalSeparationAndOrder()
+    private static void nearbyChangesShareGroup()
     {
-        List<PositionedChange<String>> changes = List.of(
-                change(new BlockPos(10, 0, 0)),
-                change(new BlockPos(10, 0, 1)),
-                change(new BlockPos(2, 2, 2)),
-                change(new BlockPos(3, 3, 3))
-        );
+        assertGroupCount(1, "diagonal changes", new BlockPos(2, 2, 2), new BlockPos(3, 3, 3));
+        assertGroupCount(1, "changes four blocks apart on every axis", new BlockPos(3, 3, 3), new BlockPos(7, 7, 7));
+        assertGroupCount(1, "changes across a chunk section border", new BlockPos(15, 15, 15), new BlockPos(17, 16, 16));
+        assertGroupCount(1, "changes across the origin", new BlockPos(-2, -2, -2), new BlockPos(2, 2, 2));
+        assertGroupCount(1, "changes linked by another one", new BlockPos(0, 0, 0), new BlockPos(4, 0, 0),
+                new BlockPos(8, 0, 0));
+    }
 
-        List<Group<String>> groups = LvcSpatialDiffGroups.build(changes);
-        assertEquals(3, groups.size(), "diagonal-only changes should remain separate");
-        assertEquals(new BlockPos(2, 2, 2), groups.get(0).anchor(), "groups should sort by their lowest coordinate");
-        assertEquals(new BlockPos(3, 3, 3), groups.get(1).anchor(), "second group anchor");
-        assertEquals(new BlockPos(10, 0, 0), groups.get(2).anchor(), "face-adjacent group anchor");
-        assertEquals(2, groups.get(2).entries(Kind.BLOCKS_CHANGED).size(),
-                "face-adjacent payloads should stay together");
+    private static void distantChangesStayApart()
+    {
+        for (int x = -4; x < 4; x++)
+        {
+            assertGroupCount(2, "changes eight blocks apart from x=" + x, new BlockPos(x, 0, 0), new BlockPos(x + 8, 0, 0));
+        }
+
+        List<Group<String>> groups = LvcSpatialDiffGroups.build(List.of(
+                change(new BlockPos(30, 0, 1)),
+                change(new BlockPos(30, 0, 0)),
+                change(new BlockPos(3, 0, 0)),
+                change(new BlockPos(2, 9, 0)),
+                change(new BlockPos(2, 0, 3))));
+        assertEquals(List.of(new BlockPos(2, 0, 3), new BlockPos(2, 9, 0), new BlockPos(30, 0, 0)),
+                groups.stream().map(Group::anchor).toList(), "groups should sort by their lowest coordinate");
+        assertEquals(2, groups.get(2).entries(Kind.BLOCKS_CHANGED).size(), "nearby payloads should stay together");
+    }
+
+    private static void assertGroupCount(int expected, String message, BlockPos... positions)
+    {
+        assertEquals(expected, LvcSpatialDiffGroups.build(
+                Arrays.stream(positions).map(LvcSpatialDiffGroupsIntegrationTest::change).toList()).size(), message);
     }
 
     private static PositionedChange<String> change(BlockPos position)

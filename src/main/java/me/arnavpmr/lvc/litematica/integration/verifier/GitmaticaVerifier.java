@@ -27,7 +27,7 @@ public interface GitmaticaVerifier
 
     boolean gitmatica$hasIgnoredMismatches();
 
-    void gitmatica$hideMismatch(BlockMismatch mismatch);
+    void gitmatica$hideMismatch(BlockMismatch mismatch, Collection<BlockPos> positions);
 
     void gitmatica$resetHiddenMismatches();
 

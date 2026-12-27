@@ -43,6 +43,8 @@ public final class LvcVerifierHiddenMismatchIntegrationTest
         Bootstrap.bootStrap();
         run("hidden mismatch state restores cleanly",
                 LvcVerifierHiddenMismatchIntegrationTest::hiddenStateRestores);
+        run("hiding blocks affects only the chosen positions",
+                LvcVerifierHiddenMismatchIntegrationTest::hidingBlocksIsPerPosition);
         run("inventory metadata follows identity copies",
                 LvcVerifierHiddenMismatchIntegrationTest::inventoryMetadataUsesIdentity);
         run("change viewer inventory previews require the inventory subgroup",
@@ -65,7 +67,7 @@ public final class LvcVerifierHiddenMismatchIntegrationTest
         BlockMismatch inventory = VerifierMismatchMetadata.inventoryMismatch(
                 null, null, inventoryPosition, null);
 
-        state.rememberHiddenBlockMismatches(Map.of(blockPosition, block));
+        state.hideBlockMismatches(Map.of(blockPosition, block));
         state.hideInventoryMismatch(inventory);
         assertTrue(state.hasHiddenMismatches(),
                 "block and inventory hides should enable Reset Hidden");
@@ -75,6 +77,43 @@ public final class LvcVerifierHiddenMismatchIntegrationTest
         assertTrue(!state.hasHiddenMismatches(),
                 "Reset Hidden should clear every hidden category");
         VerifierMismatchMetadata.remove(inventory);
+    }
+
+    private static void hidingBlocksIsPerPosition()
+    {
+        GitmaticaVerifierState state = new GitmaticaVerifierState();
+        BlockPos hiddenPosition = new BlockPos(1, 2, 3);
+        BlockPos otherPosition = new BlockPos(40, 2, 3);
+        BlockMismatch missing = missing(Blocks.STONE.defaultBlockState());
+        BlockMismatch other = missing(Blocks.DIRT.defaultBlockState());
+
+        assertTrue(!state.ignoresBlockMismatches(), "nothing should be hidden at first");
+        state.hideBlockMismatches(Map.of(hiddenPosition, missing));
+        assertTrue(state.keepBlockMismatchHidden(hiddenPosition, missing),
+                "a recheck should keep the hidden position hidden");
+        assertTrue(!state.keepBlockMismatchHidden(otherPosition, missing),
+                "the same change elsewhere should stay visible");
+
+        state.clear();
+        assertTrue(state.hasHiddenMismatches(), "a verifier restart should keep Reset Hidden enabled");
+        assertTrue(state.keepBlockMismatchHidden(hiddenPosition, missing),
+                "a verifier restart should keep the position hidden");
+        assertEquals(Map.of(hiddenPosition, missing), state.hiddenBlockMismatches(),
+                "Reset Hidden should have the hidden mismatch to restore");
+
+        assertTrue(!state.keepBlockMismatchHidden(hiddenPosition, other),
+                "a different change at the hidden position should be visible");
+        assertEquals(Map.of(), state.hiddenBlockMismatches(),
+                "Reset Hidden must not restore a mismatch that no longer exists");
+
+        state.clearHiddenBlockMismatches();
+        assertTrue(!state.keepBlockMismatchHidden(hiddenPosition, missing),
+                "Reset Hidden should show the change again");
+    }
+
+    private static BlockMismatch missing(BlockState expected)
+    {
+        return new BlockMismatch(MismatchType.MISSING, expected, Blocks.AIR.defaultBlockState(), 1);
     }
 
     private static void inventoryMetadataUsesIdentity()
@@ -210,15 +249,15 @@ public final class LvcVerifierHiddenMismatchIntegrationTest
         state.setStructuralMismatches(expected);
         assertEquals(2, state.structuralMismatchCount(),
                 "HEAD-sourced removals should be visible");
-        assertTrue(state.hideStructuralMismatches(aggregate),
+        assertTrue(state.hideStructuralMismatches(aggregate, List.of(first)),
                 "Hide should match an aggregated structural row by state pair");
-        assertEquals(0, state.structuralMismatchCount(),
-                "Hide should remove every matching structural position");
+        assertEquals(List.of(second), List.copyOf(state.structuralMismatches().keySet()),
+                "Hide should keep the same removal at other positions");
 
         state.clear();
         state.setStructuralMismatches(expected);
-        assertEquals(0, state.structuralMismatchCount(),
-                "verifier restart should preserve the hidden state-pair filter");
+        assertEquals(List.of(second), List.copyOf(state.structuralMismatches().keySet()),
+                "verifier restart should preserve the hidden position");
         assertTrue(state.hasHiddenMismatches(),
                 "hidden structural rows should keep Reset Hidden enabled");
 

@@ -9,7 +9,6 @@ import me.arnavpmr.lvc.litematica.diff.LvcSpatialDiffGroups.Kind;
 import me.arnavpmr.lvc.litematica.diff.LvcVerifierDiffGroups.Entry;
 
 import fi.dy.masa.litematica.schematic.verifier.SchematicVerifier;
-import fi.dy.masa.litematica.schematic.verifier.SchematicVerifier.BlockMismatch;
 import me.arnavpmr.lvc.litematica.integration.verifier.VerifierInventoryPreview;
 
 public interface LvcChangeViewerView
@@ -27,8 +26,6 @@ public interface LvcChangeViewerView
     void toggleExpanded(LvcChangeEntry entry);
 
     SchematicVerifier verifier();
-
-    void hideMismatch(BlockMismatch mismatch);
 
     void openEntryMenu(LvcChangeEntry entry, int mouseX, int mouseY);
 

@@ -28,6 +28,7 @@ import fi.dy.masa.litematica.schematic.verifier.SchematicVerifier.BlockMismatch;
 import fi.dy.masa.litematica.schematic.verifier.SchematicVerifier.MismatchType;
 import fi.dy.masa.litematica.schematic.verifier.SchematicVerifier.MismatchRenderPos;
 import me.arnavpmr.lvc.litematica.integration.verifier.VerifierInventoryPreview;
+import me.arnavpmr.lvc.litematica.integration.verifier.GitmaticaVerifier;
 import me.arnavpmr.lvc.litematica.integration.verifier.GitmaticaVerifiers;
 import fi.dy.masa.litematica.util.BlockInfoListType;
 import fi.dy.masa.malilib.util.input.ScanCodes;
@@ -523,15 +524,10 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
         return this.verifier;
     }
 
-    @Override
-    public void hideMismatch(BlockMismatch mismatch)
+    void hideEntries(List<Entry> entries)
     {
-        this.hideMismatches(List.of(mismatch));
-    }
-
-    void hideMismatches(List<BlockMismatch> mismatches)
-    {
-        mismatches.forEach(GitmaticaVerifiers.extension(this.verifier)::gitmatica$hideMismatch);
+        GitmaticaVerifier extension = GitmaticaVerifiers.extension(this.verifier);
+        entries.forEach(entry -> extension.gitmatica$hideMismatch(entry.mismatch(), entry.positions()));
         this.initGui();
     }
 

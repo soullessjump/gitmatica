@@ -194,6 +194,31 @@ abstract class MixinSchematicVerifier implements GitmaticaVerifier
         }
     }
 
+    @Inject(method = "checkBlockStates", at = @At("RETURN"))
+    private void gitmatica$keepHiddenMismatchesHidden(
+            int x,
+            int y,
+            int z,
+            BlockState expected,
+            BlockState found,
+            CallbackInfo callbackInfo)
+    {
+        if (!this.gitmatica$state.ignoresBlockMismatches())
+        {
+            return;
+        }
+
+        BlockPos position = new BlockPos(x, y, z);
+        BlockMismatch mismatch = this.blockMismatches.get(position);
+
+        if (this.gitmatica$state.keepBlockMismatchHidden(position, mismatch))
+        {
+            this.blockMismatches.remove(position);
+            this.gitmatica$positionsFor(mismatch.mismatchType())
+                    .remove(Pair.of(mismatch.stateExpected(), mismatch.stateFound()), position);
+        }
+    }
+
     @Inject(method = "startVerification", at = @At("HEAD"), cancellable = true)
     private void gitmatica$startAfterAuthoritativeScan(
             ClientLevel clientWorld,
@@ -336,7 +361,7 @@ abstract class MixinSchematicVerifier implements GitmaticaVerifier
     }
 
     @Override
-    public void gitmatica$hideMismatch(BlockMismatch mismatch)
+    public void gitmatica$hideMismatch(BlockMismatch mismatch, Collection<BlockPos> positions)
     {
         if (VerifierMismatchMetadata.isInventoryMismatch(mismatch))
         {
@@ -352,17 +377,27 @@ abstract class MixinSchematicVerifier implements GitmaticaVerifier
         {
             Map<BlockPos, BlockMismatch> hidden = new LinkedHashMap<>();
 
-            for (Map.Entry<BlockPos, BlockMismatch> entry : this.blockMismatches.entrySet())
+            for (BlockPos position : positions)
             {
-                if (entry.getValue().equals(mismatch))
+                BlockMismatch current = this.blockMismatches.get(position);
+
+                if (mismatch.equals(current))
                 {
-                    hidden.put(entry.getKey().immutable(), entry.getValue());
+                    this.blockMismatches.remove(position);
+                    hidden.put(position.immutable(), current);
                 }
             }
 
-            this.gitmatica$state.rememberHiddenBlockMismatches(hidden);
-            this.gitmatica$state.hideStructuralMismatches(mismatch);
-            ((SchematicVerifier) (Object) this).ignoreStateMismatch(mismatch);
+            if (!hidden.isEmpty())
+            {
+                this.gitmatica$positionsFor(mismatch.mismatchType())
+                        .get(Pair.of(mismatch.stateExpected(), mismatch.stateFound()))
+                        .removeAll(hidden.keySet());
+            }
+
+            this.gitmatica$state.hideBlockMismatches(hidden);
+            this.gitmatica$state.hideStructuralMismatches(mismatch, positions);
+            this.updateMismatchOverlays();
         }
     }
 

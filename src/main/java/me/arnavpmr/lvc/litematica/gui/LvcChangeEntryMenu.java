@@ -9,7 +9,6 @@ import me.arnavpmr.lvc.litematica.diff.LvcSpatialDiffGroups.Kind;
 import me.arnavpmr.lvc.litematica.diff.LvcVerifierDiffGroups.Entry;
 import me.arnavpmr.lvc.litematica.gui.widgets.LvcChangeEntry;
 import me.arnavpmr.lvc.litematica.gui.widgets.WidgetLvcActionMenu;
-import fi.dy.masa.litematica.schematic.verifier.SchematicVerifier.BlockMismatch;
 
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.util.StringUtils;
@@ -59,19 +58,19 @@ enum LvcChangeEntryMenu
         switch (this)
         {
             case TOGGLE -> viewer.toggleExpanded(entry);
-            case HIDE -> viewer.hideMismatches(mismatches(viewer, entry));
+            case HIDE -> viewer.hideEntries(hiddenEntries(viewer, entry));
             case COPY_POSITION -> copyPosition(entry);
         }
     }
 
-    private static List<BlockMismatch> mismatches(GuiLvcChangeViewer viewer, LvcChangeEntry entry)
+    private static List<Entry> hiddenEntries(GuiLvcChangeViewer viewer, LvcChangeEntry entry)
     {
         if (entry.type() == LvcChangeEntry.Type.DATA)
         {
-            return entry.mismatch() != null ? List.of(entry.mismatch()) : List.of();
+            return entry.data() != null ? List.of(entry.data()) : List.of();
         }
 
-        List<BlockMismatch> mismatches = new ArrayList<>();
+        List<Entry> hidden = new ArrayList<>();
 
         for (Group<Entry> group : viewer.spatialGroups())
         {
@@ -84,12 +83,12 @@ enum LvcChangeEntryMenu
             {
                 if ((entry.kind() == null || entry.kind() == kind) && viewer.isKindVisible(kind))
                 {
-                    group.entries(kind).forEach(data -> mismatches.add(data.mismatch()));
+                    hidden.addAll(group.entries(kind));
                 }
             }
         }
 
-        return mismatches;
+        return hidden;
     }
 
     private static void copyPosition(LvcChangeEntry entry)
