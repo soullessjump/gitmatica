@@ -36,6 +36,7 @@ import me.arnavpmr.lvc.litematica.gui.LvcGuiMouse;
 public class VerifierInventoryOverlay
 {
     private static final int COLUMN_GAP = 8;
+    private static final int MOUSE_GAP = 18;
 
     public static final float MISSING_ITEM_ALPHA = 0.5F;
 
@@ -163,7 +164,7 @@ public class VerifierInventoryOverlay
             return;
         }
 
-        renderColumns(ctx, List.of(new Column(expectedLabelKey, expected, preview, false),
+        renderColumns(ctx, false, List.of(new Column(expectedLabelKey, expected, preview, false),
                 new Column(foundLabelKey, found, preview, true)), mouseX, mouseY);
     }
 
@@ -185,7 +186,7 @@ public class VerifierInventoryOverlay
             columns.add(new Column("gitmatica.gui.label.lvc_merge.result", merged, new VerifierInventoryPreview(pos, base, merged), true));
         }
 
-        renderColumns(ctx, columns, mouseX, mouseY);
+        renderColumns(ctx, true, columns, mouseX, mouseY);
     }
 
     private static SideMetrics fallbackMetrics(List<Column> columns)
@@ -193,7 +194,7 @@ public class VerifierInventoryOverlay
         return SideMetrics.of(columns.stream().map(Column::side).filter(Objects::nonNull).findFirst().orElse(null));
     }
 
-    private static void renderColumns(GuiContext ctx, List<Column> columns, int mouseX, int mouseY)
+    private static void renderColumns(GuiContext ctx, boolean besideMouse, List<Column> columns, int mouseX, int mouseY)
     {
         SideMetrics fallback = fallbackMetrics(columns);
         int labelHeight = 14;
@@ -207,6 +208,15 @@ public class VerifierInventoryOverlay
         int totalHeight = lineHeight * lines + 6;
         int x = Math.max(2, (screenWidth - totalWidth) / 2);
         int y = Math.max(2, screenHeight / 2 - totalHeight);
+
+        if (besideMouse && mouseY + MOUSE_GAP + totalHeight < screenHeight)
+        {
+            y = mouseY + MOUSE_GAP;
+        }
+        else if (besideMouse && mouseY - MOUSE_GAP - totalHeight > 0)
+        {
+            y = mouseY - MOUSE_GAP - totalHeight;
+        }
 
         RenderUtils.renderBackgroundMask(ctx, x + 1, y + 1, totalWidth - 1, totalHeight - 1);
         fi.dy.masa.malilib.render.RenderUtils.drawOutlinedBox(ctx, x, y, totalWidth, totalHeight, 0xFF000000, GuiBase.COLOR_HORIZONTAL_BAR);

@@ -488,6 +488,7 @@
   "gitmatica.gui.label.lvc_merge.section_structure": "Structure (choose first)",
   "gitmatica.gui.label.lvc_merge.section_blocks": "All block conflicts (%s)",
   "gitmatica.gui.label.lvc_merge.section_entities": "Entities",
+  "gitmatica.gui.label.lvc_merge.section_one_side": "Changed on one side only (%s)",
   "gitmatica.gui.label.lvc_merge.section_automatic": "Merged by itself (%s)",
   "gitmatica.gui.label.lvc_merge.group": "Group %s (%s)",
   "gitmatica.gui.label.lvc_merge.open": "%s open",

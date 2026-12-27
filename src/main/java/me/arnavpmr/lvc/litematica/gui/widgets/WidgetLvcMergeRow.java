@@ -41,13 +41,13 @@ public class WidgetLvcMergeRow extends WidgetListEntryBase<LvcMergeRow>
     @Nullable private VerifierInventorySide merged;
 
     public WidgetLvcMergeRow(int x, int y, int width, int height, boolean isOdd, LvcMergeRow entry, int listIndex,
-                             LvcMergeSession session, Runnable toggle)
+                             LvcMergeSession session, boolean compareOnly, Runnable toggle)
     {
         super(x, y, width, height, entry, listIndex);
         this.isOdd = isOdd;
         this.session = session;
         this.toggle = toggle;
-        this.label = label(entry);
+        this.label = label(entry, compareOnly);
     }
 
     public static int sideColor(@Nullable LvcBranchMergeConflictResolution side)
@@ -67,14 +67,16 @@ public class WidgetLvcMergeRow extends WidgetListEntryBase<LvcMergeRow>
         return StringUtils.translate("gitmatica.gui.button.lvc_project.merge_accept_" + side.name().toLowerCase(Locale.ROOT));
     }
 
-    private static String label(LvcMergeRow row)
+    private static String label(LvcMergeRow row, boolean compareOnly)
     {
         return switch (row.type())
         {
             case STRUCTURE -> StringUtils.translate("gitmatica.gui.label.lvc_merge.section_structure");
             case BLOCKS -> StringUtils.translate("gitmatica.gui.label.lvc_merge.section_blocks", row.conflicts().size());
             case ENTITIES -> StringUtils.translate("gitmatica.gui.label.lvc_merge.section_entities");
-            case AUTOMATIC -> StringUtils.translate("gitmatica.gui.label.lvc_merge.section_automatic", row.automatic().size() + row.automaticEntities().size());
+            case AUTOMATIC -> StringUtils.translate(compareOnly ?
+                    "gitmatica.gui.label.lvc_merge.section_one_side" : "gitmatica.gui.label.lvc_merge.section_automatic",
+                    row.automatic().size() + row.automaticEntities().size());
             case GROUP -> StringUtils.translate("gitmatica.gui.label.lvc_merge.group", row.number(), row.conflicts().size());
             case AUTOMATIC_GROUP -> StringUtils.translate("gitmatica.gui.label.lvc_merge.group", row.number(), row.automatic().size());
             case AUTOMATIC_ENTITIES -> LvcMergeConflictText.title(row.automaticEntities().getFirst().sides());

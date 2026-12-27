@@ -488,6 +488,7 @@
   "gitmatica.gui.label.lvc_merge.section_structure": "結構（請先選）",
   "gitmatica.gui.label.lvc_merge.section_blocks": "全部方塊衝突（%s）",
   "gitmatica.gui.label.lvc_merge.section_entities": "實體",
+  "gitmatica.gui.label.lvc_merge.section_one_side": "只有一邊改過（%s）",
   "gitmatica.gui.label.lvc_merge.section_automatic": "已自動合併（%s）",
   "gitmatica.gui.label.lvc_merge.group": "組 %s（%s）",
   "gitmatica.gui.label.lvc_merge.open": "%s 處未選",

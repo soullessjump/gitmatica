@@ -12,11 +12,13 @@ import fi.dy.masa.malilib.render.GuiContext;
 public class WidgetListLvcMergeRows extends WidgetListBase<LvcMergeRow, WidgetLvcMergeRow>
 {
     private final LvcMergeSession session;
+    private final boolean compareOnly;
 
-    public WidgetListLvcMergeRows(int x, int y, int width, int height, LvcMergeSession session,
+    public WidgetListLvcMergeRows(int x, int y, int width, int height, LvcMergeSession session, boolean compareOnly,
                                   ISelectionListener<LvcMergeRow> selectionListener)
     {
         super(x, y, width, height, selectionListener);
+        this.compareOnly = compareOnly;
         this.browserEntryHeight = 18;
         this.session = session;
     }
@@ -48,7 +50,7 @@ public class WidgetListLvcMergeRows extends WidgetListBase<LvcMergeRow, WidgetLv
     @Override
     protected WidgetLvcMergeRow createListEntryWidget(int x, int y, int listIndex, boolean isOdd, LvcMergeRow entry)
     {
-        return new WidgetLvcMergeRow(x, y, this.browserEntryWidth, this.browserEntryHeight, isOdd, entry, listIndex, this.session,
+        return new WidgetLvcMergeRow(x, y, this.browserEntryWidth, this.browserEntryHeight, isOdd, entry, listIndex, this.session, this.compareOnly,
                 () ->
                 {
                     this.session.toggleExpanded(entry);

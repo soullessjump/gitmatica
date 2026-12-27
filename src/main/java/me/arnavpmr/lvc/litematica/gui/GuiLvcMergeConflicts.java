@@ -101,7 +101,8 @@ public class GuiLvcMergeConflicts extends GuiListBase<LvcMergeRow, WidgetLvcMerg
     @Override
     protected WidgetListLvcMergeRows createListWidget(int listX, int listY)
     {
-        return new WidgetListLvcMergeRows(listX, listY, this.getBrowserWidth(), this.getBrowserHeight(), this.session, this);
+        return new WidgetListLvcMergeRows(listX, listY, this.getBrowserWidth(), this.getBrowserHeight(), this.session,
+                this.mergeAction == null, this);
     }
 
     @Override
@@ -407,7 +408,12 @@ public class GuiLvcMergeConflicts extends GuiListBase<LvcMergeRow, WidgetLvcMerg
             String place = this.views.placeNumber() + " / " + this.views.placeCount();
             this.drawString(ctx, place, this.previousButton.getX() + 20 + (NAVIGATION_WIDTH - this.getStringWidth(place)) / 2, y, 0xFFF0F0F0);
         }
+    }
 
+    @Override
+    public void drawHoveredWidget(GuiContext ctx)
+    {
+        super.drawHoveredWidget(ctx);
         ctx.nextStratum();
         this.getListWidget().renderHoveredInventories(ctx);
     }
