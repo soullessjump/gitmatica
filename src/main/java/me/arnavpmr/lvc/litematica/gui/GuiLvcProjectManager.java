@@ -555,7 +555,8 @@ public class GuiLvcProjectManager
                 this.controller.buttonListener(GuiLvcProjectButtonType.PUSH),
                 this.controller.buttonListener(GuiLvcProjectButtonType.PULL),
                 this.controller::handleBranchDropdownSelection,
-                this::openBranchActionMenuFromDropdown
+                this::openBranchActionMenuFromDropdown,
+                () -> this.controller.branchActions.handleBranchMenuAction(LvcBranchMenuAction.MERGE)
         );
         LvcVersionRules.PushAvailability push = this.status.pushAvailability();
         controls.setPushEnabled(() -> push == LvcVersionRules.PushAvailability.AVAILABLE || GuiLvcProjectController.isLeftShiftDown());

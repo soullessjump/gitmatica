@@ -47,7 +47,8 @@ final class LvcVersionWorkflow
             return;
         }
 
-        Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Save Version");
+        Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Save Version",
+                () -> commitStoredSelectionWithCurrentSelectionFallback(controller, message));
 
         if (handle.isEmpty())
         {
@@ -114,7 +115,8 @@ final class LvcVersionWorkflow
             return;
         }
 
-        Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Update Areas");
+        Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Update Areas",
+                () -> updateAreasFromCurrentSelection(controller));
 
         if (handle.isEmpty())
         {

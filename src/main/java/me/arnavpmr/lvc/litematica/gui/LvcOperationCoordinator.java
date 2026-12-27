@@ -26,7 +26,7 @@ final class LvcOperationCoordinator
     {
     }
 
-    static Optional<LvcOperationHandle> acquire(GuiLvcProjectController controller, String name)
+    static Optional<LvcOperationHandle> acquire(GuiLvcProjectController controller, String name, Runnable retry)
     {
         Path repositoryDirectory = controller.gui.repositoryDirectory;
 
@@ -39,8 +39,7 @@ final class LvcOperationCoordinator
 
         if (handle.isEmpty())
         {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running",
-                    LvcTaskRegistry.activeOperationName());
+            LvcBusyOperation.ask(retry);
         }
         else
         {

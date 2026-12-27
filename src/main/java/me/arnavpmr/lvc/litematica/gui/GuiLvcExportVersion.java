@@ -11,7 +11,6 @@ import me.arnavpmr.lvc.litematica.export.LvcVersionExportWorkflow;
 import me.arnavpmr.lvc.core.semantic.LvcExportResult;
 import me.arnavpmr.lvc.litematica.task.LvcSemanticExportTask;
 import me.arnavpmr.lvc.core.task.LvcTaskCallbacks;
-import me.arnavpmr.lvc.core.task.LvcTaskRegistry;
 import me.arnavpmr.lvc.litematica.task.LvcTaskScheduling;
 import net.minecraft.client.gui.screens.Screen;
 import fi.dy.masa.litematica.data.DataManager;
@@ -98,8 +97,7 @@ public class GuiLvcExportVersion extends GuiSchematicSaveBase
 
         if (this.exporting)
         {
-            this.addMessage(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running",
-                    LvcVersionExportWorkflow.OPERATION_NAME);
+            LvcBusyOperation.ask(this::save);
             return;
         }
 
@@ -124,8 +122,7 @@ public class GuiLvcExportVersion extends GuiSchematicSaveBase
 
         if (task.isEmpty())
         {
-            this.addMessage(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running",
-                    LvcTaskRegistry.activeOperationName());
+            LvcBusyOperation.ask(this::save);
             return;
         }
 

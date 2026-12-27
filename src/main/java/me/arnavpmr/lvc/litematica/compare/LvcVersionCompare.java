@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc.litematica.compare;
 
+import me.arnavpmr.lvc.litematica.gui.LvcBusyOperation;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -111,10 +112,11 @@ public final class LvcVersionCompare
 
         if (handle.isEmpty())
         {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running", LvcTaskRegistry.activeOperationName());
+            LvcBusyOperation.ask(() -> start(plan));
             return;
         }
 
+        LvcTaskRegistry.allowEnding(handle.get(), () -> end(null));
         current = new LvcVersionCompare(plan, level, handle.get());
         current.loadOverlay();
     }

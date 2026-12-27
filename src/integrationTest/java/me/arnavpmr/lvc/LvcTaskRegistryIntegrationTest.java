@@ -34,6 +34,10 @@ final class LvcTaskRegistryIntegrationTest
                 LvcTaskRegistryIntegrationTest::taskOutcomeReleasesTheLockAndDeliversOnce);
         IntegrationTestSupport.run("task outcome drops callbacks from before a world unload",
                 LvcTaskRegistryIntegrationTest::taskOutcomeDropsCallbacksFromBeforeAWorldUnload);
+        IntegrationTestSupport.run("only operations that allow it can be ended early",
+                LvcTaskRegistryIntegrationTest::onlyOperationsThatAllowItCanBeEndedEarly);
+        IntegrationTestSupport.run("an ending is forgotten when its operation is over",
+                LvcTaskRegistryIntegrationTest::endingIsForgottenWhenItsOperationIsOver);
     }
 
     private static void overlayLoadingBlocksForegroundOperations()
@@ -129,5 +133,45 @@ final class LvcTaskRegistryIntegrationTest
 
         IntegrationTestSupport.assertTrue(!outcome.isCurrentWorld(), "outcome belongs to the previous world");
         IntegrationTestSupport.assertEquals(List.of("scheduled tasks removed"), events, "stale callbacks dropped");
+    }
+
+    private static void onlyOperationsThatAllowItCanBeEndedEarly()
+    {
+        Path repository = Path.of("build", "integration-test", "operation-ending");
+        IntegrationTestSupport.assertTrue(LvcTaskRegistry.blockingOperation().isEmpty(), "nothing blocks at first");
+
+        LvcOperationHandle checkout = LvcTaskRegistry.tryAcquire("LVC Checkout", repository).orElseThrow();
+        IntegrationTestSupport.assertEquals(checkout, LvcTaskRegistry.blockingOperation().orElseThrow(), "foreground operation blocks");
+        IntegrationTestSupport.assertTrue(LvcTaskRegistry.endingOf(checkout).isEmpty(), "checkout can only be waited for");
+        LvcTaskRegistry.release(checkout);
+
+        LvcOperationHandle compare = LvcTaskRegistry.tryAcquireBackground("LVC Compare Versions", repository).orElseThrow();
+        LvcTaskRegistry.allowEnding(compare, () -> LvcTaskRegistry.release(compare));
+        LvcTaskRegistry.Ending ending = LvcTaskRegistry.endingOf(LvcTaskRegistry.blockingOperation().orElseThrow()).orElseThrow();
+        IntegrationTestSupport.assertTrue(!ending.stepsAside(), "a comparison is ended only after asking");
+        ending.action().run();
+        IntegrationTestSupport.assertTrue(!LvcTaskRegistry.hasActiveOperation(), "ending frees the way");
+
+        LvcOperationHandle scan = LvcTaskRegistry.tryAcquire("LVC Status Scan", repository).orElseThrow();
+        LvcTaskRegistry.allowSteppingAside(scan, () -> LvcTaskRegistry.release(scan));
+        IntegrationTestSupport.assertTrue(LvcTaskRegistry.endingOf(scan).orElseThrow().stepsAside(), "the status scan steps aside");
+        LvcTaskRegistry.release(scan);
+    }
+
+    private static void endingIsForgottenWhenItsOperationIsOver()
+    {
+        Path repository = Path.of("build", "integration-test", "operation-ending-over");
+        LvcOperationHandle released = LvcTaskRegistry.tryAcquireBackground("LVC Pull", repository).orElseThrow();
+        LvcTaskRegistry.allowEnding(released, () -> {});
+        LvcTaskRegistry.release(released);
+        IntegrationTestSupport.assertTrue(LvcTaskRegistry.endingOf(released).isEmpty(), "release forgets the ending");
+
+        LvcTaskRegistry.allowEnding(released, () -> {});
+        IntegrationTestSupport.assertTrue(LvcTaskRegistry.endingOf(released).isEmpty(), "a finished operation gets no ending");
+
+        LvcOperationHandle unloaded = LvcTaskRegistry.tryAcquire("LVC Export", repository).orElseThrow();
+        LvcTaskRegistry.allowEnding(unloaded, () -> {});
+        LvcTaskWorldFence.abortActiveOperationForWorldUnload();
+        IntegrationTestSupport.assertTrue(LvcTaskRegistry.endingOf(unloaded).isEmpty(), "world unload forgets the ending");
     }
 }

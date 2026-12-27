@@ -5,7 +5,6 @@ import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
 import java.util.List;
 import javax.annotation.Nullable;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
-import me.arnavpmr.lvc.core.task.LvcTaskRegistry;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.util.StringUtils;
@@ -70,9 +69,8 @@ final class LvcBranchActions
 
     private void promptCreateBranch()
     {
-        if (LvcTaskRegistry.hasActiveOperation())
+        if (LvcBusyOperation.blocks(this::promptCreateBranch))
         {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running", LvcTaskRegistry.activeOperationName());
             return;
         }
 
@@ -90,9 +88,8 @@ final class LvcBranchActions
 
     private void promptDeleteBranch()
     {
-        if (LvcTaskRegistry.hasActiveOperation())
+        if (LvcBusyOperation.blocks(this::promptDeleteBranch))
         {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running", LvcTaskRegistry.activeOperationName());
             return;
         }
 
@@ -111,9 +108,8 @@ final class LvcBranchActions
 
     private void promptRenameBranch()
     {
-        if (LvcTaskRegistry.hasActiveOperation())
+        if (LvcBusyOperation.blocks(this::promptRenameBranch))
         {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running", LvcTaskRegistry.activeOperationName());
             return;
         }
 
@@ -132,9 +128,8 @@ final class LvcBranchActions
 
     private void promptMergeBranch()
     {
-        if (LvcTaskRegistry.hasActiveOperation())
+        if (LvcBusyOperation.blocks(this::promptMergeBranch))
         {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running", LvcTaskRegistry.activeOperationName());
             return;
         }
 
@@ -210,12 +205,6 @@ final class LvcBranchActions
     @Nullable
     String deleteBranch(@Nullable String branchName)
     {
-        if (LvcTaskRegistry.hasActiveOperation())
-        {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running", LvcTaskRegistry.activeOperationName());
-            return null;
-        }
-
         if (branchName == null || branchName.isBlank())
         {
             LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.delete_branch_required");
@@ -242,9 +231,8 @@ final class LvcBranchActions
 
     boolean renameBranch(@Nullable String oldBranchName, String newBranchName)
     {
-        if (LvcTaskRegistry.hasActiveOperation())
+        if (LvcBusyOperation.blocks(() -> this.renameBranch(oldBranchName, newBranchName)))
         {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running", LvcTaskRegistry.activeOperationName());
             return false;
         }
 

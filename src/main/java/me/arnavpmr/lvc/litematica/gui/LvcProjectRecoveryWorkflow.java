@@ -132,7 +132,8 @@ final class LvcProjectRecoveryWorkflow
             return;
         }
 
-        Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Recovery");
+        Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Recovery",
+                () -> restartInterruptedOperation(controller, entry, operation));
 
         if (handle.isEmpty())
         {
@@ -271,7 +272,8 @@ final class LvcProjectRecoveryWorkflow
             return;
         }
 
-        Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Recovery");
+        Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Recovery",
+                () -> abortInterruptedCheckout(controller, entry, operation));
 
         if (handle.isEmpty())
         {
@@ -329,7 +331,8 @@ final class LvcProjectRecoveryWorkflow
             return;
         }
 
-        Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Recovery");
+        Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Recovery",
+                () -> abortInterruptedDeleteVersion(controller, entry, operation));
 
         if (handle.isEmpty())
         {
@@ -407,7 +410,8 @@ final class LvcProjectRecoveryWorkflow
             return;
         }
 
-        Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Recovery");
+        Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Recovery",
+                () -> abortInterruptedMerge(controller, entry, operation));
 
         if (handle.isEmpty())
         {

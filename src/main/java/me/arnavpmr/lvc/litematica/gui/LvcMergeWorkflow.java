@@ -67,10 +67,8 @@ final class LvcMergeWorkflow
 
     static void mergeBranch(GuiLvcProjectController controller, String sourceBranch)
     {
-        if (LvcTaskRegistry.hasActiveOperation())
+        if (LvcBusyOperation.blocks(() -> mergeBranch(controller, sourceBranch)))
         {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running",
-                    LvcTaskRegistry.activeOperationName());
             return;
         }
 
@@ -102,7 +100,8 @@ final class LvcMergeWorkflow
             return;
         }
 
-        Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Merge Branch");
+        Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Merge Branch",
+                () -> mergeBranch(controller, sourceBranch));
 
         if (handle.isEmpty())
         {

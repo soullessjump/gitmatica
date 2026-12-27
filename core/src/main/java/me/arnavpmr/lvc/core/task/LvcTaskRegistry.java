@@ -13,6 +13,7 @@ public final class LvcTaskRegistry
     private static LvcOperationHandle activeOperation;
     private static Runnable activeAbortCleanup;
     private static final Map<BackgroundOperationKey, LvcOperationHandle> activeBackgroundOperations = new HashMap<>();
+    private static final Map<UUID, Ending> endings = new HashMap<>();
     private static long worldEpoch;
     private static boolean worldUnloadInProgress;
 
@@ -57,6 +58,7 @@ public final class LvcTaskRegistry
     public static synchronized void release(LvcOperationHandle handle)
     {
         Objects.requireNonNull(handle, "handle");
+        endings.remove(handle.id());
 
         if (activeOperation != null && activeOperation.id().equals(handle.id()))
         {
@@ -106,6 +108,7 @@ public final class LvcTaskRegistry
             activeAbortCleanup = null;
             backgroundOperationCount = activeBackgroundOperations.size();
             activeBackgroundOperations.clear();
+            endings.clear();
         }
 
         try
@@ -187,9 +190,47 @@ public final class LvcTaskRegistry
         return Optional.ofNullable(activeOperation);
     }
 
+    public static synchronized Optional<LvcOperationHandle> blockingOperation()
+    {
+        return activeOperation != null ? Optional.of(activeOperation) : activeBackgroundOperations.values().stream().findFirst();
+    }
+
+    /** Lets a person end this operation early. Operations without an ending can only be waited for. */
+    public static void allowEnding(LvcOperationHandle handle, Runnable end)
+    {
+        setEnding(handle, new Ending(end, false));
+    }
+
+    /** Lets this operation be ended without asking, because Gitmatica started it and repeats it by itself. */
+    public static void allowSteppingAside(LvcOperationHandle handle, Runnable end)
+    {
+        setEnding(handle, new Ending(end, true));
+    }
+
+    public static synchronized Optional<Ending> endingOf(LvcOperationHandle handle)
+    {
+        return Optional.ofNullable(endings.get(handle.id()));
+    }
+
+    private static synchronized void setEnding(LvcOperationHandle handle, Ending ending)
+    {
+        if (isActive(handle) || activeBackgroundOperations.containsValue(handle))
+        {
+            endings.put(handle.id(), ending);
+        }
+    }
+
     public static synchronized boolean hasActiveBackgroundOperation(String name, Path repositoryDirectory)
     {
         return activeBackgroundOperations.containsKey(BackgroundOperationKey.of(name, repositoryDirectory));
+    }
+
+    public record Ending(Runnable action, boolean stepsAside)
+    {
+        public Ending
+        {
+            Objects.requireNonNull(action, "action");
+        }
     }
 
     private record BackgroundOperationKey(String name, Path repositoryDirectory)

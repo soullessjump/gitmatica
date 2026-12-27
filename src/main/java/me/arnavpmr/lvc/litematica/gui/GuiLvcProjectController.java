@@ -429,13 +429,19 @@ final class GuiLvcProjectController
 
         boolean softLoad = isLeftShiftDown();
 
-        if (LvcTaskRegistry.hasActiveOperation())
+        Runnable load = () -> this.loadBranch(branchName, softLoad);
+
+        if (LvcBusyOperation.blocks(load))
         {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running", LvcTaskRegistry.activeOperationName());
             this.gui.syncBranchDropdownSelection();
             return;
         }
 
+        load.run();
+    }
+
+    private void loadBranch(String branchName, boolean softLoad)
+    {
         if (softLoad)
         {
             this.softLoadBranch(branchName);
@@ -706,7 +712,7 @@ final class GuiLvcProjectController
                 return;
             }
 
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running", LvcTaskRegistry.activeOperationName());
+            LvcBusyOperation.ask(() -> this.scheduleSemanticTrackingOverlay(forceReload, startVerifier, softLoadedCommitId));
             return;
         }
 
@@ -856,9 +862,8 @@ final class GuiLvcProjectController
             return;
         }
 
-        if (LvcTaskRegistry.hasActiveOperation() && !(comparing && type == GuiLvcProjectButtonType.VIEW_CHANGES))
+        if (!(comparing && type == GuiLvcProjectButtonType.VIEW_CHANGES) && LvcBusyOperation.blocks(() -> this.handleButton(type)))
         {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running", LvcTaskRegistry.activeOperationName());
             return;
         }
 

@@ -37,10 +37,8 @@ final class LvcVersionDeleteWorkflow
             return;
         }
 
-        if (LvcTaskRegistry.hasActiveOperation())
+        if (LvcBusyOperation.blocks(() -> prompt(controller, commit)))
         {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running",
-                    LvcTaskRegistry.activeOperationName());
             return;
         }
 
@@ -86,10 +84,8 @@ final class LvcVersionDeleteWorkflow
 
     private static void keepChanges(GuiLvcProjectController controller, LvcCommitInfo commit)
     {
-        if (LvcTaskRegistry.hasActiveOperation())
+        if (LvcBusyOperation.blocks(() -> keepChanges(controller, commit)))
         {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running",
-                    LvcTaskRegistry.activeOperationName());
             return;
         }
 
@@ -122,7 +118,8 @@ final class LvcVersionDeleteWorkflow
             return;
         }
 
-        Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, OPERATION_NAME);
+        Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, OPERATION_NAME,
+                () -> deleteChanges(controller, commit));
 
         if (handle.isEmpty())
         {

@@ -39,10 +39,8 @@ public final class LvcCreateProjectAction
             return;
         }
 
-        if (LvcTaskRegistry.hasActiveOperation())
+        if (LvcBusyOperation.blocks(() -> promptFromSaveGui(gui)))
         {
-            gui.addMessage(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running",
-                    LvcTaskRegistry.activeOperationName());
             return;
         }
 
@@ -87,8 +85,7 @@ public final class LvcCreateProjectAction
 
             if (acquiredHandle.isEmpty())
             {
-                gui.addMessage(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running",
-                        LvcTaskRegistry.activeOperationName());
+                LvcBusyOperation.ask(() -> createFromSaveGui(gui, repositoryName));
                 return;
             }
 

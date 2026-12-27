@@ -18,6 +18,7 @@ public class WidgetLvcBranchControls extends fi.dy.masa.malilib.gui.widgets.Widg
     private final ButtonGeneric pushButton;
     private final ButtonGeneric pullButton;
     private final WidgetLvcBranchDropdown dropdown;
+    private final ButtonGeneric mergeButton;
     private final WidgetLvcPopupHost popupHost;
     private final Runnable actionMenuConsumer;
     private BooleanSupplier pushEnabled = () -> true;
@@ -26,7 +27,8 @@ public class WidgetLvcBranchControls extends fi.dy.masa.malilib.gui.widgets.Widg
                                    int maxVisibleRows, String pushLabel, String pullLabel,
                                    List<String> branches, String selectedBranch, String headBranch,
                                    IButtonActionListener pushListener, IButtonActionListener pullListener,
-                                   Consumer<String> branchSelectionConsumer, Runnable actionMenuConsumer)
+                                   Consumer<String> branchSelectionConsumer, Runnable actionMenuConsumer,
+                                   Runnable mergeAction)
     {
         super(x, y, requiredWidth(pushLabel, pullLabel, gap, dropdownWidth), height);
         this.gap = gap;
@@ -47,6 +49,9 @@ public class WidgetLvcBranchControls extends fi.dy.masa.malilib.gui.widgets.Widg
                 branchSelectionConsumer
         );
         this.popupHost = new WidgetLvcPopupHost(this.dropdown);
+        this.mergeButton = new ButtonGeneric(this.dropdown.getX() + dropdownWidth + gap, y, -1, height, mergeLabel(),
+                "gitmatica.gui.button.hover.lvc_project.merge_branch");
+        this.mergeButton.setActionListener((button, mouseButton) -> { mergeAction.run(); return true; });
     }
 
     public void setPushEnabled(BooleanSupplier enabled)
@@ -140,6 +145,7 @@ public class WidgetLvcBranchControls extends fi.dy.masa.malilib.gui.widgets.Widg
         this.pushButton.setPosition(x, y);
         this.pullButton.setPosition(x + this.pushButton.getWidth() + this.gap, y);
         this.popupHost.setPosition(this.pullButton.getX() + this.pullButton.getWidth() + this.gap, y);
+        this.mergeButton.setPosition(this.dropdown.getX() + this.dropdown.getWidth() + this.gap, y);
     }
 
     @Override
@@ -172,6 +178,11 @@ public class WidgetLvcBranchControls extends fi.dy.masa.malilib.gui.widgets.Widg
             return this.pullButton.onMouseClicked(click, doubleClick);
         }
 
+        if (this.mergeButton.isMouseOver((int) click.x(), (int) click.y()))
+        {
+            return this.mergeButton.onMouseClicked(click, doubleClick);
+        }
+
         return this.popupHost.onMouseClicked(click, doubleClick);
     }
 
@@ -186,6 +197,7 @@ public class WidgetLvcBranchControls extends fi.dy.masa.malilib.gui.widgets.Widg
     {
         this.pushButton.onMouseReleased(click);
         this.pullButton.onMouseReleased(click);
+        this.mergeButton.onMouseReleased(click);
         this.popupHost.onMouseReleased(click);
     }
 
@@ -216,6 +228,7 @@ public class WidgetLvcBranchControls extends fi.dy.masa.malilib.gui.widgets.Widg
         this.pushButton.setEnabled(this.pushEnabled.getAsBoolean());
         this.pushButton.render(ctx, false);
         this.pullButton.render(ctx, false);
+        this.mergeButton.render(ctx, false);
         this.popupHost.render(ctx, false);
     }
 
@@ -226,6 +239,7 @@ public class WidgetLvcBranchControls extends fi.dy.masa.malilib.gui.widgets.Widg
         int mouseY = ctx.mouseY();
         this.pushButton.postRenderHovered(ctx, false);
         this.pullButton.postRenderHovered(ctx, false);
+        this.mergeButton.postRenderHovered(ctx, false);
         this.popupHost.postRenderHovered(ctx, false);
     }
 
@@ -239,6 +253,12 @@ public class WidgetLvcBranchControls extends fi.dy.masa.malilib.gui.widgets.Widg
     {
         return StringUtils.getStringWidth(pushLabel) + 10 +
                 StringUtils.getStringWidth(pullLabel) + 10 +
-                dropdownWidth + gap * 2;
+                dropdownWidth +
+                StringUtils.getStringWidth(mergeLabel()) + 10 + gap * 3;
+    }
+
+    private static String mergeLabel()
+    {
+        return StringUtils.translate("gitmatica.gui.button.lvc_merge.merge");
     }
 }

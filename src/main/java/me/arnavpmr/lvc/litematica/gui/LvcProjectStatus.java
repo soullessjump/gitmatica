@@ -46,6 +46,7 @@ final class LvcProjectStatus
     @Nullable private LvcGitRemoteOps.AheadBehind aheadBehind;
     @Nullable private String headId;
     private long lastRetryMillis;
+    @Nullable private LvcOperationHandle activeScan;
 
     LvcProjectStatus(GuiLvcProjectManager gui)
     {
@@ -249,6 +250,9 @@ final class LvcProjectStatus
         }
 
         String scanHead = this.headId;
+        LvcTaskRegistry.allowSteppingAside(handle.get(), this::stepAside);
+
+        this.activeScan = handle.get();
 
         try
         {
@@ -257,7 +261,7 @@ final class LvcProjectStatus
                     LvcTaskCallbacks.of(
                             result -> this.onScanned(scanHead, result),
                             e -> this.onScanEnded(scanHead),
-                            () -> this.onScanEnded(scanHead)
+                            () -> this.onScanCancelled(handle.get())
                     ),
                     true);
             this.scanState = ScanState.SCANNING;
@@ -288,6 +292,28 @@ final class LvcProjectStatus
         this.scanState = ScanState.NONE;
         this.redraw();
         this.runAfterScan();
+    }
+
+    // The task reports its end a moment later, so the lock is freed here for whoever is waiting.
+    private void stepAside()
+    {
+        LvcOperationHandle scan = this.activeScan;
+        LvcTaskScheduling.cancel(scan);
+        LvcTaskRegistry.release(scan);
+    }
+
+    // No redraw here: it would start the next scan at once, and that one would be in the way again.
+    private void onScanCancelled(LvcOperationHandle scan)
+    {
+        if (scan != this.activeScan)
+        {
+            return;
+        }
+
+        this.scanState = ScanState.NONE;
+        this.scanStale = true;
+        this.lastRetryMillis = System.currentTimeMillis();
+        this.afterScan = null;
     }
 
     private void runAfterScan()

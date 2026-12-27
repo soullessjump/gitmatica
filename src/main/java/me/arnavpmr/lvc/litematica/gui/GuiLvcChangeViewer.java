@@ -326,8 +326,7 @@ public class GuiLvcChangeViewer extends GuiListBase<LvcChangeEntry, WidgetLvcCha
 
         if (handle.isEmpty())
         {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running",
-                    LvcTaskRegistry.activeOperationName());
+            LvcBusyOperation.ask(this::switchOverlayRevision);
             return;
         }
 

@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc.litematica.export;
 
+import me.arnavpmr.lvc.litematica.task.LvcTaskScheduling;
 import java.util.Optional;
 import java.util.function.Consumer;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
@@ -28,6 +29,7 @@ public final class LvcVersionExportWorkflow
             return Optional.empty();
         }
 
+        LvcTaskRegistry.allowEnding(handle.get(), () -> LvcTaskScheduling.cancel(handle.get()));
         LvcSemanticExportTask task = new LvcSemanticExportTask(handle.get(), request, callbacks);
         LvcDiagnostics.debug("LvcVersionExportWorkflow: export scheduled repo='{}' commit={} site={} output='{}' overwrite={} origin={}",
                 request.target().repositoryDirectory(), request.target().commitId(), request.target().siteId(),

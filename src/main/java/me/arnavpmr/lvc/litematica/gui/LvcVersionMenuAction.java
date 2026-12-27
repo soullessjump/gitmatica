@@ -6,7 +6,6 @@ import net.minecraft.client.Minecraft;
 import me.arnavpmr.lvc.core.git.LvcCommitInfo;
 import me.arnavpmr.lvc.litematica.compare.LvcVersionCompare;
 import me.arnavpmr.lvc.litematica.gui.widgets.WidgetLvcActionMenu;
-import me.arnavpmr.lvc.core.task.LvcTaskRegistry;
 
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.util.StringUtils;
@@ -72,9 +71,8 @@ enum LvcVersionMenuAction
         boolean replacesCompare = LvcVersionCompare.current() != null &&
                 (this == COMPARE_WORLD || this == COMPARE_PREVIOUS || this == COMPARE_OTHER);
 
-        if (!replacesCompare && LvcTaskRegistry.hasActiveOperation())
+        if (!replacesCompare && LvcBusyOperation.blocks(() -> this.run(controller, commit)))
         {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running", LvcTaskRegistry.activeOperationName());
             return;
         }
 

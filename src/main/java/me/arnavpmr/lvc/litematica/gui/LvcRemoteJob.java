@@ -29,12 +29,13 @@ final class LvcRemoteJob
 
         if (acquired.isEmpty())
         {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running", LvcTaskRegistry.activeOperationName());
+            LvcBusyOperation.ask(() -> start(operationName, titleKey, lockDirectory, returnScreen, work, onSuccess, onFailure));
             return;
         }
 
         LvcOperationHandle handle = acquired.get();
         LvcRemoteProgress progress = new LvcRemoteProgress();
+        LvcTaskRegistry.allowEnding(handle, progress::cancel);
         GuiLvcRemoteProgressDialog dialog = new GuiLvcRemoteProgressDialog(returnScreen, titleKey, progress);
         Minecraft minecraft = Minecraft.getInstance();
         minecraft.schedule(() -> GuiBase.openGui(dialog));

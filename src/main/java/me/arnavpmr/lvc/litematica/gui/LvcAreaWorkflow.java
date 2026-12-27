@@ -37,7 +37,7 @@ final class LvcAreaWorkflow
             return;
         }
 
-        Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Clear Area");
+        Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Clear Area", () -> promptClearArea(controller));
 
         if (handle.isEmpty())
         {
@@ -79,10 +79,8 @@ final class LvcAreaWorkflow
             return;
         }
 
-        if (LvcTaskRegistry.hasActiveOperation())
+        if (LvcBusyOperation.blocks(() -> discardChanges(controller)))
         {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running",
-                    LvcTaskRegistry.activeOperationName());
             return;
         }
 
@@ -148,7 +146,8 @@ final class LvcAreaWorkflow
 
     private static void scheduleDiscard(GuiLvcProjectController controller, Level restoreWorld)
     {
-        Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Discard Changes");
+        Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Discard Changes",
+                () -> scheduleDiscard(controller, restoreWorld));
 
         if (handle.isEmpty())
         {
@@ -199,7 +198,8 @@ final class LvcAreaWorkflow
 
     private static void scheduleRemoteDiscard(GuiLvcProjectController controller, Level world)
     {
-        Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Discard Changes");
+        Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Discard Changes",
+                () -> scheduleRemoteDiscard(controller, world));
 
         if (handle.isEmpty())
         {

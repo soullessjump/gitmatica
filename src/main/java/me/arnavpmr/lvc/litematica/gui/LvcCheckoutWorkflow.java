@@ -42,7 +42,8 @@ final class LvcCheckoutWorkflow
             return;
         }
 
-        Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Checkout");
+        Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Checkout",
+                () -> promptCheckoutCommit(controller, commit));
 
         if (handle.isEmpty())
         {
@@ -83,11 +84,9 @@ final class LvcCheckoutWorkflow
 
     static void promptCheckoutBranch(GuiLvcProjectController controller, String branchName)
     {
-        if (LvcTaskRegistry.hasActiveOperation())
+        if (LvcBusyOperation.blocks(() -> promptCheckoutBranch(controller, branchName)))
         {
             controller.gui.syncBranchDropdownSelection();
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running",
-                    LvcTaskRegistry.activeOperationName());
             return;
         }
 
@@ -126,7 +125,8 @@ final class LvcCheckoutWorkflow
                 return;
             }
 
-            Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Checkout Branch");
+            Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Checkout Branch",
+                    () -> promptCheckoutBranch(controller, branchName));
 
             if (handle.isEmpty())
             {

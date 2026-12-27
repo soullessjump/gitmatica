@@ -102,8 +102,7 @@ public final class LvcVerifierStartWorkflow
 
         if (handle.isEmpty())
         {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running",
-                    LvcTaskRegistry.activeOperationName());
+            LvcBusyOperation.ask(() -> startIfGitmatica(placement, verifierCompletionListener, refreshGui));
             return true;
         }
 
@@ -152,8 +151,7 @@ public final class LvcVerifierStartWorkflow
 
         if (handle.isEmpty())
         {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running",
-                    LvcTaskRegistry.activeOperationName());
+            LvcBusyOperation.ask(() -> startIfGitmatica(placement, verifierCompletionListener, refreshGui));
             return true;
         }
 

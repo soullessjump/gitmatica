@@ -46,7 +46,7 @@ public final class LvcSubRegionEditorWorkflow
 
     void promptNewRegion()
     {
-        if (!this.canEdit())
+        if (!this.canEdit(this::promptNewRegion))
         {
             return;
         }
@@ -63,7 +63,7 @@ public final class LvcSubRegionEditorWorkflow
 
     void openRegionEditor(LvcManifest.Region region)
     {
-        if (!this.canEdit())
+        if (!this.canEdit(() -> this.openRegionEditor(region)))
         {
             return;
         }
@@ -88,7 +88,7 @@ public final class LvcSubRegionEditorWorkflow
     {
         LvcProjectEditorState state = this.gui.getEditorState();
 
-        if (!this.canEdit() || state == null)
+        if (!this.canEdit(() -> this.confirmDeleteRegion(region)) || state == null)
         {
             return;
         }
@@ -141,7 +141,7 @@ public final class LvcSubRegionEditorWorkflow
     {
         LvcProjectEditorState state = this.gui.getEditorState();
 
-        if (!this.canEdit())
+        if (!this.canEdit(() -> this.createRegion(name)))
         {
             return;
         }
@@ -190,7 +190,7 @@ public final class LvcSubRegionEditorWorkflow
 
     private boolean updateRegion(String currentName, String name, BlockPos min, BlockPos size)
     {
-        if (!this.canEdit())
+        if (!this.canEdit(() -> {}))
         {
             return false;
         }
@@ -215,7 +215,7 @@ public final class LvcSubRegionEditorWorkflow
 
     private void deleteRegion(String regionName)
     {
-        if (!this.canEdit())
+        if (!this.canEdit(() -> this.deleteRegion(regionName)))
         {
             return;
         }
@@ -240,16 +240,9 @@ public final class LvcSubRegionEditorWorkflow
         refreshTrackingOverlayFromWorkingTree(this.repositoryDirectory, this.gui.getProjectName());
     }
 
-    private boolean canEdit()
+    private boolean canEdit(Runnable retry)
     {
-        if (LvcTaskRegistry.hasActiveOperation())
-        {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running",
-                    LvcTaskRegistry.activeOperationName());
-            return false;
-        }
-
-        return true;
+        return !LvcBusyOperation.blocks(retry);
     }
 
     @Nullable
@@ -313,10 +306,8 @@ public final class LvcSubRegionEditorWorkflow
                                                  String currentName, String name,
                                                  BlockPos min, BlockPos size)
     {
-        if (LvcTaskRegistry.hasActiveOperation())
+        if (LvcBusyOperation.blocks(() -> {}))
         {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running",
-                    LvcTaskRegistry.activeOperationName());
             return false;
         }
 
@@ -354,8 +345,7 @@ public final class LvcSubRegionEditorWorkflow
 
         if (handle.isEmpty())
         {
-            LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.operation_running",
-                    LvcTaskRegistry.activeOperationName());
+            LvcBusyOperation.ask(() -> refreshTrackingOverlayFromWorkingTree(repositoryDirectory, projectName));
             return;
         }
 
