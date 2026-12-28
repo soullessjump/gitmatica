@@ -10,7 +10,6 @@ import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 import me.arnavpmr.lvc.core.task.LvcTaskRegistry;
 import me.arnavpmr.lvc.litematica.task.LvcTaskScheduling;
 import fi.dy.masa.litematica.scheduler.ITask;
-import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.interfaces.IConfirmationListener;
 import fi.dy.masa.malilib.util.GuiUtils;
@@ -18,10 +17,6 @@ import fi.dy.masa.malilib.util.StringUtils;
 
 final class LvcOperationCoordinator
 {
-    private static final int UNSAVED_CHANGES_TEXT_COLOR = 0xFFB0B0B0;
-    private static final int UNSAVED_CHANGES_DIALOG_WIDTH = 250;
-    private static final int UNSAVED_CHANGES_DIALOG_PADDING = 8;
-
     private LvcOperationCoordinator()
     {
     }
@@ -85,20 +80,6 @@ final class LvcOperationCoordinator
         LvcDiagnostics.debug("LVC confirm parent selected current={} parent={} projectOpen={}",
                 screenName(currentScreen), screenName(parent), currentScreen == controller.gui);
         return parent;
-    }
-
-    static void showUnsavedChangesNotice(GuiLvcProjectController controller, String operationName)
-    {
-        LvcDiagnostics.debug("LVC world mutation blocked by unsaved changes operation='{}' repo='{}'",
-                operationName, controller.gui.repositoryDirectory);
-        GuiBase.openGui(new GuiLvcNoticeDialog(
-                confirmParent(controller),
-                UNSAVED_CHANGES_DIALOG_WIDTH,
-                UNSAVED_CHANGES_DIALOG_PADDING,
-                "gitmatica.gui.title.lvc_project.unsaved_changes",
-                "gitmatica.gui.message.lvc_project.unsaved_changes",
-                UNSAVED_CHANGES_TEXT_COLOR
-        ));
     }
 
     private static String screenName(Screen screen)

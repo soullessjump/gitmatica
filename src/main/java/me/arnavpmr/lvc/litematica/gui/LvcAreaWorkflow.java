@@ -1,6 +1,7 @@
 package me.arnavpmr.lvc.litematica.gui;
 
 import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.Level;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
@@ -70,6 +71,16 @@ final class LvcAreaWorkflow
 
     static void discardChanges(GuiLvcProjectController controller)
     {
+        discardChanges(controller, null);
+    }
+
+    static void discardWithoutConfirming(GuiLvcProjectController controller, Runnable afterDiscard)
+    {
+        discardChanges(controller, afterDiscard);
+    }
+
+    private static void discardChanges(GuiLvcProjectController controller, @Nullable Runnable afterDiscard)
+    {
         Minecraft minecraft = Minecraft.getInstance();
         Level world = minecraft.level;
 
@@ -79,7 +90,7 @@ final class LvcAreaWorkflow
             return;
         }
 
-        if (LvcBusyOperation.blocks(() -> discardChanges(controller)))
+        if (LvcBusyOperation.blocks(() -> discardChanges(controller, afterDiscard)))
         {
             return;
         }
@@ -90,12 +101,12 @@ final class LvcAreaWorkflow
 
             if (backend != LvcWorldBackend.DIRECT)
             {
-                openDiscardConfirm(controller, () -> scheduleRemoteDiscard(controller, world));
+                confirmDiscard(controller, afterDiscard, () -> scheduleRemoteDiscard(controller, world, afterDiscard));
                 return;
             }
 
             Level restoreWorld = LvcWorldAccess.resolveSemanticRestoreWorld(world);
-            openDiscardConfirm(controller, () -> scheduleDiscard(controller, restoreWorld));
+            confirmDiscard(controller, afterDiscard, () -> scheduleDiscard(controller, restoreWorld, afterDiscard));
         }
         catch (Exception e)
         {
@@ -144,21 +155,21 @@ final class LvcAreaWorkflow
         LvcTaskScheduling.scheduleForWorld(restoreWorld, task);
     }
 
-    private static void scheduleDiscard(GuiLvcProjectController controller, Level restoreWorld)
+    private static void scheduleDiscard(GuiLvcProjectController controller, Level restoreWorld, @Nullable Runnable afterDiscard)
     {
         Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Discard Changes",
-                () -> scheduleDiscard(controller, restoreWorld));
+                () -> scheduleDiscard(controller, restoreWorld, afterDiscard));
 
         if (handle.isEmpty())
         {
             return;
         }
 
-        scheduleDiscard(controller, handle.get(), restoreWorld, null);
+        scheduleDiscard(controller, handle.get(), restoreWorld, null, afterDiscard);
     }
 
     private static void scheduleDiscard(GuiLvcProjectController controller, LvcOperationHandle handle,
-                                        Level restoreWorld, String targetCommit)
+                                        Level restoreWorld, String targetCommit, @Nullable Runnable afterDiscard)
     {
         LvcSemanticDiscardTask task = new LvcSemanticDiscardTask(
                 handle,
@@ -173,6 +184,12 @@ final class LvcAreaWorkflow
 
                             if (!result.discarded())
                             {
+                                if (afterDiscard != null)
+                                {
+                                    afterDiscard.run();
+                                    return;
+                                }
+
                                 LvcGuiMessages.show(MessageType.ERROR, "gitmatica.error.lvc_project.no_changes_to_discard");
                                 return;
                             }
@@ -188,6 +205,11 @@ final class LvcAreaWorkflow
                             {
                                 LvcGuiMessages.show(MessageType.SUCCESS, "gitmatica.message.lvc_project.discarded_changes_no_regions");
                             }
+
+                            if (afterDiscard != null)
+                            {
+                                afterDiscard.run();
+                            }
                         },
                         e -> LvcGuiMessages.showTaskError(Operation.DISCARD_CHANGES, "gitmatica.error.lvc_project.discard_failed", e, true),
                         () -> LvcGuiMessages.show(MessageType.INFO, "gitmatica.message.lvc_project.task_aborted", "LVC Discard Changes")
@@ -196,10 +218,10 @@ final class LvcAreaWorkflow
         LvcOperationCoordinator.scheduleStarted(restoreWorld, task, "LVC Discard Changes");
     }
 
-    private static void scheduleRemoteDiscard(GuiLvcProjectController controller, Level world)
+    private static void scheduleRemoteDiscard(GuiLvcProjectController controller, Level world, @Nullable Runnable afterDiscard)
     {
         Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Discard Changes",
-                () -> scheduleRemoteDiscard(controller, world));
+                () -> scheduleRemoteDiscard(controller, world, afterDiscard));
 
         if (handle.isEmpty())
         {
@@ -220,6 +242,11 @@ final class LvcAreaWorkflow
                             LvcGuiMessages.show(MessageType.SUCCESS, "gitmatica.message.lvc_project.discarded_changes",
                                     LvcOperationCoordinator.regionCountText(result.regionCount()));
                             showLossyRemoteWarning(result);
+
+                            if (afterDiscard != null)
+                            {
+                                afterDiscard.run();
+                            }
                         },
                         e -> LvcGuiMessages.showTaskError(Operation.DISCARD_CHANGES, "gitmatica.error.lvc_project.discard_failed", e, true),
                         () -> LvcGuiMessages.show(MessageType.INFO, "gitmatica.message.lvc_project.task_aborted", "LVC Discard Changes")
@@ -244,6 +271,17 @@ final class LvcAreaWorkflow
             LvcManualOriginMarkerRegistry.refresh(
                     controller.gui.repositoryDirectory);
         }
+    }
+
+    private static void confirmDiscard(GuiLvcProjectController controller, @Nullable Runnable afterDiscard, Runnable confirmed)
+    {
+        if (afterDiscard != null)
+        {
+            confirmed.run();
+            return;
+        }
+
+        openDiscardConfirm(controller, confirmed);
     }
 
     private static void openDiscardConfirm(GuiLvcProjectController controller, Runnable confirmed)

@@ -114,7 +114,7 @@ final class LvcMergeWorkflow
                     LvcWorldAccess.resolveSemanticRestoreWorld(world) : world;
             LvcPlayerIdentity identity = new LvcPlayerIdentity(player.getName().getString(), player.getUUID());
             String branch = sourceBranch.trim();
-            scanThenMerge(controller, handle.get(), world, restoreWorld, () ->
+            scanThenMerge(controller, handle.get(), world, restoreWorld, branch, () ->
                             LvcMinecraftBranchMerge.mergeBranch(controller.gui.repositoryDirectory, branch, identity),
                     () -> openConflicts(controller, handle.get(), world, restoreWorld, branch, identity));
         }
@@ -125,7 +125,7 @@ final class LvcMergeWorkflow
     }
 
     private static void scanThenMerge(GuiLvcProjectController controller, LvcOperationHandle handle, Level world,
-                                      Level restoreWorld, MergeStep merge, Runnable onConflicts)
+                                      Level restoreWorld, String sourceBranch, MergeStep merge, Runnable onConflicts)
     {
         try
         {
@@ -135,7 +135,7 @@ final class LvcMergeWorkflow
                     controller.gui.repositoryDirectory,
                     scanWorld,
                     LvcTaskCallbacks.of(
-                            scan -> mergeAfterScan(controller, handle, restoreWorld, scan, merge, onConflicts),
+                            scan -> mergeAfterScan(controller, handle, restoreWorld, sourceBranch, scan, merge, onConflicts),
                             e -> LvcGuiMessages.showTaskError(Operation.MERGE_BRANCH,
                                     "gitmatica.error.lvc_project.merge_branch_failed", e),
                             () -> LvcGuiMessages.show(MessageType.INFO,
@@ -152,7 +152,7 @@ final class LvcMergeWorkflow
     }
 
     private static void mergeAfterScan(GuiLvcProjectController controller, LvcOperationHandle handle, Level restoreWorld,
-                                       LvcSemanticScanResult scan, MergeStep merge, Runnable onConflicts)
+                                       String sourceBranch, LvcSemanticScanResult scan, MergeStep merge, Runnable onConflicts)
     {
         try
         {
@@ -172,7 +172,9 @@ final class LvcMergeWorkflow
                 LvcDiagnostics.debug("LVC Merge Branch preflight dirty repo='{}' changedChunks={} addedChunks={} removedChunks={} gitDirty={}",
                         controller.gui.repositoryDirectory, scan.changedChunks(), scan.addedChunks(), scan.removedChunks(),
                         gitDirty);
-                LvcOperationCoordinator.showUnsavedChangesNotice(controller, "LVC Merge Branch");
+                LvcUnsavedChanges.ask(controller, "LVC Merge Branch",
+                        StringUtils.translate("gitmatica.gui.label.lvc_project.next_step.merge_branch", sourceBranch),
+                        () -> mergeBranch(controller, sourceBranch));
                 return;
             }
 
@@ -220,7 +222,7 @@ final class LvcMergeWorkflow
                 LvcOperationCoordinator.confirmParent(controller),
                 controller.gui.repositoryDirectory,
                 sourceBranch,
-                (report, choices) -> scanThenMerge(controller, handle, world, restoreWorld, () ->
+                (report, choices) -> scanThenMerge(controller, handle, world, restoreWorld, sourceBranch, () ->
                                 LvcMinecraftBranchMerge.mergeBranch(controller.gui.repositoryDirectory, report, identity, choices),
                         () -> openConflicts(controller, handle, world, restoreWorld, sourceBranch, identity)),
                 () ->

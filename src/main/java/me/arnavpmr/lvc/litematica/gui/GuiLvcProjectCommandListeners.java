@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc.litematica.gui;
 
+import javax.annotation.Nullable;
 import me.arnavpmr.lvc.core.git.LvcGitRemoteOps;
 import me.arnavpmr.lvc.core.git.LvcCommitInfo;
 import fi.dy.masa.malilib.gui.Message.MessageType;
@@ -56,7 +57,7 @@ final class GuiLvcProjectCommandListeners
         }
     }
 
-    record CommitMessageSetter(GuiLvcProjectController controller) implements IStringDualConsumerFeedback
+    record CommitMessageSetter(GuiLvcProjectController controller, @Nullable Runnable afterSave) implements IStringDualConsumerFeedback
     {
         @Override
         public boolean setStrings(String title, String description)
@@ -67,7 +68,7 @@ final class GuiLvcProjectCommandListeners
                 return false;
             }
 
-            this.controller.commitStoredSelectionWithCurrentSelectionFallback(this.fullCommitMessage(title, description));
+            this.controller.commitStoredSelectionWithCurrentSelectionFallback(this.fullCommitMessage(title, description), this.afterSave);
             return true;
         }
 

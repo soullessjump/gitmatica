@@ -187,7 +187,7 @@ final class GuiLvcProjectController
             return;
         }
 
-        this.openCommitMessageDialog();
+        this.openCommitMessageDialog(null);
     }
 
     void promptCheckoutSelectedCommit()
@@ -547,7 +547,7 @@ final class GuiLvcProjectController
         this.reportUnsupported("gitmatica.error.lvc_project.checkout_failed", SEMANTIC_CHECKOUT_UNSUPPORTED_KEY);
     }
 
-    private void openCommitMessageDialog()
+    void openCommitMessageDialog(@Nullable Runnable afterSave)
     {
         GuiBase.openGui(new GuiLvcCommitMessageDialog(
                 256,
@@ -557,18 +557,18 @@ final class GuiLvcProjectController
                 "",
                 "",
                 LvcOperationCoordinator.confirmParent(this),
-                new GuiLvcProjectCommandListeners.CommitMessageSetter(this)
+                new GuiLvcProjectCommandListeners.CommitMessageSetter(this, afterSave)
         ));
     }
 
-    void commitStoredSelectionWithCurrentSelectionFallback(String message)
+    void commitStoredSelectionWithCurrentSelectionFallback(String message, @Nullable Runnable afterSave)
     {
         if (this.promptPendingInterruptedOperationIfNeeded())
         {
             return;
         }
 
-        LvcVersionWorkflow.commitStoredSelectionWithCurrentSelectionFallback(this, message);
+        LvcVersionWorkflow.commitStoredSelectionWithCurrentSelectionFallback(this, message, afterSave);
     }
 
     private void promptRemoteEdit(boolean pushAfterSave)

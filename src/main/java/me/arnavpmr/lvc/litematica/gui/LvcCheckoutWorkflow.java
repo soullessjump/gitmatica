@@ -25,6 +25,7 @@ import me.arnavpmr.lvc.litematica.world.LvcWorldBackend;
 import me.arnavpmr.lvc.litematica.config.LvcConfigs;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.Message.MessageType;
+import fi.dy.masa.malilib.util.StringUtils;
 
 final class LvcCheckoutWorkflow
 {
@@ -33,6 +34,11 @@ final class LvcCheckoutWorkflow
     }
 
     static void promptCheckoutCommit(GuiLvcProjectController controller, LvcCommitInfo commit)
+    {
+        promptCheckoutCommit(controller, commit, false);
+    }
+
+    private static void promptCheckoutCommit(GuiLvcProjectController controller, LvcCommitInfo commit, boolean confirmed)
     {
         Minecraft minecraft = Minecraft.getInstance();
 
@@ -43,7 +49,7 @@ final class LvcCheckoutWorkflow
         }
 
         Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Checkout",
-                () -> promptCheckoutCommit(controller, commit));
+                () -> promptCheckoutCommit(controller, commit, confirmed));
 
         if (handle.isEmpty())
         {
@@ -52,7 +58,7 @@ final class LvcCheckoutWorkflow
 
         try
         {
-            CheckoutTarget target = CheckoutTarget.commit(commit);
+            CheckoutTarget target = CheckoutTarget.commit(commit, confirmed, () -> promptCheckoutCommit(controller, commit, true));
 
             if (rejectAlreadyLoaded(controller, handle.get(), target))
             {
@@ -84,7 +90,12 @@ final class LvcCheckoutWorkflow
 
     static void promptCheckoutBranch(GuiLvcProjectController controller, String branchName)
     {
-        if (LvcBusyOperation.blocks(() -> promptCheckoutBranch(controller, branchName)))
+        promptCheckoutBranch(controller, branchName, false);
+    }
+
+    private static void promptCheckoutBranch(GuiLvcProjectController controller, String branchName, boolean confirmed)
+    {
+        if (LvcBusyOperation.blocks(() -> promptCheckoutBranch(controller, branchName, confirmed)))
         {
             controller.gui.syncBranchDropdownSelection();
             return;
@@ -101,7 +112,8 @@ final class LvcCheckoutWorkflow
         try
         {
             String targetCommitId = LvcGitBranchOps.localBranchTipCommitId(controller.gui.repositoryDirectory, trimmedBranchName);
-            CheckoutTarget target = CheckoutTarget.branch(trimmedBranchName, targetCommitId);
+            CheckoutTarget target = CheckoutTarget.branch(trimmedBranchName, targetCommitId, confirmed,
+                    () -> promptCheckoutBranch(controller, branchName, true));
 
             if (target.isAlreadyLoaded(controller))
             {
@@ -126,7 +138,7 @@ final class LvcCheckoutWorkflow
             }
 
             Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Checkout Branch",
-                    () -> promptCheckoutBranch(controller, branchName));
+                    () -> promptCheckoutBranch(controller, branchName, confirmed));
 
             if (handle.isEmpty())
             {
@@ -264,7 +276,7 @@ final class LvcCheckoutWorkflow
                 LvcDiagnostics.debug("LVC remote checkout preflight dirty repo='{}' changedChunks={} addedChunks={} removedChunks={} gitDirty={}",
                         controller.gui.repositoryDirectory, scan.changedChunks(), scan.addedChunks(),
                         scan.removedChunks(), gitDirty);
-                LvcOperationCoordinator.showUnsavedChangesNotice(controller, target.taskName());
+                LvcUnsavedChanges.ask(controller, target.taskName(), target.nextStep(), target.proceed());
                 return;
             }
 
@@ -292,7 +304,7 @@ final class LvcCheckoutWorkflow
             result.prepared().close();
             LvcTaskRegistry.release(handle);
             target.syncBranchDropdownIfNeeded(controller);
-            LvcOperationCoordinator.showUnsavedChangesNotice(controller, target.taskName());
+            LvcUnsavedChanges.ask(controller, target.taskName(), target.nextStep(), target.proceed());
             return;
         }
 
@@ -316,9 +328,9 @@ final class LvcCheckoutWorkflow
     private static void openCheckoutConfirm(GuiLvcProjectController controller, LvcOperationHandle handle,
                                             LvcSemanticCheckoutTask.PreparedCheckout prepared, CheckoutTarget target)
     {
-        if (!LvcConfigs.Generic.SHOW_CHECKOUT_WARNING.getBooleanValue())
+        if (target.confirmed() || !LvcConfigs.Generic.SHOW_CHECKOUT_WARNING.getBooleanValue())
         {
-            LvcDiagnostics.debug("LVC Checkout confirmation skipped by global config repo='{}' target='{}'",
+            LvcDiagnostics.debug("LVC Checkout confirmation skipped repo='{}' target='{}'",
                     controller.gui.repositoryDirectory, target.displayName());
             schedulePreparedCheckout(controller, handle, prepared, target);
             return;
@@ -344,9 +356,9 @@ final class LvcCheckoutWorkflow
                                                   Level world, CheckoutTarget target,
                                                   List<BlockPos> furnaceXpCleanupCandidates)
     {
-        if (!LvcConfigs.Generic.SHOW_CHECKOUT_WARNING.getBooleanValue())
+        if (target.confirmed() || !LvcConfigs.Generic.SHOW_CHECKOUT_WARNING.getBooleanValue())
         {
-            LvcDiagnostics.debug("LVC remote Checkout confirmation skipped by global config repo='{}' target='{}'",
+            LvcDiagnostics.debug("LVC remote Checkout confirmation skipped repo='{}' target='{}'",
                     controller.gui.repositoryDirectory, target.displayName());
             scheduleRemoteCheckout(controller, handle, world, target, furnaceXpCleanupCandidates);
             return;
@@ -470,16 +482,21 @@ final class LvcCheckoutWorkflow
         }
     }
 
-    private record CheckoutTarget(String commitId, String displayName, @Nullable String branchName, boolean branchSwitch)
+    private record CheckoutTarget(String commitId, String displayName, @Nullable String branchName, boolean branchSwitch,
+                                  String nextStep, boolean confirmed, Runnable proceed)
     {
-        private static CheckoutTarget commit(LvcCommitInfo commit)
+        private static CheckoutTarget commit(LvcCommitInfo commit, boolean confirmed, Runnable proceed)
         {
-            return new CheckoutTarget(commit.id(), commit.shortId(), null, false);
+            return new CheckoutTarget(commit.id(), commit.shortId(), null, false,
+                    StringUtils.translate("gitmatica.gui.label.lvc_project.next_step.load_version", commit.shortId(), commit.message()),
+                    confirmed, proceed);
         }
 
-        private static CheckoutTarget branch(String branchName, String commitId)
+        private static CheckoutTarget branch(String branchName, String commitId, boolean confirmed, Runnable proceed)
         {
-            return new CheckoutTarget(commitId, branchName, branchName, true);
+            return new CheckoutTarget(commitId, branchName, branchName, true,
+                    StringUtils.translate("gitmatica.gui.label.lvc_project.next_step.switch_branch", branchName),
+                    confirmed, proceed);
         }
 
         private String taskName()

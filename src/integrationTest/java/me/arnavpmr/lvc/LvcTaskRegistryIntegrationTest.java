@@ -8,6 +8,7 @@ import me.arnavpmr.lvc.litematica.task.LvcTaskEpochAssertions;
 import me.arnavpmr.lvc.core.task.LvcTaskCallbacks;
 import me.arnavpmr.lvc.core.task.LvcTaskOutcome;
 import me.arnavpmr.lvc.core.task.LvcTaskRegistry;
+import me.arnavpmr.lvc.litematica.gui.LvcUnsavedChanges;
 import me.arnavpmr.lvc.litematica.task.LvcTaskWorldFence;
 
 final class LvcTaskRegistryIntegrationTest
@@ -36,8 +37,21 @@ final class LvcTaskRegistryIntegrationTest
                 LvcTaskRegistryIntegrationTest::taskOutcomeDropsCallbacksFromBeforeAWorldUnload);
         IntegrationTestSupport.run("only operations that allow it can be ended early",
                 LvcTaskRegistryIntegrationTest::onlyOperationsThatAllowItCanBeEndedEarly);
+        IntegrationTestSupport.run("what follows saving or discarding runs only in the world it was chosen in",
+                LvcTaskRegistryIntegrationTest::followingStepStaysInItsWorld);
         IntegrationTestSupport.run("an ending is forgotten when its operation is over",
                 LvcTaskRegistryIntegrationTest::endingIsForgottenWhenItsOperationIsOver);
+    }
+
+    private static void followingStepStaysInItsWorld()
+    {
+        List<String> runs = new ArrayList<>();
+        Runnable next = LvcUnsavedChanges.inSameWorld(() -> runs.add("next"));
+        next.run();
+        IntegrationTestSupport.assertEquals(List.of("next"), runs, "the next step runs in the same world");
+        LvcTaskRegistry.abortActiveOperationForWorldUnload(() -> {});
+        next.run();
+        IntegrationTestSupport.assertEquals(List.of("next"), runs, "the next step is dropped after leaving the world");
     }
 
     private static void overlayLoadingBlocksForegroundOperations()

@@ -5,6 +5,7 @@ import me.arnavpmr.lvc.litematica.semantic.LvcSemanticProjectEditor;
 import me.arnavpmr.lvc.litematica.project.LvcProjectSelectionStorage;
 import java.util.List;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -29,7 +30,8 @@ final class LvcVersionWorkflow
     {
     }
 
-    static void commitStoredSelectionWithCurrentSelectionFallback(GuiLvcProjectController controller, String message)
+    static void commitStoredSelectionWithCurrentSelectionFallback(GuiLvcProjectController controller, String message,
+                                                                  @Nullable Runnable afterSave)
     {
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
@@ -48,7 +50,7 @@ final class LvcVersionWorkflow
         }
 
         Optional<LvcOperationHandle> handle = LvcOperationCoordinator.acquire(controller, "LVC Save Version",
-                () -> commitStoredSelectionWithCurrentSelectionFallback(controller, message));
+                () -> commitStoredSelectionWithCurrentSelectionFallback(controller, message, afterSave));
 
         if (handle.isEmpty())
         {
@@ -75,7 +77,11 @@ final class LvcVersionWorkflow
                     LvcSemanticCommitTask.Mode.SAVE_VERSION,
                     List.of(),
                     LvcTaskCallbacks.of(
-                            result -> handleCommitResult(controller, result),
+                            result ->
+                            {
+                                handleCommitResult(controller, result);
+                                LvcUnsavedChanges.afterSave(result.commit() != null && result.lossyCapture(), afterSave);
+                            },
                             e -> LvcGuiMessages.showTaskError(Operation.SAVE_VERSION, "gitmatica.error.lvc_project.commit_failed", e),
                             () -> LvcGuiMessages.show(MessageType.INFO, "gitmatica.message.lvc_project.task_aborted", "LVC Save Version")
                     )
