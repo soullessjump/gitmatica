@@ -74,6 +74,7 @@
   "gitmatica.gui.button.lvc_project.open_project": "Open Project",
   "gitmatica.gui.button.lvc_project.load_as_placement": "Load as Placement",
   "gitmatica.message.lvc_project.placement_loading": "Loading \"%s\" as a placement...",
+  "gitmatica.message.lvc_project.first_placement": "First time this project is opened in this world: placed at your position (%s, %s, %s)",
   "gitmatica.message.lvc_project.placement_loaded": "Loaded placement \"%s\"",
   "gitmatica.message.lvc_project.placement_loaded_at_player": "Loaded placement \"%s\" at your position: the project's original position is not known",
   "gitmatica.message.lvc_project.placement_already_loaded": "Placement \"%s\" is already loaded; it is now selected",

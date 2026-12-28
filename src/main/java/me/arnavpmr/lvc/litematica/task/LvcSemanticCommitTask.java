@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc.litematica.task;
 
+import me.arnavpmr.lvc.litematica.overlay.LvcRememberedPlacements;
 import me.arnavpmr.lvc.core.task.LvcTaskCallbacks;
 import me.arnavpmr.lvc.core.task.LvcOperationJournal;
 import me.arnavpmr.lvc.mc.nbt.LvcMinecraftTrackedInventoryReader;
@@ -175,6 +176,7 @@ public final class LvcSemanticCommitTask extends LvcChunkedTaskBase<LvcSemanticC
         this.requireStagingStore().cleanup();
         LvcOperationJournal.delete(this.repositoryDirectory);
         this.cleanupStagingOnStop = false;
+        LvcRememberedPlacements.remember(this.repositoryDirectory, Objects.requireNonNull(this.project, "project").placement());
         return new Result(this.commit, this.captureSite().regions().size(), this.requireBackend().lossy());
     }
 

@@ -115,6 +115,7 @@ public final class LvcTrackingOverlayService
 
     public static void closeTrackingOverlay(Path repositoryDirectory)
     {
+        LvcFirstPlacement.rememberBeforeClosing(repositoryDirectory);
         removeTrackingOverlay(repositoryDirectory, false);
         LvcTrackingSubRegionSelection.clear(repositoryDirectory);
     }
@@ -600,6 +601,7 @@ public final class LvcTrackingOverlayService
         Objects.requireNonNull(repositoryDirectory, "repositoryDirectory");
         Objects.requireNonNull(placement, "placement");
         cacheTrackingOverlayOrigin(repositoryDirectory, LvcProjectPositions.blockPosFromList(placement.origin()));
+        LvcRememberedPlacements.remember(repositoryDirectory, placement);
     }
 
     public static LvcSitePlacement resolveSitePlacementForTrackingOverlay(Path repositoryDirectory,
@@ -622,18 +624,9 @@ public final class LvcTrackingOverlayService
             return sitePlacementFromOrigin(site, cachedOrigin);
         }
 
-        LvcSitePlacement placementAtPlayer = createSitePlacementAtCurrentPlayer(site);
-        LvcTrackingOverlayRegistry.putOrigin(
-                trackingOverlayKey(repositoryDirectory),
-                LvcProjectPositions.blockPosFromList(placementAtPlayer.origin())
-        );
-        return placementAtPlayer;
-    }
-
-    public static LvcSitePlacement createSitePlacementAtCurrentPlayer(LvcManifest.Site site) throws IOException
-    {
-        Objects.requireNonNull(site, "site");
-        return new LvcSitePlacement(currentPlacementDimension(site), blockPosToList(currentPlayerBlockPosForPlacement()));
+        LvcSitePlacement resolved = LvcFirstPlacement.rememberedOrAtPlayer(repositoryDirectory, currentPlacementDimension(site));
+        cacheTrackingOverlayOrigin(repositoryDirectory, LvcProjectPositions.blockPosFromList(resolved.origin()));
+        return resolved;
     }
 
     @Nullable
@@ -1251,16 +1244,6 @@ public final class LvcTrackingOverlayService
     private static String trackingOverlayDisplayNameForCommit(String projectName, String commitId)
     {
         return projectName + " @ " + shortCommitToken(commitId);
-    }
-
-    private static BlockPos currentPlayerBlockPosForPlacement() throws IOException
-    {
-        if (Minecraft.getInstance().player == null)
-        {
-            throw new IOException("Open the Gitmatica project while a player is loaded to place it at the current position");
-        }
-
-        return fi.dy.masa.malilib.util.position.PositionUtils.getEntityBlockPos(Minecraft.getInstance().player);
     }
 
     @Nullable

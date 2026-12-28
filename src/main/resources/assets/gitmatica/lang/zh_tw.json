@@ -74,6 +74,7 @@
   "gitmatica.gui.button.lvc_project.open_project": "開啟專案",
   "gitmatica.gui.button.lvc_project.load_as_placement": "以投影載入",
   "gitmatica.message.lvc_project.placement_loading": "正在以投影載入「%s」…",
+  "gitmatica.message.lvc_project.first_placement": "這個專案第一次在這個存檔裡開啟，已放在你所在的位置（%s, %s, %s）",
   "gitmatica.message.lvc_project.placement_loaded": "已載入投影「%s」",
   "gitmatica.message.lvc_project.placement_loaded_at_player": "已載入投影「%s」。不知道專案原來的位置，所以放在你所在的位置",
   "gitmatica.message.lvc_project.placement_already_loaded": "投影「%s」已經載入過，已選取它",

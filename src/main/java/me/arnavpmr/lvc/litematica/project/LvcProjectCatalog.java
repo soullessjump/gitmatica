@@ -27,6 +27,7 @@ import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.core.git.LvcGitHistoryOps;
 import me.arnavpmr.lvc.core.git.LvcGitRemoteOps;
 import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.litematica.overlay.LvcRememberedPlacements;
 import me.arnavpmr.lvc.litematica.overlay.LvcTrackingOverlayService;
 import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 
@@ -88,6 +89,7 @@ public final class LvcProjectCatalog
         closeTrackingOverlay(target);
         flushJGitFileCache(target);
         deleteRecursively(target);
+        LvcRememberedPlacements.forgetProject(target);
         LvcDiagnostics.info("LvcProjectCatalog: deleted LVC project repository '{}'", target);
     }
 

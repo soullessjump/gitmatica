@@ -3,13 +3,17 @@ package me.arnavpmr.lvc.litematica.overlay;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import javax.annotation.Nullable;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
+import me.arnavpmr.lvc.mc.world.LvcWorldIdentity;
 
 final class LvcTrackingOverlayRegistry
 {
     private static final Map<Path, LvcTrackingOverlayEntry> ENTRIES = new HashMap<>();
-    private static final Map<Path, BlockPos> ORIGINS = new HashMap<>();
+    private static final Map<Path, RememberedOrigin> ORIGINS = new HashMap<>();
     private static final Map<Path, String> SELECTED_SUB_REGIONS = new HashMap<>();
 
     private LvcTrackingOverlayRegistry()
@@ -41,12 +45,15 @@ final class LvcTrackingOverlayRegistry
     @Nullable
     static BlockPos origin(Path repositoryDirectory)
     {
-        return ORIGINS.get(key(repositoryDirectory));
+        RememberedOrigin remembered = ORIGINS.get(key(repositoryDirectory));
+        return remembered != null && Objects.equals(remembered.world(), LvcWorldIdentity.current()) &&
+                Objects.equals(remembered.dimension(), currentDimension()) ? remembered.origin() : null;
     }
 
     static void putOrigin(Path repositoryDirectory, BlockPos origin)
     {
-        ORIGINS.put(key(repositoryDirectory), origin.immutable());
+        ORIGINS.put(key(repositoryDirectory),
+                new RememberedOrigin(LvcWorldIdentity.current(), currentDimension(), origin.immutable()));
     }
 
     static void removeOrigin(Path repositoryDirectory)
@@ -82,5 +89,16 @@ final class LvcTrackingOverlayRegistry
     static Path key(Path repositoryDirectory)
     {
         return repositoryDirectory.toAbsolutePath().normalize();
+    }
+
+    @Nullable
+    private static String currentDimension()
+    {
+        Minecraft minecraft = Minecraft.getInstance();
+        return minecraft == null || minecraft.level == null ? null : LvcMinecraftWorldReader.dimensionId(minecraft.level);
+    }
+
+    private record RememberedOrigin(@Nullable String world, @Nullable String dimension, BlockPos origin)
+    {
     }
 }
