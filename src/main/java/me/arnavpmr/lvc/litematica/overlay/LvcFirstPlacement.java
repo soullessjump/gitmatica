@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import me.arnavpmr.lvc.core.model.LvcSitePlacement;
 import me.arnavpmr.lvc.litematica.gui.LvcGuiMessages;
+import me.arnavpmr.lvc.litematica.integration.placement.LvcPlacementLockGuard;
 import me.arnavpmr.lvc.litematica.project.LvcProjectSelectionStorage;
 import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
 import fi.dy.masa.malilib.gui.Message.MessageType;
@@ -41,8 +42,9 @@ final class LvcFirstPlacement
         return atPlayer;
     }
 
-    static void rememberBeforeClosing(Path repositoryDirectory)
+    static void prepareToClose(Path repositoryDirectory)
     {
+        LvcPlacementLockGuard.lock(repositoryDirectory);
         Minecraft minecraft = Minecraft.getInstance();
 
         if (minecraft == null || minecraft.level == null)

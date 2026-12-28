@@ -30,6 +30,7 @@ import me.arnavpmr.lvc.litematica.semantic.LvcSemanticSchematicBuilder;
 import me.arnavpmr.lvc.litematica.project.LvcProjectPositions;
 import me.arnavpmr.lvc.core.task.LvcRefreshMarker;
 import me.arnavpmr.lvc.mc.world.LvcWorldAccess;
+import me.arnavpmr.lvc.litematica.integration.placement.LvcPlacementLockGuard;
 import me.arnavpmr.lvc.litematica.integration.verifier.GitmaticaVerifierStartGuard;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.data.SchematicHolder;
@@ -46,7 +47,6 @@ import fi.dy.masa.litematica.world.SchematicEntityLookup;
 import fi.dy.masa.litematica.world.SchematicWorldHandler;
 import fi.dy.masa.litematica.world.WorldSchematic;
 import fi.dy.masa.malilib.interfaces.ICompletionListener;
-import fi.dy.masa.malilib.util.InfoUtils;
 import fi.dy.masa.malilib.util.data.Color4f;
 
 public final class LvcTrackingOverlayService
@@ -115,7 +115,7 @@ public final class LvcTrackingOverlayService
 
     public static void closeTrackingOverlay(Path repositoryDirectory)
     {
-        LvcFirstPlacement.rememberBeforeClosing(repositoryDirectory);
+        LvcFirstPlacement.prepareToClose(repositoryDirectory);
         removeTrackingOverlay(repositoryDirectory, false);
         LvcTrackingSubRegionSelection.clear(repositoryDirectory);
     }
@@ -743,7 +743,7 @@ public final class LvcTrackingOverlayService
 
         if (!oldOrigin.equals(origin))
         {
-            placement.setOrigin(origin, InfoUtils.INFO_MESSAGE_CONSUMER);
+            LvcPlacementLockGuard.setOrigin(placement, origin);
         }
 
         boolean updated = placement.getOrigin().equals(origin);

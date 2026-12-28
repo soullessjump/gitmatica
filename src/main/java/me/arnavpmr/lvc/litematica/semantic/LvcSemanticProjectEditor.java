@@ -8,8 +8,10 @@ import me.arnavpmr.lvc.core.LvcUserActionException;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.core.semantic.LvcSemanticProjectEdits;
+import me.arnavpmr.lvc.core.task.LvcTaskRegistry;
 import me.arnavpmr.lvc.mc.semantic.LvcProjectEditorState;
 import me.arnavpmr.lvc.litematica.overlay.LvcTrackingOverlayService;
+import fi.dy.masa.malilib.util.StringUtils;
 
 public final class LvcSemanticProjectEditor
 {
@@ -34,6 +36,11 @@ public final class LvcSemanticProjectEditor
     public static boolean updatePlacementOrigin(Path repositoryDirectory, BlockPos origin) throws IOException
     {
         Objects.requireNonNull(origin, "origin");
+
+        if (LvcTaskRegistry.hasActiveOperation())
+        {
+            throw new IOException(StringUtils.translate("gitmatica.message.placement_lock.busy", LvcTaskRegistry.activeOperationName()));
+        }
 
         if (!LvcTrackingOverlayService.updateTrackingOverlayOrigin(repositoryDirectory, origin))
         {

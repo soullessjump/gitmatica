@@ -19,6 +19,7 @@ public final class LvcHotkeys
     public static final ConfigHotkey SAVE_VERSION = new ConfigHotkey("saveVersion", "").apply(HOTKEYS_KEY);
     public static final ConfigHotkey UNDO_LAST_SAVE = new ConfigHotkey("undoLastSave", "").apply(HOTKEYS_KEY);
 
+    public static final ConfigHotkey TOGGLE_PLACEMENT_LOCK = new ConfigHotkey("togglePlacementLock", "G,L").apply(HOTKEYS_KEY);
     public static final ConfigHotkey SWITCH_COMPARED_VERSION = new ConfigHotkey("switchComparedVersion", "G,V").apply(HOTKEYS_KEY);
     public static final ConfigHotkey END_COMPARISON = new ConfigHotkey("endComparison", "G,X").apply(HOTKEYS_KEY);
 
@@ -31,6 +32,7 @@ public final class LvcHotkeys
             CLEAR_AREA,
             SAVE_VERSION,
             UNDO_LAST_SAVE,
+            TOGGLE_PLACEMENT_LOCK,
             SWITCH_COMPARED_VERSION,
             END_COMPARISON
     );

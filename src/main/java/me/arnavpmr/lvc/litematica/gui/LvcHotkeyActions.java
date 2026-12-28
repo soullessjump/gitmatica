@@ -7,6 +7,7 @@ import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.litematica.compare.LvcVersionCompare;
 import me.arnavpmr.lvc.litematica.config.LvcHotkeys;
 import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.litematica.integration.placement.LvcPlacementLockGuard;
 import me.arnavpmr.lvc.litematica.overlay.LvcTrackingOverlayService;
 import me.arnavpmr.lvc.litematica.overlay.LvcTrackingSubRegionSelection;
 import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
@@ -65,7 +66,19 @@ public final class LvcHotkeyActions
 
         if (placement == null || repositoryDirectory == null)
         {
+            if (keybind == LvcHotkeys.TOGGLE_PLACEMENT_LOCK.getKeybind())
+            {
+                LvcGuiMessages.show(MessageType.INFO, "gitmatica.message.lvc_project.no_project_selected");
+                return true;
+            }
+
             return false;
+        }
+
+        if (keybind == LvcHotkeys.TOGGLE_PLACEMENT_LOCK.getKeybind())
+        {
+            LvcPlacementLockGuard.toggle(repositoryDirectory);
+            return true;
         }
 
         if (keybind == LvcHotkeys.OPEN_PROJECT_MANAGER.getKeybind())

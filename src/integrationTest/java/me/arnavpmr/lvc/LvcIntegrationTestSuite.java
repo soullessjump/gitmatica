@@ -24,6 +24,7 @@ final class LvcIntegrationTestSuite
         LvcBlockInspectionIntegrationTest.runAll();
         LvcRepositoryIntegrationTest.runAll();
         LvcPlacementMemoryIntegrationTest.runAll();
+        LvcPlacementLocksIntegrationTest.runAll();
         LvcFriendlyErrorsIntegrationTest.runAll();
         LvcTaskRegistryIntegrationTest.runAll();
         LvcVerifierStartGuardIntegrationTest.runAll();

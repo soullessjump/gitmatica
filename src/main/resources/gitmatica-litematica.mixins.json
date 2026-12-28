@@ -26,6 +26,7 @@
     "network.MixinServuxLitematicaHandler",
     "placement.MixinPlacementManagerTask",
     "placement.MixinPlacementManagerTaskRebuild",
+    "placement.MixinSchematicPlacement",
     "placement.MixinSchematicPlacementManager",
     "render.MixinChunkRendererSchematicVbo",
     "render.MixinOverlayRenderer",

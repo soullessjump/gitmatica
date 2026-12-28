@@ -25,6 +25,8 @@ public final class GitmaticaMixinAudit
             "fi.dy.masa.litematica.render.schematic.WorldRendererSchematic",
             "fi.dy.masa.litematica.scheduler.TaskScheduler",
             "fi.dy.masa.litematica.selection.SelectionManager",
+            "fi.dy.masa.litematica.schematic.placement.SchematicPlacement",
+            "fi.dy.masa.litematica.schematic.placement.SchematicPlacementManager",
             "fi.dy.masa.litematica.schematic.placement.PlacementManagerDaemonHandler",
             "fi.dy.masa.litematica.schematic.placement.PlacementManagerTask",
             "fi.dy.masa.litematica.schematic.placement.PlacementManagerTaskRebuild",

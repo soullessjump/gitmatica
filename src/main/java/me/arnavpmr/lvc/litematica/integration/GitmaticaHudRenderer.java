@@ -9,6 +9,7 @@ import fi.dy.masa.malilib.render.GuiContext;
 import me.arnavpmr.lvc.core.LvcReference;
 import me.arnavpmr.lvc.litematica.compare.LvcVersionCompareHud;
 import me.arnavpmr.lvc.litematica.gui.LvcGuiMessages;
+import me.arnavpmr.lvc.litematica.integration.placement.LvcPlacementLockGuard;
 
 final class GitmaticaHudRenderer implements IRenderer
 {
@@ -16,6 +17,7 @@ final class GitmaticaHudRenderer implements IRenderer
     public void onExtractGuiOverlayPost(GuiContext context, float partialTicks, ProfilerFiller profiler)
     {
         LvcVersionCompareHud.render(context);
+        LvcPlacementLockGuard.renderHud(context);
         LvcGuiMessages.renderInGameMessages(context);
     }
 
