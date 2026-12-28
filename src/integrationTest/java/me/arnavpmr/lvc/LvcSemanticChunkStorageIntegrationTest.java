@@ -1,5 +1,7 @@
 package me.arnavpmr.lvc;
 
+import me.arnavpmr.lvc.core.model.LvcTurn;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
 import me.arnavpmr.lvc.mc.nbt.LvcMinecraftTrackedInventoryReader;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.bootstrapMinecraft;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.inventoryBlockEntity;
@@ -282,8 +284,8 @@ final class LvcSemanticChunkStorageIntegrationTest
         entity.put("Passengers", passengers);
 
         byte[] bytes = LvcCanonicalNbt.encodeUnnamed(entity);
-        CompoundTag world = LvcEntityNbt.materializeForWorld(bytes, new LvcIntPosition(10, 64, 10));
-        CompoundTag region = LvcEntityNbt.materializeForRegion(bytes, new LvcIntPosition(1, 2, 3));
+        CompoundTag world = LvcEntityNbt.materializeForWorld(bytes, LvcPlacementFrame.at(new LvcIntPosition(10, 64, 10)));
+        CompoundTag region = LvcEntityNbt.materializeForRegion(bytes, new LvcIntPosition(1, 2, 3), LvcTurn.NONE);
 
         IntegrationTestSupport.assertTrue(!world.contains("LastEntityID"), "world entity restore must not preserve stale runtime entity id");
         IntegrationTestSupport.assertTrue(!world.contains("entityId"), "world entity restore must not preserve Servux runtime entity id");
@@ -311,7 +313,7 @@ final class LvcSemanticChunkStorageIntegrationTest
         NbtUtils.putVec3dCodec(entity, new Vec3(2.5, 4.0, 6.5), "Pos");
         entity.put("Passengers", passengers);
 
-        byte[] bytes = LvcEntityNbt.captureServuxBulkProjectRelative(entity, new ChunkPos(2, 3), 64, new LvcIntPosition(30, 60, 45));
+        byte[] bytes = LvcEntityNbt.captureServuxBulkProjectRelative(entity, new ChunkPos(2, 3), 64, LvcPlacementFrame.at(new LvcIntPosition(30, 60, 45)));
         CompoundTag stored = LvcCanonicalNbt.decodeUnnamedCompound(bytes);
         Vec3 rootPos = NbtUtils.getVec3dCodec(stored, "Pos");
         CompoundTag storedPassenger = stored.getListOrEmpty("Passengers").getCompoundOrEmpty(0);

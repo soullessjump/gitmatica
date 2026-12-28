@@ -19,6 +19,7 @@ import me.arnavpmr.lvc.core.capture.LvcSiteWorkPlan;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.litematica.semantic.LvcSemanticSchematicBuilder;
 import me.arnavpmr.lvc.core.capture.LvcTrackedBlockCursor;
@@ -93,14 +94,14 @@ public final class LvcRemoteSparseTargetPlanner
         return false;
     }
 
-    public void scanRetiredCoverageChunk(LvcSiteWorkPlan.ChunkWork work, LvcIntPosition origin)
+    public void scanRetiredCoverageChunk(LvcSiteWorkPlan.ChunkWork work, LvcPlacementFrame frame)
             throws IOException
     {
         Objects.requireNonNull(work, "work");
-        Objects.requireNonNull(origin, "origin");
+        Objects.requireNonNull(frame, "frame");
 
         for (LvcTrackedBlockCursor.Position position : LvcTrackedBlockCursor.positions(
-                work.coordinate(), origin, work.mask(),
+                work.coordinate(), frame, work.mask(),
                 LvcChunk.DEFAULT_SIZE, LvcChunk.DEFAULT_SIZE, LvcChunk.DEFAULT_SIZE))
         {
             if (!this.reader.canReadAt(position.worldPos()))

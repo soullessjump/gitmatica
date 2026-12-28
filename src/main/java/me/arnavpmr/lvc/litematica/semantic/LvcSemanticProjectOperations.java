@@ -197,7 +197,7 @@ public final class LvcSemanticProjectOperations
             LvcSemanticRestoreEngine engine = new LvcSemanticRestoreEngine(
                     serverWorld,
                     project.site(),
-                    LvcIntPosition.fromList(project.placement().origin()),
+                    project.placement().frame(),
                     chunkRefs,
                     objectId -> readWorkingTreeChunk(repositoryDirectory, objectId),
                     () -> { },
@@ -253,7 +253,7 @@ public final class LvcSemanticProjectOperations
         LvcCapturePublishCommitFlow.ActiveSite activeSite = LvcCapturePublishCommitFlow.readActiveSite(
                 repositoryDirectory, captureWorld.dimensionId(), LvcTrackingOverlayService::requireSitePlacement);
         List<LvcManifest.Region> updatedRegions = LvcProjectSelectionStorage.createRegionsFromSelection(
-                selection, LvcProjectPositions.blockPosFromList(activeSite.placement().origin()));
+                selection, activeSite.placement().frame());
         LvcSemanticRepository.CommitResult result = LvcCapturePublishCommitFlow.updateActiveSiteAreas(
                 repositoryDirectory,
                 activeSite,

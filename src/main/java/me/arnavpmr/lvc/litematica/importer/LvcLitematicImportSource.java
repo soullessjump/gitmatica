@@ -22,6 +22,7 @@ import me.arnavpmr.lvc.core.capture.LvcWorldReader;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.litematica.project.LvcProjectPositions;
 import me.arnavpmr.lvc.mc.nbt.LvcCanonicalNbt;
@@ -343,7 +344,7 @@ public final class LvcLitematicImportSource
         }
 
         @Override
-        public List<LvcChunk.EntityRecord> entityRecordsInChunk(LvcChunkCoordinate coordinate, LvcIntPosition origin,
+        public List<LvcChunk.EntityRecord> entityRecordsInChunk(LvcChunkCoordinate coordinate, LvcPlacementFrame frame,
                                                                 BitSet mask, int sizeX, int sizeY, int sizeZ)
                 throws IOException
         {

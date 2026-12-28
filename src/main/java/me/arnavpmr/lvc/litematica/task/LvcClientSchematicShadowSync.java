@@ -21,6 +21,8 @@ import me.arnavpmr.lvc.core.capture.LvcRetiredCoveragePlan;
 import me.arnavpmr.lvc.core.capture.LvcSiteWorkPlan;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
+import me.arnavpmr.lvc.mc.world.LvcBlockPositions;
 
 final class LvcClientSchematicShadowSync
 {
@@ -28,6 +30,7 @@ final class LvcClientSchematicShadowSync
     private static final int SET_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     private final ClientLevel clientLevel;
     private final LitematicaSchematic schematic;
+    private final LvcPlacementFrame frame;
     private final BlockPos origin;
     private final List<String> regionNames;
     private final List<LvcSiteWorkPlan.ChunkWork> retiredCoverageChunks;
@@ -46,20 +49,21 @@ final class LvcClientSchematicShadowSync
     private int skippedStructureVoid;
     private int skippedUnloaded;
 
-    LvcClientSchematicShadowSync(ClientLevel clientLevel, LitematicaSchematic schematic, BlockPos origin,
+    LvcClientSchematicShadowSync(ClientLevel clientLevel, LitematicaSchematic worldAlignedSchematic, LvcPlacementFrame frame,
                                       LvcRetiredCoveragePlan retiredCoverage)
     {
         this.clientLevel = Objects.requireNonNull(clientLevel, "clientLevel");
-        this.schematic = Objects.requireNonNull(schematic, "schematic");
-        this.origin = Objects.requireNonNull(origin, "origin");
-        this.regionNames = List.copyOf(schematic.getAreas().keySet());
+        this.schematic = Objects.requireNonNull(worldAlignedSchematic, "worldAlignedSchematic");
+        this.frame = Objects.requireNonNull(frame, "frame");
+        this.origin = LvcBlockPositions.of(frame.origin());
+        this.regionNames = List.copyOf(worldAlignedSchematic.getAreas().keySet());
         this.retiredCoverageChunks = List.copyOf(
                 Objects.requireNonNull(retiredCoverage, "retiredCoverage").chunks());
 
         for (String regionName : this.regionNames)
         {
             LitematicaBlockStateContainer container = Objects.requireNonNull(
-                    schematic.getSubRegionContainer(regionName), "subRegionContainer");
+                    worldAlignedSchematic.getSubRegionContainer(regionName), "subRegionContainer");
             Vec3i size = container.getSize();
             this.totalVolume += (long) size.getX() * (long) size.getY() * (long) size.getZ();
         }
@@ -155,12 +159,8 @@ final class LvcClientSchematicShadowSync
     private void applyProjectTarget(LvcIntPosition projectPos, BlockState targetState,
                                     BlockPos.MutableBlockPos mutable)
     {
-        this.applyWorldTarget(
-                this.origin.getX() + projectPos.x(),
-                this.origin.getY() + projectPos.y(),
-                this.origin.getZ() + projectPos.z(),
-                targetState,
-                mutable);
+        LvcIntPosition worldPos = this.frame.toWorld(projectPos);
+        this.applyWorldTarget(worldPos.x(), worldPos.y(), worldPos.z(), targetState, mutable);
     }
 
     private void applyWorldTarget(int worldX, int worldY, int worldZ, BlockState targetState,

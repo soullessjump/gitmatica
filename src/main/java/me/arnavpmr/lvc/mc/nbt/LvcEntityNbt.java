@@ -16,6 +16,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.storage.TagValueOutput;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
+import me.arnavpmr.lvc.core.model.LvcTurn;
 
 public final class LvcEntityNbt
 {
@@ -24,8 +26,9 @@ public final class LvcEntityNbt
     }
 
     @Nullable
-    public static byte[] captureProjectRelative(Entity entity, Level world, LvcIntPosition origin) throws IOException
+    public static byte[] captureProjectRelative(Entity entity, Level world, LvcPlacementFrame frame) throws IOException
     {
+        LvcIntPosition origin = frame.origin();
         TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, world.registryAccess());
 
         if (!entity.save(output))
@@ -77,13 +80,15 @@ public final class LvcEntityNbt
             tag.putInt("SleepingZ", floor(projectPos.z));
         }
 
+        LvcEntityTurns.toProject(tag, frame.turn());
         return LvcCanonicalNbt.encodeUnnamed(tag);
     }
 
     @Nullable
     public static byte[] captureProjectRelative(CompoundTag sourceTag, Entity fallbackEntity, Level world,
-                                                LvcIntPosition origin) throws IOException
+                                                LvcPlacementFrame frame) throws IOException
     {
+        LvcIntPosition origin = frame.origin();
         CompoundTag tag = sourceTag.copy();
         Identifier id = EntityType.getKey(fallbackEntity.getType());
 
@@ -140,13 +145,15 @@ public final class LvcEntityNbt
             tag.putInt("SleepingZ", floor(projectPos.z));
         }
 
+        LvcEntityTurns.toProject(tag, frame.turn());
         return LvcCanonicalNbt.encodeUnnamed(tag);
     }
 
     @Nullable
     public static byte[] captureServuxBulkProjectRelative(CompoundTag sourceTag, ChunkPos chunkPos, int minY,
-                                                          LvcIntPosition origin) throws IOException
+                                                          LvcPlacementFrame frame) throws IOException
     {
+        LvcIntPosition origin = frame.origin();
         if (!sourceTag.contains("id") || !sourceTag.contains("Pos"))
         {
             return null;
@@ -174,6 +181,7 @@ public final class LvcEntityNbt
             }
         }
 
+        LvcEntityTurns.toProject(tag, frame.turn());
         return LvcCanonicalNbt.encodeUnnamed(tag);
     }
 
@@ -191,20 +199,25 @@ public final class LvcEntityNbt
         return LvcCanonicalNbt.encodeUnnamed(tag);
     }
 
-    public static CompoundTag materializeForWorld(byte[] canonicalNbt, LvcIntPosition origin) throws IOException
+    public static CompoundTag materializeForWorld(byte[] canonicalNbt, LvcPlacementFrame frame) throws IOException
     {
         CompoundTag tag = LvcCanonicalNbt.decodeUnnamedCompound(canonicalNbt);
         stripRuntimeEntityFields(tag);
-        offsetEntityTree(tag, origin.x(), origin.y(), origin.z());
+        LvcEntityTurns.toWorld(tag, frame.turn());
+        offsetEntityTree(tag, frame.origin().x(), frame.origin().y(), frame.origin().z());
         return tag;
     }
 
-    public static CompoundTag materializeForRegion(byte[] canonicalNbt, LvcIntPosition regionMin) throws IOException
+    public static CompoundTag materializeForRegion(byte[] canonicalNbt, LvcIntPosition turnedRegionMin, LvcTurn turn) throws IOException
     {
-        CompoundTag tag = LvcCanonicalNbt.decodeUnnamedCompound(canonicalNbt);
-        stripRuntimeEntityFields(tag);
-        offsetEntityTree(tag, -regionMin.x(), -regionMin.y(), -regionMin.z());
-        return tag;
+        return materializeForWorld(canonicalNbt, new LvcPlacementFrame(
+                new LvcIntPosition(-turnedRegionMin.x(), -turnedRegionMin.y(), -turnedRegionMin.z()), turn));
+    }
+
+    public static Vec3 projectPosition(Vec3 worldPosition, LvcPlacementFrame frame)
+    {
+        return LvcEntityTurns.toProject(new Vec3(worldPosition.x - frame.origin().x(),
+                worldPosition.y - frame.origin().y(), worldPosition.z - frame.origin().z()), frame.turn());
     }
 
     public static Vec3 position(byte[] canonicalNbt) throws IOException

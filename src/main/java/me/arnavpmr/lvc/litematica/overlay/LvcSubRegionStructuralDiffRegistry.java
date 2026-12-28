@@ -28,6 +28,9 @@ import me.arnavpmr.lvc.litematica.diff.LvcSubRegionStructuralDiff.BoundsStatus;
 import me.arnavpmr.lvc.litematica.diff.LvcSubRegionStructuralDiffLoader;
 import me.arnavpmr.lvc.litematica.integration.verifier.GitmaticaVerifiers;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcBlockBox;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
+import me.arnavpmr.lvc.mc.world.LvcBlockPositions;
 
 /**
  * Runtime binding between project-relative structural diffs and live
@@ -288,9 +291,9 @@ public final class LvcSubRegionStructuralDiffRegistry
                 continue;
             }
 
-            BlockPos origin = entry.placement().getOrigin();
+            LvcPlacementFrame frame = LvcPlacementFrames.of(entry.placement());
 
-            if (!entry.origin().equals(origin) ||
+            if (!entry.frame().equals(frame) ||
                     entry.enabled() != entry.placement().isEnabled())
             {
                 BoundDiff refreshed = BoundDiff.create(
@@ -391,7 +394,7 @@ public final class LvcSubRegionStructuralDiffRegistry
             Path repositoryDirectory,
             SchematicPlacement placement,
             LvcSubRegionStructuralDiff source,
-            BlockPos origin,
+            LvcPlacementFrame frame,
             boolean enabled,
             List<WorldBounds> bounds,
             Map<BlockPos, BlockState> retiredBlocks,
@@ -403,13 +406,14 @@ public final class LvcSubRegionStructuralDiffRegistry
                 SchematicPlacement placement,
                 LvcSubRegionStructuralDiff source)
         {
-            BlockPos origin = placement.getOrigin().immutable();
+            LvcPlacementFrame frame = LvcPlacementFrames.of(placement);
             List<WorldBounds> bounds = source.bounds().stream()
-                    .map(value -> new WorldBounds(
-                            value.regionName(),
-                            value.status(),
-                            worldPosition(origin, value.min()),
-                            worldPosition(origin, value.max())))
+                    .map(value ->
+                    {
+                        LvcBlockBox box = frame.toWorld(new LvcBlockBox(value.min(), value.max()));
+                        return new WorldBounds(value.regionName(), value.status(),
+                                LvcBlockPositions.of(box.min()), LvcBlockPositions.of(box.max()));
+                    })
                     .toList();
             Map<BlockPos, BlockState> retiredBlocks = new LinkedHashMap<>();
 
@@ -419,14 +423,15 @@ public final class LvcSubRegionStructuralDiffRegistry
                                     .thenComparingInt(LvcIntPosition::y)
                                     .thenComparingInt(LvcIntPosition::z)))
                     .forEach(entry -> retiredBlocks.put(
-                            worldPosition(origin, entry.getKey()), entry.getValue()));
+                            LvcBlockPositions.of(frame.toWorld(entry.getKey())),
+                            LvcPlacementFrames.shownState(entry.getValue(), frame.turn())));
 
             Map<ChunkPos, List<IntBoundingBox>> boxes = renderBoxes(retiredBlocks.keySet());
             return new BoundDiff(
                     repositoryDirectory,
                     placement,
                     source,
-                    origin,
+                    frame,
                     placement.isEnabled(),
                     bounds,
                     Map.copyOf(retiredBlocks),
@@ -502,13 +507,6 @@ public final class LvcSubRegionStructuralDiffRegistry
                         start.getX(), start.getY(), start.getZ(),
                         end.getX(), end.getY(), end.getZ()));
             }
-        }
-
-        private static BlockPos worldPosition(
-                BlockPos origin,
-                LvcIntPosition relative)
-        {
-            return origin.offset(relative.x(), relative.y(), relative.z()).immutable();
         }
     }
 }

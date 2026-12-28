@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
 
 public final class LvcTrackedBlockCursor
 {
@@ -15,7 +16,7 @@ public final class LvcTrackedBlockCursor
     {
     }
 
-    public static Iterable<Position> positions(LvcChunkCoordinate coordinate, LvcIntPosition origin, BitSet mask,
+    public static Iterable<Position> positions(LvcChunkCoordinate coordinate, LvcPlacementFrame frame, BitSet mask,
                                                int sizeX, int sizeY, int sizeZ)
     {
         BitSet cursorMask = (BitSet) mask.clone();
@@ -37,7 +38,7 @@ public final class LvcTrackedBlockCursor
                 int maskIndex = this.nextIndex;
                 int trackedOrdinal = this.ordinal;
                 LvcIntPosition projectPos = LvcCapturePlanner.projectPosition(coordinate, maskIndex, sizeX, sizeY, sizeZ);
-                LvcIntPosition worldPos = origin.offset(projectPos);
+                LvcIntPosition worldPos = frame.toWorld(projectPos);
                 this.nextIndex = cursorMask.nextSetBit(maskIndex + 1);
                 this.ordinal++;
                 return new Position(coordinate, maskIndex, trackedOrdinal, projectPos, worldPos);
@@ -45,13 +46,13 @@ public final class LvcTrackedBlockCursor
         };
     }
 
-    public static Iterable<StoredBlock> storedBlocks(LvcChunkCoordinate coordinate, LvcIntPosition origin, LvcChunk chunk)
+    public static Iterable<StoredBlock> storedBlocks(LvcChunkCoordinate coordinate, LvcPlacementFrame frame, LvcChunk chunk)
     {
         Map<Integer, byte[]> blockEntities = blockEntitiesByIndex(chunk);
 
         return () -> new Iterator<>()
         {
-            private final Iterator<Position> positions = positions(coordinate, origin, chunk.trackedMask(),
+            private final Iterator<Position> positions = positions(coordinate, frame, chunk.trackedMask(),
                     chunk.sizeX(), chunk.sizeY(), chunk.sizeZ()).iterator();
 
             @Override

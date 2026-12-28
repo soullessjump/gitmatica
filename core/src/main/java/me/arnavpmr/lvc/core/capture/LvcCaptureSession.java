@@ -44,7 +44,7 @@ public final class LvcCaptureSession
                              boolean collectFurnaceXpCleanupCandidates)
     {
         this.plan = Objects.requireNonNull(plan, "plan");
-        this.worldReader = Objects.requireNonNull(worldReader, "worldReader");
+        this.worldReader = Objects.requireNonNull(worldReader, "worldReader").facing(plan.frame().turn());
         this.objectIdResolver = objectIdResolver;
         this.allowUnknownChunks = allowUnknownChunks;
         this.computeFullHashes = computeFullHashes;
@@ -96,11 +96,6 @@ public final class LvcCaptureSession
         return List.copyOf(this.furnaceXpCleanupCandidates);
     }
 
-    public LvcIntPosition origin()
-    {
-        return this.plan.origin();
-    }
-
     public LvcSiteWorkPlan.ChunkWork currentChunkWork()
     {
         if (this.isComplete())
@@ -142,7 +137,7 @@ public final class LvcCaptureSession
         List<LvcChunk.EntityRecord> entities = List.of();
         boolean unknown = false;
 
-        for (LvcTrackedBlockCursor.Position tracked : LvcTrackedBlockCursor.positions(work.coordinate(), this.plan.origin(), mask,
+        for (LvcTrackedBlockCursor.Position tracked : LvcTrackedBlockCursor.positions(work.coordinate(), this.plan.frame(), mask,
                 LvcChunk.DEFAULT_SIZE, LvcChunk.DEFAULT_SIZE, LvcChunk.DEFAULT_SIZE))
         {
             LvcIntPosition worldPos = tracked.worldPos();
@@ -191,7 +186,7 @@ public final class LvcCaptureSession
 
         if (this.computeFullHashes)
         {
-            entities = this.worldReader.entityRecordsInChunk(work.coordinate(), this.plan.origin(), mask,
+            entities = this.worldReader.entityRecordsInChunk(work.coordinate(), this.plan.frame(), mask,
                     LvcChunk.DEFAULT_SIZE, LvcChunk.DEFAULT_SIZE, LvcChunk.DEFAULT_SIZE);
         }
 

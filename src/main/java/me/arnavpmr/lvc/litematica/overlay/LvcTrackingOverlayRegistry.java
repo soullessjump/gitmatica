@@ -6,14 +6,14 @@ import java.util.Map;
 import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.BlockPos;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
 import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
 import me.arnavpmr.lvc.mc.world.LvcWorldIdentity;
 
 final class LvcTrackingOverlayRegistry
 {
     private static final Map<Path, LvcTrackingOverlayEntry> ENTRIES = new HashMap<>();
-    private static final Map<Path, RememberedOrigin> ORIGINS = new HashMap<>();
+    private static final Map<Path, RememberedFrame> FRAMES = new HashMap<>();
     private static final Map<Path, String> SELECTED_SUB_REGIONS = new HashMap<>();
 
     private LvcTrackingOverlayRegistry()
@@ -43,22 +43,22 @@ final class LvcTrackingOverlayRegistry
     }
 
     @Nullable
-    static BlockPos origin(Path repositoryDirectory)
+    static LvcPlacementFrame frame(Path repositoryDirectory)
     {
-        RememberedOrigin remembered = ORIGINS.get(key(repositoryDirectory));
+        RememberedFrame remembered = FRAMES.get(key(repositoryDirectory));
         return remembered != null && Objects.equals(remembered.world(), LvcWorldIdentity.current()) &&
-                Objects.equals(remembered.dimension(), currentDimension()) ? remembered.origin() : null;
+                Objects.equals(remembered.dimension(), currentDimension()) ? remembered.frame() : null;
     }
 
-    static void putOrigin(Path repositoryDirectory, BlockPos origin)
+    static void putFrame(Path repositoryDirectory, LvcPlacementFrame frame)
     {
-        ORIGINS.put(key(repositoryDirectory),
-                new RememberedOrigin(LvcWorldIdentity.current(), currentDimension(), origin.immutable()));
+        FRAMES.put(key(repositoryDirectory),
+                new RememberedFrame(LvcWorldIdentity.current(), currentDimension(), frame));
     }
 
-    static void removeOrigin(Path repositoryDirectory)
+    static void removeFrame(Path repositoryDirectory)
     {
-        ORIGINS.remove(key(repositoryDirectory));
+        FRAMES.remove(key(repositoryDirectory));
     }
 
     @Nullable
@@ -98,7 +98,7 @@ final class LvcTrackingOverlayRegistry
         return minecraft == null || minecraft.level == null ? null : LvcMinecraftWorldReader.dimensionId(minecraft.level);
     }
 
-    private record RememberedOrigin(@Nullable String world, @Nullable String dimension, BlockPos origin)
+    private record RememberedFrame(@Nullable String world, @Nullable String dimension, LvcPlacementFrame frame)
     {
     }
 }

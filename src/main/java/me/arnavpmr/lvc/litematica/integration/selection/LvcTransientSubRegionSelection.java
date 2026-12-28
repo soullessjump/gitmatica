@@ -3,6 +3,11 @@ package me.arnavpmr.lvc.litematica.integration.selection;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcBlockBox;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
+import me.arnavpmr.lvc.mc.world.LvcBlockPositions;
+import me.arnavpmr.lvc.mc.world.LvcBlockTurns;
 
 import fi.dy.masa.litematica.selection.AreaSelection;
 import fi.dy.masa.litematica.selection.Box;
@@ -16,9 +21,9 @@ final class LvcTransientSubRegionSelection
     static AreaSelection create(
             String projectName,
             LvcManifest.Region region,
-            BlockPos placementOrigin)
+            LvcPlacementFrame frame)
     {
-        WorldBounds bounds = worldBounds(region, placementOrigin);
+        WorldBounds bounds = worldBounds(region, frame);
         AreaSelection selection = new AreaSelection();
         selection.setName(projectName + " / " + region.name());
         selection.addSubRegionBox(new Box(bounds.min(), bounds.max(), region.name()), false);
@@ -26,20 +31,13 @@ final class LvcTransientSubRegionSelection
         return selection;
     }
 
-    static WorldBounds worldBounds(LvcManifest.Region region, BlockPos placementOrigin)
+    static WorldBounds worldBounds(LvcManifest.Region region, LvcPlacementFrame frame)
     {
-        BlockPos relativeMin = position(region.min());
-        BlockPos size = position(region.size());
-        BlockPos worldMin = placementOrigin.offset(relativeMin);
-        BlockPos worldMax = worldMin.offset(
-                size.getX() - 1,
-                size.getY() - 1,
-                size.getZ() - 1
-        );
-        return new WorldBounds(worldMin, worldMax);
+        LvcBlockBox box = frame.toWorld(region);
+        return new WorldBounds(LvcBlockPositions.of(box.min()), LvcBlockPositions.of(box.max()));
     }
 
-    static Bounds relativeBounds(AreaSelection selection, BlockPos placementOrigin)
+    static Bounds relativeBounds(AreaSelection selection, LvcPlacementFrame frame)
     {
         List<Box> boxes = selection.getAllSubRegionBoxes();
 
@@ -57,34 +55,24 @@ final class LvcTransientSubRegionSelection
             throw new IllegalStateException("Gitmatica subregion edit selection has an incomplete box");
         }
 
-        return relativeBounds(first, second, placementOrigin);
+        return relativeBounds(first, second, frame);
     }
 
-    static Bounds relativeBounds(BlockPos first, BlockPos second, BlockPos placementOrigin)
+    static Bounds relativeBounds(BlockPos first, BlockPos second, LvcPlacementFrame frame)
     {
-        BlockPos worldMin = new BlockPos(
-                Math.min(first.getX(), second.getX()),
-                Math.min(first.getY(), second.getY()),
-                Math.min(first.getZ(), second.getZ())
-        );
-        BlockPos worldMax = new BlockPos(
-                Math.max(first.getX(), second.getX()),
-                Math.max(first.getY(), second.getY()),
-                Math.max(first.getZ(), second.getZ())
-        );
-        BlockPos size = worldMax.subtract(worldMin).offset(1, 1, 1);
-        return new Bounds(worldMin.subtract(placementOrigin), size);
+        LvcBlockBox box = LvcBlockBox.between(position(LvcBlockTurns.toProject(first, frame)), position(LvcBlockTurns.toProject(second, frame)));
+        return new Bounds(LvcBlockPositions.of(box.min()), LvcBlockPositions.of(box.size()));
     }
 
     static List<BlockPos> normalizedCorners(BlockPos first, BlockPos second)
     {
-        Bounds bounds = relativeBounds(first, second, BlockPos.ZERO);
+        Bounds bounds = relativeBounds(first, second, LvcPlacementFrame.at(new LvcIntPosition(0, 0, 0)));
         return List.of(bounds.min(), bounds.size());
     }
 
-    private static BlockPos position(List<Integer> values)
+    private static LvcIntPosition position(BlockPos position)
     {
-        return new BlockPos(values.get(0), values.get(1), values.get(2));
+        return new LvcIntPosition(position.getX(), position.getY(), position.getZ());
     }
 
     record Bounds(BlockPos min, BlockPos size)

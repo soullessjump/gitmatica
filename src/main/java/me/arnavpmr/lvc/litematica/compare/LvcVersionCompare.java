@@ -28,6 +28,8 @@ import me.arnavpmr.lvc.litematica.overlay.LvcTrackingOverlayService;
 import me.arnavpmr.lvc.litematica.task.LvcSemanticOverlayTask;
 import me.arnavpmr.lvc.litematica.task.LvcTaskScheduling;
 import me.arnavpmr.lvc.mc.world.LvcClientWorldOverride;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
+import me.arnavpmr.lvc.litematica.overlay.LvcPlacementFrames;
 
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
@@ -53,7 +55,7 @@ public final class LvcVersionCompare
     @Nullable private LvcTrackingOverlay overlay;
     @Nullable private LvcSchematicOverrideTarget beforeBlocks;
     @Nullable private LvcSchematicOverrideTarget afterBlocks;
-    @Nullable private BlockPos origin;
+    @Nullable private LvcPlacementFrame frame;
     @Nullable private Runnable afterEnd;
     private Map<BlockPos, BlockMismatch> changes = Map.of();
     private Phase phase = Phase.LOADING;
@@ -233,7 +235,7 @@ public final class LvcVersionCompare
     {
         this.loading = false;
         this.overlay = loaded;
-        this.origin = loaded.placement().getOrigin();
+        this.frame = LvcPlacementFrames.of(loaded.placement());
 
         if (this.phase == Phase.ENDING)
         {
@@ -248,14 +250,14 @@ public final class LvcVersionCompare
             return;
         }
 
-        BlockPos placementOrigin = this.origin;
+        LvcPlacementFrame placementFrame = this.frame;
         Minecraft minecraft = Minecraft.getInstance();
         Thread thread = new Thread(() ->
         {
             try
             {
-                LvcSchematicOverrideTarget before = LvcSchematicOverrideTarget.build(this.plan.repositoryDirectory(), this.plan.before(), placementOrigin);
-                LvcSchematicOverrideTarget after = LvcSchematicOverrideTarget.build(this.plan.repositoryDirectory(), this.plan.after(), placementOrigin);
+                LvcSchematicOverrideTarget before = LvcSchematicOverrideTarget.build(this.plan.repositoryDirectory(), this.plan.before(), placementFrame);
+                LvcSchematicOverrideTarget after = LvcSchematicOverrideTarget.build(this.plan.repositoryDirectory(), this.plan.after(), placementFrame);
                 minecraft.schedule(() -> this.onBlocksRead(before, after));
             }
             catch (Exception | LinkageError | OutOfMemoryError e)
@@ -411,7 +413,7 @@ public final class LvcVersionCompare
 
     private boolean placementUnchanged()
     {
-        return this.overlay.placement().getOrigin().equals(this.origin) &&
+        return LvcPlacementFrames.of(this.overlay.placement()).equals(this.frame) &&
                 DataManager.getSchematicPlacementManager().getAllSchematicsPlacements().contains(this.overlay.placement());
     }
 

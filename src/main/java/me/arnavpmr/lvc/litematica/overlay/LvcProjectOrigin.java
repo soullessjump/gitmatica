@@ -2,9 +2,10 @@ package me.arnavpmr.lvc.litematica.overlay;
 
 import java.nio.file.Path;
 import javax.annotation.Nullable;
-import net.minecraft.core.BlockPos;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
 import me.arnavpmr.lvc.core.model.LvcSitePlacement;
-import me.arnavpmr.lvc.litematica.project.LvcProjectPositions;
+
+import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
 
 public final class LvcProjectOrigin
 {
@@ -13,21 +14,18 @@ public final class LvcProjectOrigin
     }
 
     @Nullable
-    public static BlockPos known(Path repositoryDirectory)
+    public static LvcPlacementFrame known(Path repositoryDirectory)
     {
-        BlockPos origin = LvcTrackingOverlayService.trackingOverlayOrigin(repositoryDirectory);
+        SchematicPlacement placement = LvcTrackingOverlayService.findTrackingPlacement(repositoryDirectory);
+        LvcPlacementFrame frame = placement != null ? LvcPlacementFrames.of(placement) :
+                LvcTrackingOverlayRegistry.frame(repositoryDirectory);
 
-        if (origin == null)
+        if (frame != null)
         {
-            origin = LvcTrackingOverlayRegistry.origin(repositoryDirectory);
-        }
-
-        if (origin != null)
-        {
-            return origin;
+            return frame;
         }
 
         LvcSitePlacement remembered = LvcRememberedPlacements.findInCurrentDimension(repositoryDirectory);
-        return remembered == null ? null : LvcProjectPositions.blockPosFromList(remembered.origin());
+        return remembered == null ? null : remembered.frame();
     }
 }

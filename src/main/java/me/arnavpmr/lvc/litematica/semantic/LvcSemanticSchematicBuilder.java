@@ -35,14 +35,19 @@ import fi.dy.masa.malilib.util.data.tag.CompoundData;
 import fi.dy.masa.malilib.util.data.tag.converter.DataConverterNbt;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.core.capture.LvcCapturePlanner;
+import me.arnavpmr.lvc.core.model.LvcBlockBox;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
 import me.arnavpmr.lvc.core.model.LvcSitePlacement;
+import me.arnavpmr.lvc.core.model.LvcTurn;
 import me.arnavpmr.lvc.core.storage.LvcChunkCodec;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
+import me.arnavpmr.lvc.mc.nbt.LvcBlockEntityTurns;
 import me.arnavpmr.lvc.mc.nbt.LvcEntityNbt;
+import me.arnavpmr.lvc.mc.world.LvcBlockTurns;
 import me.arnavpmr.lvc.litematica.util.LvcLootTablePreview;
 
 public final class LvcSemanticSchematicBuilder
@@ -76,8 +81,17 @@ public final class LvcSemanticSchematicBuilder
                                               ChunkObjectReader objectReader,
                                               @javax.annotation.Nullable ServerLevel lootPreviewWorld) throws IOException
     {
-        BuildSession session = beginSchematicBuild(manifest, siteId, placement, objectReader, lootPreviewWorld);
+        return finish(beginSchematicBuild(manifest, siteId, placement, objectReader, lootPreviewWorld));
+    }
 
+    public static LitematicaSchematic buildWorldAlignedSchematic(LvcManifest manifest, String siteId, LvcSitePlacement placement,
+                                                                 ChunkObjectReader objectReader) throws IOException
+    {
+        return finish(beginWorldAlignedBuild(manifest, siteId, placement, objectReader, null));
+    }
+
+    private static LitematicaSchematic finish(BuildSession session) throws IOException
+    {
         while (!session.isComplete())
         {
             session.processNextChunk();
@@ -105,21 +119,31 @@ public final class LvcSemanticSchematicBuilder
                                                    @javax.annotation.Nullable BlockInclusionPredicate blockInclusionPredicate) throws IOException
     {
         return beginSchematicBuild(manifest, siteId, placement, objectReader, lootPreviewWorld, blockInclusionPredicate,
-                blockPosFromList(placement.origin()));
+                blockPosFromList(placement.origin()), LvcTurn.NONE);
+    }
+
+    /** The content is already turned, so the result goes into the world as an unturned placement at the origin. */
+    public static BuildSession beginWorldAlignedBuild(LvcManifest manifest, String siteId, LvcSitePlacement placement,
+                                                      ChunkObjectReader objectReader,
+                                                      @javax.annotation.Nullable BlockInclusionPredicate blockInclusionPredicate) throws IOException
+    {
+        return beginSchematicBuild(manifest, siteId, placement, objectReader, null, blockInclusionPredicate,
+                blockPosFromList(placement.origin()), placement.turn());
     }
 
     public static BuildSession beginExportBuild(LvcManifest manifest, String siteId, LvcSitePlacement placement,
                                                 ChunkObjectReader objectReader,
                                                 @javax.annotation.Nullable BlockPos schematicOrigin) throws IOException
     {
-        return beginSchematicBuild(manifest, siteId, placement, objectReader, null, null, schematicOrigin);
+        return beginSchematicBuild(manifest, siteId, placement, objectReader, null, null, schematicOrigin, LvcTurn.NONE);
     }
 
     private static BuildSession beginSchematicBuild(LvcManifest manifest, String siteId, LvcSitePlacement placement,
                                                     ChunkObjectReader objectReader,
                                                     @javax.annotation.Nullable ServerLevel lootPreviewWorld,
                                                     @javax.annotation.Nullable BlockInclusionPredicate blockInclusionPredicate,
-                                                    @javax.annotation.Nullable BlockPos schematicOrigin) throws IOException
+                                                    @javax.annotation.Nullable BlockPos schematicOrigin,
+                                                    LvcTurn turn) throws IOException
     {
         Objects.requireNonNull(manifest, "manifest");
         Objects.requireNonNull(siteId, "siteId");
@@ -133,8 +157,7 @@ public final class LvcSemanticSchematicBuilder
             throw new IOException("LVC project has no sub-regions to load as a schematic");
         }
 
-        List<RegionView> regions = createRegionViews(site);
-        BlockPos worldOrigin = blockPosFromList(placement.origin());
+        List<RegionView> regions = createRegionViews(site, turn);
         AreaSelection selection = createSelection(manifest.name(), placement, regions);
         selection.setExplicitOrigin(schematicOrigin);
         LitematicaSchematic schematic = LitematicaSchematic.createEmptySchematic(selection, "LVC");
@@ -144,12 +167,24 @@ public final class LvcSemanticSchematicBuilder
             throw new IOException("Failed to create semantic LVC schematic");
         }
 
-        return new BuildSession(manifest.name(), site, objectReader, schematic, regions, worldOrigin, lootPreviewWorld,
+        return new BuildSession(manifest.name(), site, objectReader, schematic, regions, placement.frame(), turn, lootPreviewWorld,
                 blockInclusionPredicate);
     }
 
     public static LitematicaSchematic buildAirSchematic(LvcManifest manifest, String siteId,
                                                         LvcSitePlacement placement) throws IOException
+    {
+        return buildAirSchematic(manifest, siteId, placement, LvcTurn.NONE);
+    }
+
+    public static LitematicaSchematic buildWorldAlignedAirSchematic(LvcManifest manifest, String siteId,
+                                                                    LvcSitePlacement placement) throws IOException
+    {
+        return buildAirSchematic(manifest, siteId, placement, placement.turn());
+    }
+
+    private static LitematicaSchematic buildAirSchematic(LvcManifest manifest, String siteId,
+                                                         LvcSitePlacement placement, LvcTurn turn) throws IOException
     {
         Objects.requireNonNull(manifest, "manifest");
         Objects.requireNonNull(siteId, "siteId");
@@ -163,7 +198,7 @@ public final class LvcSemanticSchematicBuilder
         }
 
         LitematicaSchematic schematic = LitematicaSchematic.createEmptySchematic(
-                createSelection(manifest.name(), placement, createRegionViews(site)), "LVC");
+                createSelection(manifest.name(), placement, createRegionViews(site, turn)), "LVC");
 
         if (schematic == null)
         {
@@ -188,7 +223,8 @@ public final class LvcSemanticSchematicBuilder
         private final Map<String, List<EntityInfo>> entityLists;
         private final Map<LvcChunkCoordinate, List<RegionView>> regionsByChunk;
         private final Map<String, BlockState> blockStateCache = new HashMap<>();
-        private final BlockPos worldOrigin;
+        private final LvcPlacementFrame worldFrame;
+        private final LvcTurn turn;
         @javax.annotation.Nullable private final ServerLevel lootPreviewWorld;
         private int nextChunkIndex;
         private int blockEntityCount;
@@ -201,7 +237,7 @@ public final class LvcSemanticSchematicBuilder
         @javax.annotation.Nullable private final BlockInclusionPredicate blockInclusionPredicate;
 
         private BuildSession(String projectName, LvcManifest.Site site, ChunkObjectReader objectReader,
-                             LitematicaSchematic schematic, List<RegionView> regions, BlockPos worldOrigin,
+                             LitematicaSchematic schematic, List<RegionView> regions, LvcPlacementFrame worldFrame, LvcTurn turn,
                              @javax.annotation.Nullable ServerLevel lootPreviewWorld,
                              @javax.annotation.Nullable BlockInclusionPredicate blockInclusionPredicate) throws IOException
         {
@@ -214,7 +250,8 @@ public final class LvcSemanticSchematicBuilder
             this.blockEntityMaps = createBlockEntityMap(schematic, this.regions);
             this.entityLists = createEntityListMap(schematic, this.regions);
             this.regionsByChunk = createRegionsByChunk(this.regions);
-            this.worldOrigin = Objects.requireNonNull(worldOrigin, "worldOrigin");
+            this.worldFrame = Objects.requireNonNull(worldFrame, "worldFrame");
+            this.turn = Objects.requireNonNull(turn, "turn");
             this.lootPreviewWorld = lootPreviewWorld;
             this.blockInclusionPredicate = blockInclusionPredicate;
         }
@@ -256,7 +293,7 @@ public final class LvcSemanticSchematicBuilder
             LvcChunk chunk = LvcChunkCodec.decode(this.objectReader.readObject(entry.getValue()));
             List<RegionView> chunkRegions = this.regionsByChunk.getOrDefault(coordinate, List.of());
             BuildStats stats = populateSchematicChunk(chunkRegions, this.containers, this.blockEntityMaps, this.entityLists,
-                    this.blockStateCache, this.worldOrigin, this.lootPreviewWorld, coordinate, ChunkView.from(chunk),
+                    this.blockStateCache, this.worldFrame, this.turn, this.lootPreviewWorld, coordinate, ChunkView.from(chunk),
                     this.blockInclusionPredicate);
             this.blockEntityCount += stats.blockEntities();
             this.entityCount += stats.entities();
@@ -288,7 +325,7 @@ public final class LvcSemanticSchematicBuilder
         }
     }
 
-    private static List<RegionView> createRegionViews(LvcManifest.Site site)
+    private static List<RegionView> createRegionViews(LvcManifest.Site site, LvcTurn turn)
     {
         List<RegionView> regions = new ArrayList<>(site.regions().size());
         Set<String> usedNames = new HashSet<>();
@@ -299,7 +336,8 @@ public final class LvcSemanticSchematicBuilder
                     region,
                     uniqueRegionName(region, usedNames),
                     LvcIntPosition.fromList(region.min()),
-                    LvcIntPosition.fromList(region.size())
+                    LvcIntPosition.fromList(region.size()),
+                    new LvcPlacementFrame(new LvcIntPosition(0, 0, 0), turn).toWorld(region)
             ));
         }
 
@@ -369,9 +407,8 @@ public final class LvcSemanticSchematicBuilder
 
         for (RegionView region : regions)
         {
-            BlockPos min = origin.offset(blockPosFromIntPosition(region.min()));
-            BlockPos size = blockPosFromIntPosition(region.size());
-            BlockPos max = min.offset(size).offset(-1, -1, -1);
+            BlockPos min = origin.offset(blockPosFromIntPosition(region.schematicBox().min()));
+            BlockPos max = origin.offset(blockPosFromIntPosition(region.schematicBox().max()));
             JsonObject box = new JsonObject();
 
             box.add("name", new JsonPrimitive(region.schematicName()));
@@ -491,7 +528,8 @@ public final class LvcSemanticSchematicBuilder
                                                Map<String, Map<BlockPos, CompoundData>> blockEntityMaps,
                                                Map<String, List<EntityInfo>> entityLists,
                                                Map<String, BlockState> blockStateCache,
-                                               BlockPos worldOrigin, @javax.annotation.Nullable ServerLevel lootPreviewWorld,
+                                               LvcPlacementFrame worldFrame, LvcTurn turn,
+                                               @javax.annotation.Nullable ServerLevel lootPreviewWorld,
                                                LvcChunkCoordinate coordinate, ChunkView chunk,
                                                @javax.annotation.Nullable BlockInclusionPredicate blockInclusionPredicate) throws IOException
     {
@@ -507,16 +545,14 @@ public final class LvcSemanticSchematicBuilder
         {
             LvcIntPosition projectPos = LvcCapturePlanner.projectPosition(coordinate, entry.getKey(),
                     chunk.sizeX(), chunk.sizeY(), chunk.sizeZ());
-            LvcIntPosition worldPos = new LvcIntPosition(
-                    worldOrigin.getX() + projectPos.x(),
-                    worldOrigin.getY() + projectPos.y(),
-                    worldOrigin.getZ() + projectPos.z());
+            LvcIntPosition worldPos = worldFrame.toWorld(projectPos);
+            LvcIntPosition schematicPos = turn.apply(projectPos);
             BlockPos blockPos = new BlockPos(worldPos.x(), worldPos.y(), worldPos.z());
             BlockState state = blockStateCache.computeIfAbsent(entry.getValue(), value ->
             {
                 try
                 {
-                    return parseBlockState(value);
+                    return LvcBlockTurns.toWorld(parseBlockState(value), turn);
                 }
                 catch (IOException e)
                 {
@@ -536,9 +572,9 @@ public final class LvcSemanticSchematicBuilder
                     continue;
                 }
 
-                int x = projectPos.x() - region.min().x();
-                int y = projectPos.y() - region.min().y();
-                int z = projectPos.z() - region.min().z();
+                int x = schematicPos.x() - region.schematicBox().min().x();
+                int y = schematicPos.y() - region.schematicBox().min().y();
+                int z = schematicPos.z() - region.schematicBox().min().z();
                 matchedRegion = true;
 
                 if (!includeBlock)
@@ -551,13 +587,13 @@ public final class LvcSemanticSchematicBuilder
 
                 if (blockEntityNbt != null)
                 {
-                    CompoundTag blockEntity = decodeBlockEntity(blockEntityNbt);
+                    CompoundTag blockEntity = LvcBlockEntityTurns.toWorld(decodeBlockEntity(blockEntityNbt), turn);
                     promotedContainerComponents += promoteContainerComponentItems(blockEntity) ? 1 : 0;
 
                     if (lootPreviewWorld != null)
                     {
                         LvcLootTablePreview.Result previewResult = LvcLootTablePreview.materializeContainerLoot(
-                                blockEntity, lootPreviewWorld, worldOrigin.offset(blockPosFromIntPosition(projectPos)));
+                                blockEntity, lootPreviewWorld, blockPos);
 
                         if (previewResult == LvcLootTablePreview.Result.MATERIALIZED)
                         {
@@ -601,7 +637,7 @@ public final class LvcSemanticSchematicBuilder
                     continue;
                 }
 
-                CompoundTag entityNbt = LvcEntityNbt.materializeForRegion(entity.canonicalNbt(), region.min());
+                CompoundTag entityNbt = LvcEntityNbt.materializeForRegion(entity.canonicalNbt(), region.schematicBox().min(), turn);
                 Vec3 regionPos = LvcEntityNbt.position(entityNbt);
                 entityLists.get(region.schematicName()).add(new EntityInfo(regionPos, DataConverterNbt.fromVanillaCompound(entityNbt)));
                 entityCount++;
@@ -804,7 +840,8 @@ public final class LvcSemanticSchematicBuilder
         return new BlockPos(position.x(), position.y(), position.z());
     }
 
-    private record RegionView(LvcManifest.Region region, String schematicName, LvcIntPosition min, LvcIntPosition size)
+    private record RegionView(LvcManifest.Region region, String schematicName, LvcIntPosition min, LvcIntPosition size,
+                              LvcBlockBox schematicBox)
     {
         private boolean contains(LvcIntPosition position)
         {

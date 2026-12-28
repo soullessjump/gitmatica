@@ -61,24 +61,28 @@ abstract class MixinSchematicPlacement
     }
 
     @Inject(method = "setRotation", at = @At("HEAD"), cancellable = true)
-    private void gitmatica$refuseRotation(
+    private void gitmatica$refuseRotationWhileLocked(
             Rotation rotation,
             IMessageConsumer feedback,
             CallbackInfoReturnable<SchematicPlacement> callbackInfo)
     {
-        if (this.gitmatica$refuse("gitmatica.message.placement_lock.no_turning"))
+        Path project = this.gitmatica$project();
+
+        if (project != null && LvcPlacementLockGuard.refuseMove(project))
         {
             callbackInfo.setReturnValue((SchematicPlacement) (Object) this);
         }
     }
 
     @Inject(method = "setMirror", at = @At("HEAD"), cancellable = true)
-    private void gitmatica$refuseMirror(
+    private void gitmatica$refuseMirrorWhileLocked(
             Mirror mirror,
             IMessageConsumer feedback,
             CallbackInfoReturnable<SchematicPlacement> callbackInfo)
     {
-        if (this.gitmatica$refuse("gitmatica.message.placement_lock.no_turning"))
+        Path project = this.gitmatica$project();
+
+        if (project != null && LvcPlacementLockGuard.refuseMove(project))
         {
             callbackInfo.setReturnValue((SchematicPlacement) (Object) this);
         }

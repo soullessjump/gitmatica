@@ -19,6 +19,8 @@ import me.arnavpmr.lvc.litematica.config.LvcConfigs;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.core.storage.LvcRepository;
 import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
+import me.arnavpmr.lvc.mc.world.LvcBlockTurns;
 
 /** Caches working and HEAD manual origins for loaded tracking placements. */
 public final class LvcManualOriginMarkerRegistry
@@ -103,9 +105,9 @@ public final class LvcManualOriginMarkerRegistry
             }
 
             BlockPos working = worldPosition(
-                    marker.placement().getOrigin(), marker.workingOrigin());
+                    LvcPlacementFrames.of(marker.placement()), marker.workingOrigin());
             BlockPos head = marker.headOrigin() != null
-                    ? worldPosition(marker.placement().getOrigin(), marker.headOrigin())
+                    ? worldPosition(LvcPlacementFrames.of(marker.placement()), marker.headOrigin())
                     : null;
 
             if (working != null)
@@ -134,7 +136,7 @@ public final class LvcManualOriginMarkerRegistry
         CachedMarker marker = markerFor(placement);
         return marker != null
                 ? worldPosition(
-                        marker.placement().getOrigin(), marker.workingOrigin())
+                        LvcPlacementFrames.of(marker.placement()), marker.workingOrigin())
                 : null;
     }
 
@@ -240,14 +242,11 @@ public final class LvcManualOriginMarkerRegistry
     }
 
     @Nullable
-    private static BlockPos worldPosition(BlockPos placement, BlockPos relative)
+    private static BlockPos worldPosition(LvcPlacementFrame frame, BlockPos relative)
     {
         try
         {
-            return new BlockPos(
-                    Math.addExact(placement.getX(), relative.getX()),
-                    Math.addExact(placement.getY(), relative.getY()),
-                    Math.addExact(placement.getZ(), relative.getZ()));
+            return LvcBlockTurns.toWorld(relative, frame);
         }
         catch (ArithmeticException e)
         {

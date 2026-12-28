@@ -8,6 +8,7 @@ import static me.arnavpmr.lvc.LvcIntegrationFixtures.player;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.singleLineSite;
 import static me.arnavpmr.lvc.LvcSemanticTestSupport.*;
 
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -280,7 +281,7 @@ final class LvcRemoteSparsePlannerIntegrationTest
 
         for (LvcSiteWorkPlan.ChunkWork work : retiredCoverage.chunks())
         {
-            planner.scanRetiredCoverageChunk(work, origin);
+            planner.scanRetiredCoverageChunk(work, LvcPlacementFrame.at(origin));
         }
 
         IntegrationTestSupport.assertEquals(2, planner.scannedRetiredBlocks(),

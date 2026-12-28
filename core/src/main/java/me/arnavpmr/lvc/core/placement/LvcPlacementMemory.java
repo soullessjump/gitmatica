@@ -17,13 +17,13 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.core.model.LvcSitePlacement;
+import me.arnavpmr.lvc.core.model.LvcTurn;
 import me.arnavpmr.lvc.core.storage.LvcAtomicFiles;
 
 public final class LvcPlacementMemory
 {
     public static final String FILE_NAME = "placements.json";
     private static final int FORMAT_VERSION = 1;
-    private static final String UNTURNED = "none";
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private final Path file;
@@ -55,7 +55,7 @@ public final class LvcPlacementMemory
         {
             if (entry.isFor(world, project, dimension))
             {
-                return new LvcSitePlacement(dimension, entry.origin());
+                return entry.placement();
             }
         }
 
@@ -66,7 +66,8 @@ public final class LvcPlacementMemory
     {
         List<Entry> entries = this.readForUpdate();
         entries.removeIf(entry -> entry.isFor(world, project, placement.dimension()));
-        entries.add(new Entry(world, project, placement.dimension(), placement.origin(), UNTURNED, UNTURNED));
+        entries.add(new Entry(world, project, placement.dimension(), placement.origin(),
+                placement.turn().rotation().id(), placement.turn().mirror().id()));
         return this.write(entries);
     }
 
@@ -171,7 +172,7 @@ public final class LvcPlacementMemory
                 Entry entry = GSON.fromJson(element, Entry.class);
                 Objects.requireNonNull(entry.world(), "world");
                 Objects.requireNonNull(entry.project(), "project");
-                new LvcSitePlacement(entry.dimension(), entry.origin());
+                entry.placement();
                 return entry;
             }
             catch (RuntimeException e)
@@ -179,6 +180,14 @@ public final class LvcPlacementMemory
                 LvcDiagnostics.warn("LvcPlacementMemory: ignored invalid entry error='{}'", e.getMessage());
                 return null;
             }
+        }
+
+        private LvcSitePlacement placement()
+        {
+            return new LvcSitePlacement(this.dimension, this.origin,
+                    new LvcTurn(
+                    this.rotation == null ? LvcTurn.Rotation.NONE : LvcTurn.Rotation.fromId(this.rotation),
+                    this.mirror == null ? LvcTurn.Mirror.NONE : LvcTurn.Mirror.fromId(this.mirror)));
         }
 
         private boolean isFor(String world, String project, String dimension)

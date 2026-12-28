@@ -23,6 +23,7 @@ import me.arnavpmr.lvc.litematica.overlay.LvcTrackingOverlayService;
 import me.arnavpmr.lvc.litematica.overlay.LvcTrackingSubRegionSelection;
 import me.arnavpmr.lvc.mc.semantic.LvcProjectEditorState;
 import me.arnavpmr.lvc.litematica.semantic.LvcSemanticProjectEditor;
+import me.arnavpmr.lvc.litematica.overlay.LvcPlacementFrames;
 
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.config.Configs;
@@ -173,7 +174,7 @@ public final class LvcSubRegionEditSession
             LvcTransientSubRegionSelection.Bounds bounds =
                     LvcTransientSubRegionSelection.relativeBounds(
                             selection,
-                            edit.placement().getOrigin()
+                            LvcPlacementFrames.of(edit.placement())
                     );
             return LvcSubRegionEditorWorkflow.applyRegionBounds(
                     edit.repositoryDirectory(),
@@ -301,7 +302,7 @@ public final class LvcSubRegionEditSession
             AreaSelection selection = LvcTransientSubRegionSelection.create(
                     state.projectName(),
                     region,
-                    overlay.placement().getOrigin()
+                    LvcPlacementFrames.of(overlay.placement())
             );
             startEdit(
                     overlay.repositoryDirectory(),

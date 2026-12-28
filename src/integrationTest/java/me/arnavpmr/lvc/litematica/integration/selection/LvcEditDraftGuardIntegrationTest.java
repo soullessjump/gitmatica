@@ -1,5 +1,7 @@
 package me.arnavpmr.lvc.litematica.integration.selection;
 
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
 import java.nio.file.Path;
 import java.util.List;
 import com.google.gson.JsonArray;
@@ -85,7 +87,7 @@ public final class LvcEditDraftGuardIntegrationTest
     {
         LvcManifest.Region region = new LvcManifest.Region("Storage", List.of(2, 3, 4), List.of(5, 6, 7));
         LvcTransientSubRegionSelection.WorldBounds bounds =
-                LvcTransientSubRegionSelection.worldBounds(region, new BlockPos(100, 64, -20));
+                LvcTransientSubRegionSelection.worldBounds(region, LvcPlacementFrame.at(new LvcIntPosition(100, 64, -20)));
         JsonArray boxes = new JsonArray();
         boxes.add(new Box(bounds.min(), bounds.max(), region.name()).toJson());
         JsonObject json = new JsonObject();

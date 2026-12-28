@@ -74,6 +74,8 @@ import me.arnavpmr.lvc.core.capture.LvcTrackedBlockCursor;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 import me.arnavpmr.lvc.litematica.world.LvcWorldBackend;
 import me.arnavpmr.lvc.core.task.LvcOperationHandle;
+import me.arnavpmr.lvc.core.model.LvcBlockBox;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
 
 public final class LvcRemoteServerApplyTask extends LvcChunkedTaskBase<LvcRemoteServerApplyTask.Result>
 {
@@ -251,7 +253,7 @@ public final class LvcRemoteServerApplyTask extends LvcChunkedTaskBase<LvcRemote
                 this.siteId = LvcSemanticRepository.defaultSiteId(this.manifest);
                 this.preparePlacementState();
                 this.validateCommandClearReadableIfNeeded();
-                this.schematic = LvcSemanticSchematicBuilder.buildAirSchematic(this.manifest, this.siteId, this.requirePlacement());
+                this.schematic = LvcSemanticSchematicBuilder.buildWorldAlignedAirSchematic(this.manifest, this.siteId, this.requirePlacement());
                 this.prepareServuxPastePayloadIfNeeded(this.schematic);
                 this.phase = Phase.PREPARE_SERVUX_PAYLOAD;
             }
@@ -275,16 +277,16 @@ public final class LvcRemoteServerApplyTask extends LvcChunkedTaskBase<LvcRemote
                 this.servuxRequests = sparsePlan != null && this.requireBackend() == LvcWorldBackend.SERVUX ?
                         LvcServuxBulkRequestPlanner.create(sparsePlan, this.retiredCoveragePlan) : null;
                 this.sparseTargetReader = sparsePlan == null ? null :
-                        this.requireBackend().createReader(this.world, this.requireBackend() == LvcWorldBackend.SERVUX);
+                        this.requireBackend().createReader(this.world, this.requireBackend() == LvcWorldBackend.SERVUX)
+                                .facing(this.requirePlacement().turn());
                 this.sparseTargetPlanner = this.sparseTargetReader == null ? null :
                         new LvcRemoteSparseTargetPlanner(this.requireBackend(), this.sparseTargetReader,
                                 this.requireManifest().site(this.requireSiteId()));
-                this.buildSession = LvcSemanticSchematicBuilder.beginSchematicBuild(
+                this.buildSession = LvcSemanticSchematicBuilder.beginWorldAlignedBuild(
                         this.manifest,
                         this.siteId,
                         this.requirePlacement(),
                         objectId -> this.readCommitObject(this.requireTargetCommit(), objectId),
-                        null,
                         this.sparseTargetPlanner == null ? null : this.sparseTargetPlanner::include
                 );
                 this.phase = this.servuxRequests == null ? this.phaseBeforeBuild() : Phase.REQUEST_SERVUX_DATA;
@@ -330,7 +332,7 @@ public final class LvcRemoteServerApplyTask extends LvcChunkedTaskBase<LvcRemote
                 LvcSiteWorkPlan.ChunkWork work = this.retiredCoveragePlan.chunks().get(
                         this.retiredScanChunkIndex++);
                 Objects.requireNonNull(this.sparseTargetPlanner, "sparseTargetPlanner")
-                        .scanRetiredCoverageChunk(work, this.requirePlacementOrigin());
+                        .scanRetiredCoverageChunk(work, this.requirePlacement().frame());
                 return false;
             }
 
@@ -659,7 +661,7 @@ public final class LvcRemoteServerApplyTask extends LvcChunkedTaskBase<LvcRemote
 
         for (LvcSiteWorkPlan.ChunkWork work : plan.chunks())
         {
-            for (LvcTrackedBlockCursor.Position tracked : LvcTrackedBlockCursor.positions(work.coordinate(), plan.origin(), work.mask(),
+            for (LvcTrackedBlockCursor.Position tracked : LvcTrackedBlockCursor.positions(work.coordinate(), plan.frame(), work.mask(),
                     LvcChunk.DEFAULT_SIZE, LvcChunk.DEFAULT_SIZE, LvcChunk.DEFAULT_SIZE))
             {
                 this.commandReadableValidationBlocks++;
@@ -1044,7 +1046,7 @@ public final class LvcRemoteServerApplyTask extends LvcChunkedTaskBase<LvcRemote
         if (this.clientShadowSync == null)
         {
             this.clientShadowSync = new LvcClientSchematicShadowSync(clientLevel,
-                    Objects.requireNonNull(this.schematic, "schematic"), this.requireOrigin(),
+                    Objects.requireNonNull(this.schematic, "schematic"), this.requirePlacement().frame(),
                     this.retiredCoveragePlan);
             LvcDiagnostics.debug(this.handle(),
                     "remote Servux client shadow sync started mode={} regions={} target={} regionsInSchematic={} volume={}",
@@ -1359,15 +1361,14 @@ public final class LvcRemoteServerApplyTask extends LvcChunkedTaskBase<LvcRemote
         }
 
         this.retiredCoverageCommandsPrepared = true;
-        LvcIntPosition placementOrigin = this.requirePlacementOrigin();
+        LvcPlacementFrame frame = this.requirePlacement().frame();
 
         for (LvcRetiredCoveragePlan.Cuboid cuboid : this.retiredCoveragePlan.cuboids())
         {
-            LvcIntPosition min = placementOrigin.offset(cuboid.min());
-            LvcIntPosition max = placementOrigin.offset(cuboid.max());
+            LvcBlockBox box = frame.toWorld(new LvcBlockBox(cuboid.min(), cuboid.max()));
             this.cleanupCommandQueue.addLast(String.format(Locale.ROOT,
                     "fill %d %d %d %d %d %d minecraft:air",
-                    min.x(), min.y(), min.z(), max.x(), max.y(), max.z()));
+                    box.min().x(), box.min().y(), box.min().z(), box.max().x(), box.max().y(), box.max().z()));
             this.retiredCoverageCommands++;
         }
     }
@@ -1392,7 +1393,7 @@ public final class LvcRemoteServerApplyTask extends LvcChunkedTaskBase<LvcRemote
             LvcSiteWorkPlan.ChunkWork work = plan.chunks().get(this.furnaceXpCleanupChunkIndex);
             this.furnaceXpCleanupChunkIndex++;
 
-            for (LvcTrackedBlockCursor.Position tracked : LvcTrackedBlockCursor.positions(work.coordinate(), plan.origin(), work.mask(),
+            for (LvcTrackedBlockCursor.Position tracked : LvcTrackedBlockCursor.positions(work.coordinate(), plan.frame(), work.mask(),
                     LvcChunk.DEFAULT_SIZE, LvcChunk.DEFAULT_SIZE, LvcChunk.DEFAULT_SIZE))
             {
                 BlockPos pos = LvcBlockPositions.of(tracked.worldPos());
@@ -1478,13 +1479,14 @@ public final class LvcRemoteServerApplyTask extends LvcChunkedTaskBase<LvcRemote
 
     private int enqueueVoidEntityCleanupCommands()
     {
-        BlockPos siteOrigin = this.requireOrigin();
+        LvcPlacementFrame frame = this.requirePlacement().frame();
         int commands = 0;
 
         for (LvcManifest.Region region : this.requireManifest().site(this.requireSiteId()).regions())
         {
-            BlockPos min = siteOrigin.offset(LvcProjectPositions.blockPosFromList(region.min()));
-            BlockPos size = LvcProjectPositions.blockPosFromList(region.size());
+            LvcBlockBox box = frame.toWorld(region);
+            BlockPos min = LvcBlockPositions.of(box.min());
+            BlockPos size = LvcBlockPositions.of(box.size());
             int holdX = min.getX() + Math.max(0, size.getX() - 1) / 2;
             int holdZ = min.getZ() + Math.max(0, size.getZ() - 1) / 2;
             int holdMinX = holdX - VOID_ENTITY_CLEANUP_HORIZONTAL_RADIUS;
@@ -1652,11 +1654,6 @@ public final class LvcRemoteServerApplyTask extends LvcChunkedTaskBase<LvcRemote
     private LvcSiteWorkPlan requireCleanupPlan()
     {
         return Objects.requireNonNull(this.cleanupPlan, "cleanupPlan");
-    }
-
-    private LvcIntPosition requirePlacementOrigin()
-    {
-        return LvcIntPosition.fromList(this.requirePlacement().origin());
     }
 
     private BlockPos requireOrigin()

@@ -8,7 +8,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
+import me.arnavpmr.lvc.mc.world.LvcBlockTurns;
 import me.arnavpmr.lvc.core.model.LvcSitePlacement;
 
 import fi.dy.masa.litematica.selection.AreaSelection;
@@ -34,8 +37,15 @@ public final class LvcProjectSelectionStorage
 
     public static List<LvcManifest.Region> createRegionsFromSelection(AreaSelection selection, BlockPos origin)
     {
-        Objects.requireNonNull(selection, "selection");
         Objects.requireNonNull(origin, "origin");
+        return createRegionsFromSelection(selection,
+                LvcPlacementFrame.at(new LvcIntPosition(origin.getX(), origin.getY(), origin.getZ())));
+    }
+
+    public static List<LvcManifest.Region> createRegionsFromSelection(AreaSelection selection, LvcPlacementFrame frame)
+    {
+        Objects.requireNonNull(selection, "selection");
+        Objects.requireNonNull(frame, "frame");
 
         List<Box> boxes = new ArrayList<>(getValidBoxes(selection));
         boxes.sort(Comparator.comparing(box -> box.getName() == null ? "" : box.getName()));
@@ -58,9 +68,10 @@ public final class LvcProjectSelectionStorage
                 continue;
             }
 
-            BlockPos min = PositionUtils.getMinCorner(pos1, pos2);
-            BlockPos max = PositionUtils.getMaxCorner(pos1, pos2);
-            BlockPos relativeMin = min.subtract(origin);
+            BlockPos first = LvcBlockTurns.toProject(pos1, frame);
+            BlockPos second = LvcBlockTurns.toProject(pos2, frame);
+            BlockPos min = PositionUtils.getMinCorner(first, second);
+            BlockPos max = PositionUtils.getMaxCorner(first, second);
             BlockPos size = max.subtract(min).offset(1, 1, 1);
             String regionName = box.getName();
             if (regionName == null || regionName.isBlank())
@@ -75,7 +86,7 @@ public final class LvcProjectSelectionStorage
 
             regions.add(new LvcManifest.Region(
                     regionName,
-                    LvcProjectPositions.blockPosToList(relativeMin),
+                    LvcProjectPositions.blockPosToList(min),
                     LvcProjectPositions.blockPosToList(size)
             ));
         }

@@ -31,6 +31,7 @@ import me.arnavpmr.lvc.core.capture.LvcSiteWorkPlan;
 import me.arnavpmr.lvc.core.capture.LvcRetiredCoveragePlan;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.core.model.LvcSitePlacement;
 import me.arnavpmr.lvc.core.storage.LvcRepository;
@@ -55,7 +56,7 @@ public final class LvcSemanticDiscardTask extends LvcChunkedTaskBase<LvcSemantic
     @Nullable private RevCommit commit;
     @Nullable private LvcManifest.Site site;
     @Nullable private LvcSitePlacement placement;
-    @Nullable private LvcIntPosition origin;
+    @Nullable private LvcPlacementFrame frame;
     @Nullable private LvcSiteWorkPlan workPlan;
     @Nullable private LvcCommitChunkCache chunkCache;
     private final Set<String> affectedRegionNames = new HashSet<>();
@@ -130,7 +131,7 @@ public final class LvcSemanticDiscardTask extends LvcChunkedTaskBase<LvcSemantic
             this.placement = LvcTrackingOverlayService.requireCurrentOrCachedSitePlacement(this.repositoryDirectory, this.site);
 
             LvcSemanticTaskContext.validatePlacementDimension(this.placement, this.world);
-            this.origin = LvcIntPosition.fromList(this.placement.origin());
+            this.frame = this.placement.frame();
             this.workPlan = LvcSiteWorkPlan.create(this.site, this.placement);
             this.chunkRefs = List.copyOf(this.site.fullHashes().entrySet());
             this.regionBounds = this.site.regions().stream().map(RegionBounds::of).toList();
@@ -138,7 +139,7 @@ public final class LvcSemanticDiscardTask extends LvcChunkedTaskBase<LvcSemantic
             this.restoreEngine = new LvcSemanticRestoreEngine(
                     serverWorld,
                     this.site,
-                    this.origin,
+                    this.frame,
                     this.chunkRefs,
                     this::readChunk,
                     retiredCoverage,
@@ -305,7 +306,7 @@ public final class LvcSemanticDiscardTask extends LvcChunkedTaskBase<LvcSemantic
 
         if (freezeScope != null)
         {
-            freezeScope.clearScheduledActivity(this.requireSite().regions(), Objects.requireNonNull(this.origin, "origin"));
+            freezeScope.clearScheduledActivity(this.requireSite().regions(), Objects.requireNonNull(this.frame, "frame"));
         }
     }
 

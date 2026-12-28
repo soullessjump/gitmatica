@@ -23,11 +23,11 @@ import net.minecraft.world.phys.AABB;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.core.LvcUserActionException;
 import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
 import me.arnavpmr.lvc.core.model.LvcSitePlacement;
 import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
 import me.arnavpmr.lvc.core.storage.LvcRepository;
 import me.arnavpmr.lvc.litematica.semantic.LvcSemanticSchematicBuilder;
-import me.arnavpmr.lvc.litematica.project.LvcProjectPositions;
 import me.arnavpmr.lvc.core.task.LvcRefreshMarker;
 import me.arnavpmr.lvc.mc.world.LvcWorldAccess;
 import me.arnavpmr.lvc.litematica.integration.placement.LvcPlacementLockGuard;
@@ -92,8 +92,7 @@ public final class LvcTrackingOverlayService
         String overlayName = trackingOverlayDisplayName(repositoryDirectory, manifest.name());
         ServerLevel lootPreviewWorld = resolveLootPreviewWorld(clientLevel, placementState);
         LitematicaSchematic schematic = writeAndReloadSemanticTrackingSchematic(repositoryDirectory, manifest, siteId, placementState, overlayName, lootPreviewWorld);
-        BlockPos origin = LvcProjectPositions.blockPosFromList(placementState.origin());
-        SchematicPlacement placement = SchematicPlacement.createFor(schematic, origin, overlayName, true, true);
+        SchematicPlacement placement = LvcPlacementFrames.createPlacement(schematic, placementState, overlayName);
         ClientLevel verifierWorld = clientLevel;
 
         if (clientLevel != null && !LvcMinecraftWorldReader.dimensionId(clientLevel).equals(placementState.dimension()))
@@ -131,7 +130,7 @@ public final class LvcTrackingOverlayService
         }
         else
         {
-            LvcTrackingOverlayRegistry.removeOrigin(trackingOverlayKey(repositoryDirectory));
+            LvcTrackingOverlayRegistry.removeFrame(trackingOverlayKey(repositoryDirectory));
         }
 
         LvcTrackingOverlayEntry entry = LvcTrackingOverlayRegistry.remove(trackingOverlayKey(repositoryDirectory));
@@ -464,8 +463,7 @@ public final class LvcTrackingOverlayService
             boolean startVerifier,
             @Nullable LvcTrackingOverlayDescriptor descriptor) throws IOException
     {
-        BlockPos origin = LvcProjectPositions.blockPosFromList(placementState.origin());
-        SchematicPlacement placement = SchematicPlacement.createFor(schematic, origin, overlayName, true, true);
+        SchematicPlacement placement = LvcPlacementFrames.createPlacement(schematic, placementState, overlayName);
         ClientLevel verifierWorld = clientLevel;
 
         if (clientLevel != null && !LvcMinecraftWorldReader.dimensionId(clientLevel).equals(placementState.dimension()))
@@ -539,7 +537,7 @@ public final class LvcTrackingOverlayService
 
             if (placement != null)
             {
-                cacheTrackingOverlayOrigin(repositoryDirectory, placement.getOrigin());
+                cacheTrackingOverlayFrame(repositoryDirectory, LvcPlacementFrames.of(placement));
             }
 
             return placement;
@@ -585,11 +583,11 @@ public final class LvcTrackingOverlayService
             return sitePlacementFromPlacement(site, placement);
         }
 
-        BlockPos cachedOrigin = LvcTrackingOverlayRegistry.origin(trackingOverlayKey(repositoryDirectory));
+        LvcPlacementFrame cached = LvcTrackingOverlayRegistry.frame(trackingOverlayKey(repositoryDirectory));
 
-        if (cachedOrigin != null)
+        if (cached != null)
         {
-            return sitePlacementFromOrigin(site, cachedOrigin);
+            return LvcSitePlacement.of(currentPlacementDimension(site), cached);
         }
 
         throw new LvcUserActionException(LvcUserActionException.Reason.MISSING_PLACEMENT,
@@ -600,7 +598,7 @@ public final class LvcTrackingOverlayService
     {
         Objects.requireNonNull(repositoryDirectory, "repositoryDirectory");
         Objects.requireNonNull(placement, "placement");
-        cacheTrackingOverlayOrigin(repositoryDirectory, LvcProjectPositions.blockPosFromList(placement.origin()));
+        cacheTrackingOverlayFrame(repositoryDirectory, placement.frame());
         LvcRememberedPlacements.remember(repositoryDirectory, placement);
     }
 
@@ -617,15 +615,15 @@ public final class LvcTrackingOverlayService
             return sitePlacementFromPlacement(site, placement);
         }
 
-        BlockPos cachedOrigin = LvcTrackingOverlayRegistry.origin(trackingOverlayKey(repositoryDirectory));
+        LvcPlacementFrame cached = LvcTrackingOverlayRegistry.frame(trackingOverlayKey(repositoryDirectory));
 
-        if (cachedOrigin != null)
+        if (cached != null)
         {
-            return sitePlacementFromOrigin(site, cachedOrigin);
+            return LvcSitePlacement.of(currentPlacementDimension(site), cached);
         }
 
         LvcSitePlacement resolved = LvcFirstPlacement.rememberedOrAtPlayer(repositoryDirectory, currentPlacementDimension(site));
-        cacheTrackingOverlayOrigin(repositoryDirectory, LvcProjectPositions.blockPosFromList(resolved.origin()));
+        cacheTrackingOverlayFrame(repositoryDirectory, resolved.frame());
         return resolved;
     }
 
@@ -796,7 +794,7 @@ public final class LvcTrackingOverlayService
     private static void trackOverlay(Path repositoryDirectory, LvcTrackingOverlay overlay,
                                      @Nullable LvcTrackingOverlayDescriptor descriptor)
     {
-        cacheTrackingOverlayOrigin(repositoryDirectory, overlay.placement().getOrigin());
+        cacheTrackingOverlayFrame(repositoryDirectory, LvcPlacementFrames.of(overlay.placement()));
         LvcTrackingOverlayRegistry.put(trackingOverlayKey(repositoryDirectory), new LvcTrackingOverlayEntry(overlay, descriptor));
 
         if (descriptor != null)
@@ -811,9 +809,9 @@ public final class LvcTrackingOverlayService
         }
     }
 
-    private static void cacheTrackingOverlayOrigin(Path repositoryDirectory, BlockPos origin)
+    private static void cacheTrackingOverlayFrame(Path repositoryDirectory, LvcPlacementFrame frame)
     {
-        LvcTrackingOverlayRegistry.putOrigin(trackingOverlayKey(repositoryDirectory), origin);
+        LvcTrackingOverlayRegistry.putFrame(trackingOverlayKey(repositoryDirectory), frame);
     }
 
     private static void rememberCurrentTrackingOverlayOrigin(Path repositoryDirectory)
@@ -824,7 +822,7 @@ public final class LvcTrackingOverlayService
 
             if (placement != null)
             {
-                cacheTrackingOverlayOrigin(repositoryDirectory, placement.getOrigin());
+                cacheTrackingOverlayFrame(repositoryDirectory, LvcPlacementFrames.of(placement));
             }
         }
         catch (RuntimeException | LinkageError e)
@@ -1481,12 +1479,7 @@ public final class LvcTrackingOverlayService
 
     private static LvcSitePlacement sitePlacementFromPlacement(LvcManifest.Site site, SchematicPlacement placement)
     {
-        return sitePlacementFromOrigin(site, placement.getOrigin());
-    }
-
-    private static LvcSitePlacement sitePlacementFromOrigin(LvcManifest.Site site, BlockPos origin)
-    {
-        return new LvcSitePlacement(currentPlacementDimension(site), blockPosToList(origin));
+        return LvcSitePlacement.of(currentPlacementDimension(site), LvcPlacementFrames.of(placement));
     }
 
     private static String currentPlacementDimension(LvcManifest.Site site)
@@ -1494,11 +1487,6 @@ public final class LvcTrackingOverlayService
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft != null ? minecraft.level : null;
         return level != null ? LvcMinecraftWorldReader.dimensionId(level) : site.dimension();
-    }
-
-    private static List<Integer> blockPosToList(BlockPos pos)
-    {
-        return List.of(pos.getX(), pos.getY(), pos.getZ());
     }
 
     private static LvcTrackingOverlay addTrackingOverlay(Path repositoryDirectory,

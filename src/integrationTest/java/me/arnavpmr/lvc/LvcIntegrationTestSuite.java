@@ -32,6 +32,8 @@ final class LvcIntegrationTestSuite
         LvcSemanticStorageIntegrationTest.runAll();
         LvcCoreSemanticFlowIntegrationTest.runAll();
         LvcCoreUiRulesIntegrationTest.runAll();
+        LvcPlacementTurnIntegrationTest.runAll();
+        LvcTurnedProjectIntegrationTest.runAll();
         LvcVersionExportIntegrationTest.runAll();
         LvcVersionCompareIntegrationTest.runAll();
         LvcLitematicImportIntegrationTest.runAll();

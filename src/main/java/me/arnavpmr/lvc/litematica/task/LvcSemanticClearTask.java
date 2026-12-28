@@ -58,7 +58,7 @@ public final class LvcSemanticClearTask extends LvcChunkedTaskBase<LvcSemanticWo
             this.restoreEngine = new LvcSemanticRestoreEngine(
                     serverWorld,
                     project.site(),
-                    LvcIntPosition.fromList(project.placement().origin()),
+                    project.placement().frame(),
                     chunkRefs,
                     this::readChunk,
                     this::writeJournalIfNeeded,

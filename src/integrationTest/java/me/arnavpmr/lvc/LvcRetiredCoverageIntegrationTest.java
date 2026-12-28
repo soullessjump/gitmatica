@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc;
 
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -102,7 +103,7 @@ final class LvcRetiredCoverageIntegrationTest
         for (LvcSiteWorkPlan.ChunkWork work : plan.chunks())
         {
             for (LvcTrackedBlockCursor.Position position : LvcTrackedBlockCursor.positions(
-                    work.coordinate(), new LvcIntPosition(0, 0, 0), work.mask(),
+                    work.coordinate(), LvcPlacementFrame.at(new LvcIntPosition(0, 0, 0)), work.mask(),
                     LvcChunk.DEFAULT_SIZE, LvcChunk.DEFAULT_SIZE, LvcChunk.DEFAULT_SIZE))
             {
                 positions.add(position.projectPos());

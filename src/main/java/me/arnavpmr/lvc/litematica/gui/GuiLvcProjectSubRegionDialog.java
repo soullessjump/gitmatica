@@ -5,6 +5,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.BlockPos;
 import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
+import me.arnavpmr.lvc.mc.world.LvcBlockTurns;
 
 import fi.dy.masa.litematica.gui.Icons;
 import fi.dy.masa.litematica.util.PositionUtils;
@@ -49,7 +51,7 @@ final class GuiLvcProjectSubRegionDialog extends GuiDialogBase
             "litematica.gui.button.hover.plus_minus_tip_ctrl_alt_shift";
 
     private final LvcManifest.Region region;
-    private final BlockPos placementOrigin;
+    private final LvcPlacementFrame frame;
     private final RegionSaveAction saveAction;
     private GuiTextFieldGeneric nameField;
     private final GuiTextFieldInteger[] firstCornerFields = new GuiTextFieldInteger[3];
@@ -57,11 +59,11 @@ final class GuiLvcProjectSubRegionDialog extends GuiDialogBase
     private String errorMessage = "";
     private boolean handled;
 
-    GuiLvcProjectSubRegionDialog(Screen parent, LvcManifest.Region region, BlockPos placementOrigin,
+    GuiLvcProjectSubRegionDialog(Screen parent, LvcManifest.Region region, LvcPlacementFrame frame,
                                  RegionSaveAction saveAction)
     {
         this.region = region;
-        this.placementOrigin = placementOrigin;
+        this.frame = frame;
         this.saveAction = saveAction;
         this.setParent(parent);
         this.title = StringUtils.translate("gitmatica.gui.title.lvc_project_editor.configure_sub_region", region.name());
@@ -192,7 +194,7 @@ final class GuiLvcProjectSubRegionDialog extends GuiDialogBase
 
         BlockPos playerPosition =
                 fi.dy.masa.malilib.util.position.PositionUtils.getEntityBlockPos(this.mc.player);
-        BlockPos projectPosition = playerPosition.subtract(this.placementOrigin);
+        BlockPos projectPosition = LvcBlockTurns.toProject(playerPosition, this.frame);
         fields[0].setValueWrapper(String.valueOf(projectPosition.getX()));
         fields[1].setValueWrapper(String.valueOf(projectPosition.getY()));
         fields[2].setValueWrapper(String.valueOf(projectPosition.getZ()));

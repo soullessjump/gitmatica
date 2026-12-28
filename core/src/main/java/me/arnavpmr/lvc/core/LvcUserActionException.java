@@ -32,6 +32,7 @@ public class LvcUserActionException extends IOException
         WRONG_DIMENSION,
         NO_AUTHORITATIVE_WORLD,
         MISSING_PLACEMENT,
-        MISSING_HEAD
+        MISSING_HEAD,
+        UNTURNABLE_BLOCK
     }
 }

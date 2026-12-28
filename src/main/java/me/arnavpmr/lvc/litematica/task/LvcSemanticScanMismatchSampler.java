@@ -20,6 +20,7 @@ import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
 import me.arnavpmr.lvc.core.capture.LvcSiteWorkPlan;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.core.model.LvcSitePlacement;
 import me.arnavpmr.lvc.core.storage.LvcChunkCodec;
@@ -81,7 +82,7 @@ public final class LvcSemanticScanMismatchSampler
             }
             else
             {
-                sampleChangedChunk(repositoryDirectory, site, plan.origin(), world, work, samples, limit);
+                sampleChangedChunk(repositoryDirectory, site, plan.frame(), world, work, samples, limit);
             }
 
             if (samples.size() >= limit)
@@ -129,7 +130,7 @@ public final class LvcSemanticScanMismatchSampler
                 continue;
             }
 
-            collectChangedChunkPositions(repositoryDirectory, site, plan.origin(), world, work, positions);
+            collectChangedChunkPositions(repositoryDirectory, site, plan.frame(), world, work, positions);
         }
 
         return positions;
@@ -155,7 +156,7 @@ public final class LvcSemanticScanMismatchSampler
         return dirtyKeys;
     }
 
-    private static void sampleChangedChunk(Path repositoryDirectory, LvcManifest.Site site, LvcIntPosition origin,
+    private static void sampleChangedChunk(Path repositoryDirectory, LvcManifest.Site site, LvcPlacementFrame frame,
                                            Level world, LvcSiteWorkPlan.ChunkWork work,
                                            List<LvcSemanticScanMismatch> samples, int limit) throws IOException
     {
@@ -175,16 +176,17 @@ public final class LvcSemanticScanMismatchSampler
         LvcChunk chunk = LvcChunkCodec.decode(LvcChunkStore.readObject(repositoryDirectory, fullObjectId));
         BitSet mask = chunk.trackedMask();
         int ordinal = 0;
+        LvcMinecraftWorldReader reader = new LvcMinecraftWorldReader(world).facing(frame.turn());
         int samplesBeforeChunk = samples.size();
 
         for (int index = mask.nextSetBit(0); index >= 0; index = mask.nextSetBit(index + 1))
         {
             LvcIntPosition projectPos = LvcCapturePlanner.projectPosition(work.coordinate(), index,
                     chunk.sizeX(), chunk.sizeY(), chunk.sizeZ());
-            LvcIntPosition worldPos = origin.offset(projectPos);
+            LvcIntPosition worldPos = frame.toWorld(projectPos);
             BlockPos blockPos = new BlockPos(worldPos.x(), worldPos.y(), worldPos.z());
             String expected = LvcChunkCodec.canonicalTrackedBlockState(chunk.blockStateAtTrackedOrdinal(ordinal));
-            String actual = LvcMinecraftWorldReader.blockStateString(world.getBlockState(blockPos));
+            String actual = reader.blockStateAt(worldPos);
 
             if (!Objects.equals(expected, actual))
             {
@@ -215,7 +217,7 @@ public final class LvcSemanticScanMismatchSampler
         }
     }
 
-    private static void collectChangedChunkPositions(Path repositoryDirectory, LvcManifest.Site site, LvcIntPosition origin,
+    private static void collectChangedChunkPositions(Path repositoryDirectory, LvcManifest.Site site, LvcPlacementFrame frame,
                                                      Level world, LvcSiteWorkPlan.ChunkWork work,
                                                      LongOpenHashSet positions) throws IOException
     {
@@ -229,15 +231,16 @@ public final class LvcSemanticScanMismatchSampler
         LvcChunk chunk = LvcChunkCodec.decode(LvcChunkStore.readObject(repositoryDirectory, fullObjectId));
         BitSet mask = chunk.trackedMask();
         int ordinal = 0;
+        LvcMinecraftWorldReader reader = new LvcMinecraftWorldReader(world).facing(frame.turn());
 
         for (int index = mask.nextSetBit(0); index >= 0; index = mask.nextSetBit(index + 1))
         {
             LvcIntPosition projectPos = LvcCapturePlanner.projectPosition(work.coordinate(), index,
                     chunk.sizeX(), chunk.sizeY(), chunk.sizeZ());
-            LvcIntPosition worldPos = origin.offset(projectPos);
+            LvcIntPosition worldPos = frame.toWorld(projectPos);
             BlockPos blockPos = new BlockPos(worldPos.x(), worldPos.y(), worldPos.z());
             String expected = LvcChunkCodec.canonicalTrackedBlockState(chunk.blockStateAtTrackedOrdinal(ordinal));
-            String actual = LvcMinecraftWorldReader.blockStateString(world.getBlockState(blockPos));
+            String actual = reader.blockStateAt(worldPos);
 
             if (!Objects.equals(expected, actual))
             {

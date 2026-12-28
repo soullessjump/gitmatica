@@ -30,6 +30,7 @@ import me.arnavpmr.lvc.core.capture.LvcSiteWorkPlan;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.litematica.world.LvcSemanticWorldApplier;
 import me.arnavpmr.lvc.mc.semantic.LvcTrackedBlockEntityPayload;
@@ -45,7 +46,7 @@ public final class LvcSemanticRestoreEngine
     private final ServerLevel world;
     private final LvcWorldWriter worldWriter;
     private final LvcManifest.Site targetSite;
-    private final LvcIntPosition origin;
+    private final LvcPlacementFrame frame;
     private final List<Map.Entry<String, String>> chunkRefs;
     private final List<LvcSiteWorkPlan.ChunkWork> retiredCoverageChunks;
     private final ChunkReader chunkReader;
@@ -77,25 +78,25 @@ public final class LvcSemanticRestoreEngine
     private boolean clientSyncScheduled;
     private boolean yieldAfterStep;
 
-    public LvcSemanticRestoreEngine(ServerLevel world, LvcManifest.Site targetSite, LvcIntPosition origin,
+    public LvcSemanticRestoreEngine(ServerLevel world, LvcManifest.Site targetSite, LvcPlacementFrame frame,
                                     List<Map.Entry<String, String>> chunkRefs, ChunkReader chunkReader,
                                     MutationCallback mutationCallback, PositionCallback restoredPositionCallback,
                                     Options options)
     {
-        this(world, targetSite, origin, chunkRefs, chunkReader, LvcRetiredCoveragePlan.empty(),
+        this(world, targetSite, frame, chunkRefs, chunkReader, LvcRetiredCoveragePlan.empty(),
                 mutationCallback, restoredPositionCallback, options);
     }
 
-    public LvcSemanticRestoreEngine(ServerLevel world, LvcManifest.Site targetSite, LvcIntPosition origin,
+    public LvcSemanticRestoreEngine(ServerLevel world, LvcManifest.Site targetSite, LvcPlacementFrame frame,
                                     List<Map.Entry<String, String>> chunkRefs, ChunkReader chunkReader,
                                     LvcRetiredCoveragePlan retiredCoverage,
                                     MutationCallback mutationCallback, PositionCallback restoredPositionCallback,
                                     Options options)
     {
         this.world = Objects.requireNonNull(world, "world");
-        this.worldWriter = new LvcLitematicaWorldWriter(world);
+        this.worldWriter = new LvcLitematicaWorldWriter(world, Objects.requireNonNull(frame, "frame").turn());
         this.targetSite = Objects.requireNonNull(targetSite, "targetSite");
-        this.origin = Objects.requireNonNull(origin, "origin");
+        this.frame = frame;
         this.chunkRefs = List.copyOf(Objects.requireNonNull(chunkRefs, "chunkRefs"));
         this.retiredCoverageChunks = List.copyOf(
                 Objects.requireNonNull(retiredCoverage, "retiredCoverage").chunks());
@@ -275,7 +276,7 @@ public final class LvcSemanticRestoreEngine
             LvcChunk chunk = this.chunkReader.read(entry.getValue());
             LvcChunkCoordinate coordinate = LvcChunkCoordinate.parse(entry.getKey());
 
-            for (LvcTrackedBlockCursor.StoredBlock block : LvcTrackedBlockCursor.storedBlocks(coordinate, this.origin, chunk))
+            for (LvcTrackedBlockCursor.StoredBlock block : LvcTrackedBlockCursor.storedBlocks(coordinate, this.frame, chunk))
             {
                 RewriteTarget target = this.targetFor(block);
 
@@ -338,7 +339,7 @@ public final class LvcSemanticRestoreEngine
         try
         {
             for (LvcTrackedBlockCursor.Position position : LvcTrackedBlockCursor.positions(
-                    coordinate, this.origin, work.mask(),
+                    coordinate, this.frame, work.mask(),
                     LvcChunk.DEFAULT_SIZE, LvcChunk.DEFAULT_SIZE, LvcChunk.DEFAULT_SIZE))
             {
                 RewriteTarget target = this.retiredTargetFor(position);
@@ -445,7 +446,7 @@ public final class LvcSemanticRestoreEngine
         String blockState = block.blockState();
         return new RewriteTarget(block.coordinate(), block.maskIndex(), block.trackedOrdinal(), block.projectPos(),
                 LvcBlockPositions.of(block.worldPos()), blockState, block.blockEntityBytes(),
-                LvcSemanticWorldApplier.parseRestoreBlockState(blockState), false);
+                LvcSemanticWorldApplier.worldState(blockState, this.frame.turn()), false);
     }
 
     private RewriteTarget retiredTargetFor(LvcTrackedBlockCursor.Position position)
@@ -457,7 +458,7 @@ public final class LvcSemanticRestoreEngine
 
     private int clearLiveEntities(String reason) throws IOException
     {
-        int removed = this.worldWriter.clearLiveEntities(this.targetSite, this.origin,
+        int removed = this.worldWriter.clearLiveEntities(this.targetSite, this.frame,
                 () -> this.notifyWorldMutation("clear live entities"));
 
         if (removed > 0)
@@ -513,7 +514,7 @@ public final class LvcSemanticRestoreEngine
 
             chunksWithEntities++;
             this.spawnedEntities += this.worldWriter.spawnStoredEntities(
-                    this.origin, chunk, this.restoredEntityUuids);
+                    this.frame, chunk, this.restoredEntityUuids);
         }
 
         LvcDiagnostics.debug("semantic {} entity restore complete commit={} chunksWithEntities={} clearedEntities={} spawnedEntities={}",

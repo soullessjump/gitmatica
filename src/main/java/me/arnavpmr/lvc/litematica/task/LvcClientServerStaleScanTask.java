@@ -2,6 +2,7 @@ package me.arnavpmr.lvc.litematica.task;
 
 import me.arnavpmr.lvc.core.task.LvcTaskCallbacks;
 import me.arnavpmr.lvc.mc.world.LvcBlockPositions;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.Objects;
@@ -144,11 +145,11 @@ final class LvcClientServerStaleScanTask extends LvcChunkedTaskBase<LvcClientSer
         }
     }
 
-    private void collectClientStates(LvcSiteWorkPlan.ChunkWork work)
+    private void collectClientStates(LvcSiteWorkPlan.ChunkWork work) throws IOException
     {
         LvcMinecraftWorldReader reader = new LvcMinecraftWorldReader(this.clientWorld);
 
-        for (LvcTrackedBlockCursor.Position tracked : LvcTrackedBlockCursor.positions(work.coordinate(), this.plan.origin(), work.mask(),
+        for (LvcTrackedBlockCursor.Position tracked : LvcTrackedBlockCursor.positions(work.coordinate(), this.plan.frame(), work.mask(),
                 LvcChunk.DEFAULT_SIZE, LvcChunk.DEFAULT_SIZE, LvcChunk.DEFAULT_SIZE))
         {
             if (reader.canReadAt(tracked.worldPos()))

@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
 import fi.dy.masa.litematica.data.EntityDataManager;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
@@ -15,9 +14,10 @@ import me.arnavpmr.lvc.core.capture.LvcCaptureSession;
 import me.arnavpmr.lvc.core.capture.LvcRetiredCoveragePlan;
 import me.arnavpmr.lvc.core.capture.LvcSiteWorkPlan;
 import me.arnavpmr.lvc.mc.capture.LvcServuxBulkEntityCache;
+import me.arnavpmr.lvc.mc.capture.LvcWorldColumns;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
-import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
 import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 
 final class LvcServuxBulkRequestPlanner
@@ -25,7 +25,7 @@ final class LvcServuxBulkRequestPlanner
     private static final int MAX_IN_FLIGHT_COLUMNS = 32;
     private static final int MAX_REQUESTS_PER_STEP = 8;
 
-    private final LvcIntPosition origin;
+    private final LvcPlacementFrame frame;
     private final Map<ChunkPos, YRange> rangesByColumn = new LinkedHashMap<>();
     private final List<ChunkPos> columnsInOrder = new ArrayList<>();
     private final Set<ChunkPos> completedColumns = new HashSet<>();
@@ -35,13 +35,13 @@ final class LvcServuxBulkRequestPlanner
 
     private LvcServuxBulkRequestPlanner(LvcSiteWorkPlan plan)
     {
-        this(plan.origin(), plan.chunks());
+        this(plan.frame(), plan.chunks());
     }
 
-    private LvcServuxBulkRequestPlanner(LvcIntPosition origin,
+    private LvcServuxBulkRequestPlanner(LvcPlacementFrame frame,
                                         List<LvcSiteWorkPlan.ChunkWork> chunks)
     {
-        this.origin = Objects.requireNonNull(origin, "origin");
+        this.frame = Objects.requireNonNull(frame, "frame");
 
         for (LvcSiteWorkPlan.ChunkWork work : chunks)
         {
@@ -74,7 +74,7 @@ final class LvcServuxBulkRequestPlanner
                 plan.chunks().size() + retiredCoverage.chunks().size());
         chunks.addAll(plan.chunks());
         chunks.addAll(retiredCoverage.chunks());
-        return new LvcServuxBulkRequestPlanner(plan.origin(), chunks);
+        return new LvcServuxBulkRequestPlanner(plan.frame(), chunks);
     }
 
     int totalColumns()
@@ -185,30 +185,12 @@ final class LvcServuxBulkRequestPlanner
 
     private List<ChunkPos> realColumnsFor(LvcChunkCoordinate coordinate)
     {
-        int minX = this.origin.x() + coordinate.x() * LvcChunk.DEFAULT_SIZE;
-        int minZ = this.origin.z() + coordinate.z() * LvcChunk.DEFAULT_SIZE;
-        int maxX = minX + LvcChunk.DEFAULT_SIZE - 1;
-        int maxZ = minZ + LvcChunk.DEFAULT_SIZE - 1;
-        int minChunkX = SectionPos.blockToSectionCoord(minX);
-        int maxChunkX = SectionPos.blockToSectionCoord(maxX);
-        int minChunkZ = SectionPos.blockToSectionCoord(minZ);
-        int maxChunkZ = SectionPos.blockToSectionCoord(maxZ);
-        List<ChunkPos> columns = new ArrayList<>((maxChunkX - minChunkX + 1) * (maxChunkZ - minChunkZ + 1));
-
-        for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++)
-        {
-            for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++)
-            {
-                columns.add(new ChunkPos(chunkX, chunkZ));
-            }
-        }
-
-        return columns;
+        return LvcWorldColumns.of(coordinate, this.frame, LvcChunk.DEFAULT_SIZE, LvcChunk.DEFAULT_SIZE, LvcChunk.DEFAULT_SIZE);
     }
 
     private int chunkMinY(LvcChunkCoordinate coordinate)
     {
-        return this.origin.y() + coordinate.y() * LvcChunk.DEFAULT_SIZE;
+        return this.frame.origin().y() + coordinate.y() * LvcChunk.DEFAULT_SIZE;
     }
 
     private record YRange(int minY, int maxY)

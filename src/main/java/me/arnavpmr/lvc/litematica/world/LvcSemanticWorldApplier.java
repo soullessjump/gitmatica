@@ -1,6 +1,7 @@
 package me.arnavpmr.lvc.litematica.world;
 
 import me.arnavpmr.lvc.mc.world.LvcBlockPositions;
+import me.arnavpmr.lvc.mc.world.LvcBlockTurns;
 import me.arnavpmr.lvc.core.capture.LvcTrackedBlockCursor;
 import java.io.IOException;
 import java.util.HashMap;
@@ -29,11 +30,16 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.core.LvcUserActionException;
+import me.arnavpmr.lvc.core.model.LvcBlockBox;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.core.model.LvcSitePlacement;
+import me.arnavpmr.lvc.core.model.LvcTurn;
+import me.arnavpmr.lvc.mc.capture.LvcEntitySearchBox;
+import me.arnavpmr.lvc.mc.nbt.LvcBlockEntityTurns;
 import me.arnavpmr.lvc.mc.nbt.LvcCanonicalNbt;
 import me.arnavpmr.lvc.mc.nbt.LvcEntityNbt;
 import fi.dy.masa.litematica.schematic.LitematicaSchematic;
@@ -53,10 +59,10 @@ public final class LvcSemanticWorldApplier
     {
     }
 
-    public static void validateChunkTargets(Level world, LvcIntPosition origin, LvcChunkCoordinate coordinate,
+    public static void validateChunkTargets(Level world, LvcPlacementFrame frame, LvcChunkCoordinate coordinate,
                                             LvcChunk chunk) throws IOException
     {
-        for (LvcTrackedBlockCursor.StoredBlock block : LvcTrackedBlockCursor.storedBlocks(coordinate, origin, chunk))
+        for (LvcTrackedBlockCursor.StoredBlock block : LvcTrackedBlockCursor.storedBlocks(coordinate, frame, chunk))
         {
             String blockState = null;
             byte[] blockEntityNbt = block.blockEntityBytes();
@@ -65,8 +71,8 @@ public final class LvcSemanticWorldApplier
             {
                 validateRestoreTarget(world, LvcBlockPositions.of(block.worldPos()));
                 blockState = block.blockState();
-                parseBlockState(blockState);
-                decodeBlockEntity(blockEntityNbt, LvcBlockPositions.of(block.worldPos()));
+                worldState(blockState, frame.turn());
+                decodeBlockEntity(blockEntityNbt, LvcBlockPositions.of(block.worldPos()), frame.turn());
             }
             catch (Exception e)
             {
@@ -76,20 +82,20 @@ public final class LvcSemanticWorldApplier
         }
     }
 
-    public static int restoreChunk(Level world, LvcIntPosition origin, LvcChunkCoordinate coordinate,
+    public static int restoreChunk(Level world, LvcPlacementFrame frame, LvcChunkCoordinate coordinate,
                                    LvcChunk chunk) throws IOException
     {
-        return restoreChunk(world, origin, coordinate, chunk, false);
+        return restoreChunk(world, frame, coordinate, chunk, false);
     }
 
-    public static int restoreChunk(Level world, LvcIntPosition origin, LvcChunkCoordinate coordinate,
+    public static int restoreChunk(Level world, LvcPlacementFrame frame, LvcChunkCoordinate coordinate,
                                    LvcChunk chunk, boolean forceClientSync) throws IOException
     {
         return withPasteUpdateSuppression(world, () ->
         {
             int restoredBlocks = 0;
 
-            for (LvcTrackedBlockCursor.StoredBlock block : LvcTrackedBlockCursor.storedBlocks(coordinate, origin, chunk))
+            for (LvcTrackedBlockCursor.StoredBlock block : LvcTrackedBlockCursor.storedBlocks(coordinate, frame, chunk))
             {
                 String blockState = null;
                 byte[] blockEntityBytes = block.blockEntityBytes();
@@ -97,8 +103,8 @@ public final class LvcSemanticWorldApplier
                 try
                 {
                     blockState = block.blockState();
-                    BlockState state = parseRestoreBlockState(blockState);
-                    CompoundTag blockEntityNbt = decodeBlockEntity(blockEntityBytes, LvcBlockPositions.of(block.worldPos()));
+                    BlockState state = worldState(blockState, frame.turn());
+                    CompoundTag blockEntityNbt = decodeBlockEntity(blockEntityBytes, LvcBlockPositions.of(block.worldPos()), frame.turn());
 
                     restoreBlock(world, LvcBlockPositions.of(block.worldPos()), state, blockEntityNbt, false, forceClientSync);
                 }
@@ -122,20 +128,20 @@ public final class LvcSemanticWorldApplier
 
     public static int clearLiveEntitiesInTrackedArea(LvcManifest.Site site, LvcSitePlacement placement, Level world) throws IOException
     {
-        return clearLiveEntitiesInTrackedArea(site, LvcIntPosition.fromList(placement.origin()), world, () -> { });
+        return clearLiveEntitiesInTrackedArea(site, placement.frame(), world, () -> { });
     }
 
     public static int clearLiveEntitiesInTrackedArea(LvcManifest.Site site, LvcSitePlacement placement,
                                                      Level world, EntityMutationCallback mutationCallback) throws IOException
     {
-        return clearLiveEntitiesInTrackedArea(site, LvcIntPosition.fromList(placement.origin()), world, mutationCallback);
+        return clearLiveEntitiesInTrackedArea(site, placement.frame(), world, mutationCallback);
     }
 
-    public static int clearLiveEntitiesInTrackedArea(LvcManifest.Site site, LvcIntPosition origin,
+    public static int clearLiveEntitiesInTrackedArea(LvcManifest.Site site, LvcPlacementFrame frame,
                                                      Level world, EntityMutationCallback mutationCallback) throws IOException
     {
         List<EntityRegionBounds> regions = site.regions().stream()
-                .map(region -> EntityRegionBounds.of(region, origin))
+                .map(region -> EntityRegionBounds.of(region, frame))
                 .toList();
         Set<UUID> removed = new HashSet<>();
 
@@ -165,14 +171,14 @@ public final class LvcSemanticWorldApplier
         return removed.size();
     }
 
-    public static int spawnStoredEntitiesForChunk(Level world, LvcIntPosition origin, LvcChunk chunk,
+    public static int spawnStoredEntitiesForChunk(Level world, LvcPlacementFrame frame, LvcChunk chunk,
                                                   Set<UUID> restoredEntityUuids) throws IOException
     {
         int spawned = 0;
 
         for (LvcChunk.EntityRecord record : chunk.entities())
         {
-            CompoundTag entityNbt = LvcEntityNbt.materializeForWorld(record.canonicalNbt(), origin);
+            CompoundTag entityNbt = LvcEntityNbt.materializeForWorld(record.canonicalNbt(), frame);
             Entity entity = EntityUtils.createEntityAndPassengersFromNBT(entityNbt, world);
 
             if (entity == null)
@@ -428,6 +434,11 @@ public final class LvcSemanticWorldApplier
         return state.isAir() ? Blocks.AIR.defaultBlockState() : state;
     }
 
+    public static BlockState worldState(String projectBlockState, LvcTurn turn) throws IOException
+    {
+        return LvcBlockTurns.toWorld(parseRestoreBlockState(projectBlockState), turn);
+    }
+
     public static boolean isRestoredStateAcceptable(BlockState currentState, BlockState targetState)
     {
         return currentState.equals(targetState) || (currentState.isAir() && targetState.isAir());
@@ -457,14 +468,14 @@ public final class LvcSemanticWorldApplier
     }
 
     @Nullable
-    public static CompoundTag decodeBlockEntity(@Nullable byte[] bytes, BlockPos pos) throws IOException
+    public static CompoundTag decodeBlockEntity(@Nullable byte[] bytes, BlockPos pos, LvcTurn turn) throws IOException
     {
         if (bytes == null)
         {
             return null;
         }
 
-        CompoundTag tag = LvcCanonicalNbt.decodeUnnamedCompound(bytes);
+        CompoundTag tag = LvcBlockEntityTurns.toWorld(LvcCanonicalNbt.decodeUnnamedCompound(bytes), turn);
         tag.putInt("x", pos.getX());
         tag.putInt("y", pos.getY());
         tag.putInt("z", pos.getZ());
@@ -483,24 +494,23 @@ public final class LvcSemanticWorldApplier
         void onEntityMutation() throws IOException;
     }
 
-    private record EntityRegionBounds(AABB bounds)
+    private record EntityRegionBounds(AABB bounds, LvcBlockBox projectBox, LvcPlacementFrame frame)
     {
-        private static EntityRegionBounds of(LvcManifest.Region region, LvcIntPosition origin)
+        private static EntityRegionBounds of(LvcManifest.Region region, LvcPlacementFrame frame)
         {
-            LvcIntPosition min = LvcIntPosition.fromList(region.min());
-            LvcIntPosition size = LvcIntPosition.fromList(region.size());
-            LvcIntPosition worldMin = origin.offset(min);
-            AABB bounds = new AABB(worldMin.x(), worldMin.y(), worldMin.z(),
-                    worldMin.x() + size.x(), worldMin.y() + size.y(), worldMin.z() + size.z());
-            return new EntityRegionBounds(bounds);
+            LvcBlockBox projectBox = LvcBlockBox.ofSize(
+                    LvcIntPosition.fromList(region.min()), LvcIntPosition.fromList(region.size()));
+            return new EntityRegionBounds(LvcEntitySearchBox.of(projectBox, frame), projectBox, frame);
         }
 
         private boolean contains(Entity entity)
         {
-            Vec3 pos = entity.position();
-            return pos.x >= this.bounds.minX && pos.x < this.bounds.maxX &&
-                    pos.y >= this.bounds.minY && pos.y < this.bounds.maxY &&
-                    pos.z >= this.bounds.minZ && pos.z < this.bounds.maxZ;
+            Vec3 pos = LvcEntityNbt.projectPosition(entity.position(), this.frame);
+            LvcIntPosition min = this.projectBox.min();
+            LvcIntPosition max = this.projectBox.max();
+            return pos.x >= min.x() && pos.x < max.x() + 1 &&
+                    pos.y >= min.y() && pos.y < max.y() + 1 &&
+                    pos.z >= min.z() && pos.z < max.z() + 1;
         }
     }
 }

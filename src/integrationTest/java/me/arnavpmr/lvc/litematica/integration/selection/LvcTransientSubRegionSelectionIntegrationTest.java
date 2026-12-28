@@ -1,5 +1,7 @@
 package me.arnavpmr.lvc.litematica.integration.selection;
 
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,7 +32,7 @@ public final class LvcTransientSubRegionSelectionIntegrationTest
 
     private static void preservesRelativeBounds()
     {
-        BlockPos placementOrigin = new BlockPos(100, 64, -20);
+        LvcPlacementFrame placementOrigin = LvcPlacementFrame.at(new LvcIntPosition(100, 64, -20));
         LvcManifest.Region region = new LvcManifest.Region(
                 "Storage",
                 List.of(2, 3, 4),

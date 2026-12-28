@@ -6,24 +6,24 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
-import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
 import me.arnavpmr.lvc.core.model.LvcSitePlacement;
 
 public final class LvcSiteWorkPlan
 {
     private final LvcManifest.Site site;
     private final LvcSitePlacement placement;
-    private final LvcIntPosition origin;
+    private final LvcPlacementFrame frame;
     private final List<ChunkWork> chunks;
     private final int blockCount;
 
     private LvcSiteWorkPlan(LvcManifest.Site site, LvcSitePlacement placement,
-                            LvcIntPosition origin, List<ChunkWork> chunks, int blockCount)
+                            LvcPlacementFrame frame, List<ChunkWork> chunks, int blockCount)
     {
         this.site = site;
         this.placement = placement;
-        this.origin = origin;
+        this.frame = frame;
         this.chunks = List.copyOf(chunks);
         this.blockCount = blockCount;
     }
@@ -43,7 +43,7 @@ public final class LvcSiteWorkPlan
             blockCount += mask.cardinality();
         }
 
-        return new LvcSiteWorkPlan(site, placement, LvcIntPosition.fromList(placement.origin()), chunks, blockCount);
+        return new LvcSiteWorkPlan(site, placement, placement.frame(), chunks, blockCount);
     }
 
     public LvcManifest.Site site()
@@ -56,9 +56,9 @@ public final class LvcSiteWorkPlan
         return this.placement;
     }
 
-    public LvcIntPosition origin()
+    public LvcPlacementFrame frame()
     {
-        return this.origin;
+        return this.frame;
     }
 
     public List<ChunkWork> chunks()

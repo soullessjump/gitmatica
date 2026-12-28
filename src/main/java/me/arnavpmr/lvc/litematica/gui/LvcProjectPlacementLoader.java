@@ -11,6 +11,9 @@ import net.minecraft.core.BlockPos;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
 import me.arnavpmr.lvc.litematica.export.LvcProjectPlacementFile;
 import me.arnavpmr.lvc.litematica.overlay.LvcProjectOrigin;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
+import me.arnavpmr.lvc.litematica.overlay.LvcPlacementFrames;
 
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.data.SchematicHolder;
@@ -47,8 +50,10 @@ final class LvcProjectPlacementLoader
             return;
         }
 
-        BlockPos knownOrigin = LvcProjectOrigin.known(key);
-        BlockPos origin = knownOrigin != null ? knownOrigin : PositionUtils.getEntityBlockPos(minecraft.player);
+        LvcPlacementFrame known = LvcProjectOrigin.known(key);
+        BlockPos player = PositionUtils.getEntityBlockPos(minecraft.player);
+        LvcPlacementFrame frame = known != null ? known :
+                LvcPlacementFrame.at(new LvcIntPosition(player.getX(), player.getY(), player.getZ()));
         LvcGuiMessages.show(MessageType.INFO, "gitmatica.message.lvc_project.placement_loading", projectName);
 
         Thread thread = new Thread(() ->
@@ -73,7 +78,7 @@ final class LvcProjectPlacementLoader
             minecraft.schedule(() ->
             {
                 LOADING.remove(key);
-                finish(level, projectName, loadedFile, loaded, origin, knownOrigin != null, finalFailure);
+                finish(level, projectName, loadedFile, loaded, frame, known != null, finalFailure);
             });
         }, "Gitmatica load placement");
         thread.setDaemon(true);
@@ -93,7 +98,7 @@ final class LvcProjectPlacementLoader
     }
 
     private static void finish(ClientLevel level, String projectName, @Nullable LvcProjectPlacementFile file,
-                               @Nullable LitematicaSchematic schematic, BlockPos origin, boolean originKnown,
+                               @Nullable LitematicaSchematic schematic, LvcPlacementFrame frame, boolean originKnown,
                                @Nullable Throwable failure)
     {
         if (failure != null || file == null || schematic == null)
@@ -123,7 +128,7 @@ final class LvcProjectPlacementLoader
         }
 
         LitematicaSchematic shared = loadedSchematic(file.path(), schematic);
-        SchematicPlacement placement = SchematicPlacement.createFor(shared, origin, file.displayName(), true, true);
+        SchematicPlacement placement = LvcPlacementFrames.createPlacement(shared, frame, file.displayName());
         manager.addSchematicPlacement(placement, false);
         manager.setSelectedSchematicPlacement(placement);
         LvcGuiMessages.show(originKnown ? MessageType.SUCCESS : MessageType.WARNING,

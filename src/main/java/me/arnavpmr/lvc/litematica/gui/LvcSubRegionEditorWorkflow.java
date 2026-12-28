@@ -21,6 +21,9 @@ import me.arnavpmr.lvc.litematica.task.LvcSemanticOverlayTask;
 import me.arnavpmr.lvc.core.task.LvcTaskCallbacks;
 import me.arnavpmr.lvc.core.task.LvcTaskRegistry;
 import me.arnavpmr.lvc.litematica.task.LvcTaskScheduling;
+import me.arnavpmr.lvc.core.model.LvcBlockBox;
+import me.arnavpmr.lvc.mc.world.LvcBlockPositions;
+import me.arnavpmr.lvc.mc.world.LvcBlockTurns;
 
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.gui.GuiMaterialList;
@@ -79,7 +82,7 @@ public final class LvcSubRegionEditorWorkflow
         GuiBase.openGui(new GuiLvcProjectSubRegionDialog(
                 this.gui,
                 region,
-                state.placementOrigin(),
+                state.frame(),
                 (name, min, size) -> this.updateRegion(region.name(), name, min, size)
         ));
     }
@@ -125,10 +128,8 @@ public final class LvcSubRegionEditorWorkflow
 
         for (LvcManifest.Region region : state.regions())
         {
-            BlockPos min = state.placementOrigin().offset(position(region.min()));
-            BlockPos size = position(region.size());
-            BlockPos max = min.offset(size.getX() - 1, size.getY() - 1, size.getZ() - 1);
-            selection.addSubRegionBox(new Box(min, max, region.name()), false);
+            LvcBlockBox box = state.frame().toWorld(region);
+            selection.addSubRegionBox(new Box(LvcBlockPositions.of(box.min()), LvcBlockPositions.of(box.max()), region.name()), false);
         }
 
         MaterialListAreaAnalyzer materialList = new MaterialListAreaAnalyzer(selection);
@@ -174,7 +175,7 @@ public final class LvcSubRegionEditorWorkflow
             LvcManifest.Region region = LvcSemanticProjectEditor.createRegion(
                     this.repositoryDirectory,
                     name,
-                    playerPosition.subtract(state.placementOrigin()),
+                    LvcBlockTurns.toProject(playerPosition, state.frame()),
                     new BlockPos(1, 1, 1)
             );
             this.gui.selectRegion(region.name());
@@ -288,7 +289,7 @@ public final class LvcSubRegionEditorWorkflow
         }
 
         GuiBase.openGui(new GuiLvcProjectSubRegionDialog(
-                GuiUtils.getCurrentScreen(), selected, state.placementOrigin(),
+                GuiUtils.getCurrentScreen(), selected, state.frame(),
                 (name, min, size) -> applyRegionDefinition(
                         repositoryDirectory, state.projectName(), selected.name(), name, min, size)
         ));

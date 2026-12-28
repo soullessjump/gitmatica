@@ -9,6 +9,7 @@ public final class LvcFriendlyErrors
 {
     private static final String KEY_CHUNKS_UNLOADED = "gitmatica.error.lvc_project.friendly_chunks_unloaded";
     private static final String KEY_CHUNKS_INTERRUPTED = "gitmatica.error.lvc_project.friendly_chunks_interrupted";
+    private static final String KEY_UNTURNABLE_BLOCK = "gitmatica.error.lvc_project.friendly_unturnable_block";
     private static final String KEY_OUT_OF_WORLD_BOUNDS = "gitmatica.error.lvc_project.friendly_out_of_world_bounds";
     private static final String KEY_WRONG_DIMENSION = "gitmatica.error.lvc_project.friendly_wrong_dimension";
     private static final String KEY_NO_AUTHORITATIVE_WORLD = "gitmatica.error.lvc_project.friendly_no_authoritative_world";
@@ -48,12 +49,21 @@ public final class LvcFriendlyErrors
             case WRONG_DIMENSION -> new FriendlyMessage(KEY_WRONG_DIMENSION, new Object[0], reason, true);
             case NO_AUTHORITATIVE_WORLD -> new FriendlyMessage(KEY_NO_AUTHORITATIVE_WORLD, new Object[0], reason, true);
             case MISSING_PLACEMENT -> new FriendlyMessage(KEY_MISSING_PLACEMENT, new Object[0], reason, true);
+            case UNTURNABLE_BLOCK -> new FriendlyMessage(
+                    KEY_UNTURNABLE_BLOCK, new Object[] { findUserAction(error).getMessage() }, reason, true);
             case MISSING_HEAD -> new FriendlyMessage(KEY_MISSING_HEAD, new Object[0], reason, true);
         };
     }
 
     @Nullable
     public static LvcUserActionException.Reason findReason(Throwable throwable)
+    {
+        LvcUserActionException userAction = findUserAction(throwable);
+        return userAction == null ? null : userAction.reason();
+    }
+
+    @Nullable
+    private static LvcUserActionException findUserAction(Throwable throwable)
     {
         Set<Throwable> seen = new HashSet<>();
         Throwable current = throwable;
@@ -62,7 +72,7 @@ public final class LvcFriendlyErrors
         {
             if (current instanceof LvcUserActionException userActionException)
             {
-                return userActionException.reason();
+                return userActionException;
             }
 
             current = current.getCause();

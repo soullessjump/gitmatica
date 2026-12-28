@@ -27,20 +27,39 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import me.arnavpmr.lvc.core.model.LvcBlockBox;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
+import me.arnavpmr.lvc.core.model.LvcTurn;
+import me.arnavpmr.lvc.mc.nbt.LvcBlockEntityTurns;
 import me.arnavpmr.lvc.mc.nbt.LvcCanonicalNbt;
 import me.arnavpmr.lvc.mc.nbt.LvcEntityNbt;
+import me.arnavpmr.lvc.mc.world.LvcBlockTurns;
 
 public final class LvcMinecraftWorldReader implements LvcWorldReader
 {
     private final Level world;
+    private final LvcTurn turn;
     private final Map<BlockState, String> blockStateStringCache = new IdentityHashMap<>();
 
     public LvcMinecraftWorldReader(Level world)
     {
+        this(world, LvcTurn.NONE);
+    }
+
+    private LvcMinecraftWorldReader(Level world, LvcTurn turn)
+    {
         this.world = Objects.requireNonNull(world, "world");
+        this.turn = Objects.requireNonNull(turn, "turn");
+    }
+
+    @Override
+    public LvcMinecraftWorldReader facing(LvcTurn turn)
+    {
+        return new LvcMinecraftWorldReader(this.world, turn);
     }
 
     @Override
@@ -56,7 +75,7 @@ public final class LvcMinecraftWorldReader implements LvcWorldReader
     }
 
     @Override
-    public String blockStateAt(LvcIntPosition worldPos)
+    public String blockStateAt(LvcIntPosition worldPos) throws IOException
     {
         return this.cachedBlockStateString(this.world.getBlockState(toBlockPos(worldPos)));
     }
@@ -73,17 +92,15 @@ public final class LvcMinecraftWorldReader implements LvcWorldReader
         }
 
         CompoundTag tag = blockEntity.saveWithFullMetadata(this.world.registryAccess());
-        return LvcCanonicalNbt.encodeBlockEntity(tag);
+        return LvcCanonicalNbt.encodeBlockEntity(LvcBlockEntityTurns.toProject(tag, this.turn));
     }
 
     @Override
-    public List<LvcChunk.EntityRecord> entityRecordsInChunk(LvcChunkCoordinate coordinate, LvcIntPosition origin,
+    public List<LvcChunk.EntityRecord> entityRecordsInChunk(LvcChunkCoordinate coordinate, LvcPlacementFrame frame,
                                                             BitSet mask, int sizeX, int sizeY, int sizeZ) throws IOException
     {
         LvcIntPosition chunkMinProject = new LvcIntPosition(coordinate.x() * sizeX, coordinate.y() * sizeY, coordinate.z() * sizeZ);
-        LvcIntPosition chunkMinWorld = origin.offset(chunkMinProject);
-        AABB bounds = new AABB(chunkMinWorld.x(), chunkMinWorld.y(), chunkMinWorld.z(),
-                chunkMinWorld.x() + sizeX, chunkMinWorld.y() + sizeY, chunkMinWorld.z() + sizeZ);
+        AABB bounds = LvcEntitySearchBox.of(LvcBlockBox.ofSize(chunkMinProject, new LvcIntPosition(sizeX, sizeY, sizeZ)), frame);
         List<Entity> entities = this.world.getEntities((Entity) null, bounds, entity -> !(entity instanceof Player));
         List<LvcChunk.EntityRecord> records = new ArrayList<>();
         Set<UUID> captured = new HashSet<>();
@@ -95,9 +112,10 @@ public final class LvcMinecraftWorldReader implements LvcWorldReader
                 continue;
             }
 
-            int localX = floor(entity.getX() - origin.x()) - chunkMinProject.x();
-            int localY = floor(entity.getY() - origin.y()) - chunkMinProject.y();
-            int localZ = floor(entity.getZ() - origin.z()) - chunkMinProject.z();
+            Vec3 projectPos = LvcEntityNbt.projectPosition(entity.position(), frame);
+            int localX = floor(projectPos.x) - chunkMinProject.x();
+            int localY = floor(projectPos.y) - chunkMinProject.y();
+            int localZ = floor(projectPos.z) - chunkMinProject.z();
 
             if (localX < 0 || localX >= sizeX || localY < 0 || localY >= sizeY || localZ < 0 || localZ >= sizeZ)
             {
@@ -111,7 +129,7 @@ public final class LvcMinecraftWorldReader implements LvcWorldReader
                 continue;
             }
 
-            byte[] canonicalNbt = LvcEntityNbt.captureProjectRelative(entity, this.world, origin);
+            byte[] canonicalNbt = LvcEntityNbt.captureProjectRelative(entity, this.world, frame);
 
             if (canonicalNbt != null)
             {
@@ -158,7 +176,7 @@ public final class LvcMinecraftWorldReader implements LvcWorldReader
         return builder.toString();
     }
 
-    private String cachedBlockStateString(BlockState state)
+    private String cachedBlockStateString(BlockState state) throws IOException
     {
         String cached = this.blockStateStringCache.get(state);
 
@@ -167,7 +185,7 @@ public final class LvcMinecraftWorldReader implements LvcWorldReader
             return cached;
         }
 
-        cached = blockStateString(state);
+        cached = blockStateString(LvcBlockTurns.toProject(state, this.turn));
         this.blockStateStringCache.put(state, cached);
         return cached;
     }

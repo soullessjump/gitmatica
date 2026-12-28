@@ -24,7 +24,7 @@ public final class LvcSemanticProjectEditor
     public static LvcProjectEditorState readState(Path repositoryDirectory) throws IOException
     {
         LvcSemanticProjectEdits.EditorState state = EDITS.readState(repositoryDirectory);
-        return new LvcProjectEditorState(state.projectName(), blockPos(state.placementOrigin()),
+        return new LvcProjectEditorState(state.projectName(), state.frame(),
                 blockPos(state.manualOrigin()), state.regions());
     }
 

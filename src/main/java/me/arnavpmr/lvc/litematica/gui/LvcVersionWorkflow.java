@@ -137,7 +137,7 @@ final class LvcVersionWorkflow
             LvcPlayerIdentity identity = new LvcPlayerIdentity(player.getName().getString(), player.getUUID());
             var state = LvcSemanticProjectEditor.readState(controller.gui.repositoryDirectory);
             List<LvcManifest.Region> updatedRegions = LvcProjectSelectionStorage.createRegionsFromSelection(
-                    selection, state.placementOrigin());
+                    selection, state.frame());
             LvcSemanticCommitTask task = new LvcSemanticCommitTask(
                     handle.get(),
                     controller.gui.repositoryDirectory,

@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
 
 public interface LvcWorldWriter
 {
@@ -15,10 +16,10 @@ public interface LvcWorldWriter
     void restoreBlock(LvcIntPosition worldPos, String blockState, @Nullable byte[] canonicalBlockEntityNbt)
             throws IOException;
 
-    int clearLiveEntities(LvcManifest.Site site, LvcIntPosition origin, MutationCallback beforeFirstMutation)
+    int clearLiveEntities(LvcManifest.Site site, LvcPlacementFrame frame, MutationCallback beforeFirstMutation)
             throws IOException;
 
-    int spawnStoredEntities(LvcIntPosition origin, LvcChunk chunk, Set<UUID> restoredEntityUuids) throws IOException;
+    int spawnStoredEntities(LvcPlacementFrame frame, LvcChunk chunk, Set<UUID> restoredEntityUuids) throws IOException;
 
     @FunctionalInterface
     interface MutationCallback

@@ -37,7 +37,7 @@ import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
 import me.arnavpmr.lvc.core.capture.LvcRetiredCoveragePlan;
 import me.arnavpmr.lvc.core.model.LvcChunk;
 import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
-import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
 import me.arnavpmr.lvc.core.model.LvcManifest;
 import me.arnavpmr.lvc.core.model.LvcSitePlacement;
 import me.arnavpmr.lvc.litematica.world.LvcSemanticWorldApplier;
@@ -120,7 +120,7 @@ public final class LvcSemanticCheckoutTask
                     currentSite,
                     targetSite,
                     placement,
-                    LvcIntPosition.fromList(placement.origin())
+                    placement.frame()
             );
             openedGit = null;
             openedRevWalk = null;
@@ -217,7 +217,7 @@ public final class LvcSemanticCheckoutTask
                         currentSite,
                         targetSite,
                         placement,
-                        LvcIntPosition.fromList(placement.origin())
+                        placement.frame()
                 );
                 openedGit = null;
                 openedRevWalk = null;
@@ -325,7 +325,7 @@ public final class LvcSemanticCheckoutTask
 
             try
             {
-                for (LvcTrackedBlockCursor.StoredBlock block : LvcTrackedBlockCursor.storedBlocks(coordinate, checkout.origin, chunk))
+                for (LvcTrackedBlockCursor.StoredBlock block : LvcTrackedBlockCursor.storedBlocks(coordinate, checkout.frame, chunk))
                 {
                     String blockState = null;
                     byte[] blockEntityBytes = block.blockEntityBytes();
@@ -334,7 +334,7 @@ public final class LvcSemanticCheckoutTask
                     {
                         LvcSemanticWorldApplier.validateRestoreTarget(checkout.world, LvcBlockPositions.of(block.worldPos()));
                         blockState = block.blockState();
-                        BlockState targetState = LvcSemanticWorldApplier.parseRestoreBlockState(blockState);
+                        BlockState targetState = LvcSemanticWorldApplier.worldState(blockState, checkout.frame.turn());
                         BlockState currentState = checkout.world.getBlockState(LvcBlockPositions.of(block.worldPos()));
 
                         if (!LvcSemanticWorldApplier.isRestoredStateAcceptable(currentState, targetState))
@@ -499,7 +499,7 @@ public final class LvcSemanticCheckoutTask
             this.restoreEngine = new LvcSemanticRestoreEngine(
                     this.checkout.world,
                     this.checkout.targetSite,
-                    this.checkout.origin,
+                    this.checkout.frame,
                     this.chunkRefs,
                     objectId -> this.checkout.readChunk(this.checkout.targetCommit, objectId),
                     retiredCoverage,
@@ -658,7 +658,7 @@ public final class LvcSemanticCheckoutTask
         private final LvcManifest.Site currentSite;
         private final LvcManifest.Site targetSite;
         private final LvcSitePlacement placement;
-        private final LvcIntPosition origin;
+        private final LvcPlacementFrame frame;
         private final LvcCommitChunkCache chunkCache;
         private boolean gitChanges;
         private boolean closed;
@@ -666,7 +666,7 @@ public final class LvcSemanticCheckoutTask
         private PreparedCheckout(LvcOperationHandle handle, Path repositoryDirectory, ServerLevel world, Git git, RevWalk revWalk,
                                  RevCommit currentCommit, RevCommit targetCommit, @Nullable String currentBranchName,
                                  LvcManifest.Site currentSite, LvcManifest.Site targetSite,
-                                 LvcSitePlacement placement, LvcIntPosition origin)
+                                 LvcSitePlacement placement, LvcPlacementFrame frame)
         {
             this.handle = Objects.requireNonNull(handle, "handle");
             this.repositoryDirectory = Objects.requireNonNull(repositoryDirectory, "repositoryDirectory");
@@ -679,7 +679,7 @@ public final class LvcSemanticCheckoutTask
             this.currentSite = Objects.requireNonNull(currentSite, "currentSite");
             this.targetSite = Objects.requireNonNull(targetSite, "targetSite");
             this.placement = Objects.requireNonNull(placement, "placement");
-            this.origin = Objects.requireNonNull(origin, "origin");
+            this.frame = Objects.requireNonNull(frame, "frame");
             this.chunkCache = new LvcCommitChunkCache(this.git.getRepository());
         }
 
@@ -737,13 +737,6 @@ public final class LvcSemanticCheckoutTask
         {
             return this.chunkCache.stats();
         }
-
-        private BlockPos worldPos(LvcIntPosition projectPos)
-        {
-            LvcIntPosition worldPos = this.origin.offset(projectPos);
-            return new BlockPos(worldPos.x(), worldPos.y(), worldPos.z());
-        }
-
     }
 
     public record PreflightResult(PreparedCheckout prepared, DiffSummary currentDiff, DiffSummary targetDiff,

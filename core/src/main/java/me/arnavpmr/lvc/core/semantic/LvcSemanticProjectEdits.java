@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Objects;
 import me.arnavpmr.lvc.core.model.LvcIntPosition;
 import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
 import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
 
 public final class LvcSemanticProjectEdits
@@ -21,9 +22,9 @@ public final class LvcSemanticProjectEdits
     public EditorState readState(Path repositoryDirectory) throws IOException
     {
         LvcCapturePublishCommitFlow.ActiveSite project = this.readActiveProject(repositoryDirectory);
-        LvcIntPosition placementOrigin = positionFromList(project.placement().origin());
-        LvcIntPosition manualOrigin = addExact(placementOrigin, positionFromList(project.site().manualOrigin()));
-        return new EditorState(project.manifest().name(), placementOrigin, manualOrigin, project.site().regions());
+        LvcPlacementFrame frame = project.placement().frame();
+        LvcIntPosition manualOrigin = addExact(frame.origin(), frame.turn().apply(positionFromList(project.site().manualOrigin())));
+        return new EditorState(project.manifest().name(), frame, manualOrigin, project.site().regions());
     }
 
     public void updateProjectName(Path repositoryDirectory, String projectName) throws IOException
@@ -59,8 +60,8 @@ public final class LvcSemanticProjectEdits
     {
         Objects.requireNonNull(worldOrigin, "worldOrigin");
         LvcCapturePublishCommitFlow.ActiveSite project = this.readActiveProject(repositoryDirectory);
-        LvcIntPosition placementOrigin = positionFromList(project.placement().origin());
-        LvcIntPosition relativeOrigin = subtractExact(worldOrigin, placementOrigin);
+        LvcPlacementFrame frame = project.placement().frame();
+        LvcIntPosition relativeOrigin = frame.turn().undo(subtractExact(worldOrigin, frame.origin()));
         return this.updateManualOrigin(repositoryDirectory, project, relativeOrigin);
     }
 
@@ -261,7 +262,7 @@ public final class LvcSemanticProjectEdits
         }
     }
 
-    public record EditorState(String projectName, LvcIntPosition placementOrigin, LvcIntPosition manualOrigin,
+    public record EditorState(String projectName, LvcPlacementFrame frame, LvcIntPosition manualOrigin,
                               List<LvcManifest.Region> regions)
     {
         public EditorState

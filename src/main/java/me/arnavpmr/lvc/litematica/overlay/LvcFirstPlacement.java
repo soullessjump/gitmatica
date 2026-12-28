@@ -9,6 +9,7 @@ import me.arnavpmr.lvc.litematica.gui.LvcGuiMessages;
 import me.arnavpmr.lvc.litematica.integration.placement.LvcPlacementLockGuard;
 import me.arnavpmr.lvc.litematica.project.LvcProjectSelectionStorage;
 import me.arnavpmr.lvc.mc.capture.LvcMinecraftWorldReader;
+import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.util.position.PositionUtils;
 
@@ -52,12 +53,12 @@ final class LvcFirstPlacement
             return;
         }
 
-        BlockPos origin = LvcTrackingOverlayService.trackingOverlayOrigin(repositoryDirectory);
+        SchematicPlacement placement = LvcTrackingOverlayService.findTrackingPlacement(repositoryDirectory);
 
-        if (origin != null)
+        if (placement != null)
         {
-            LvcRememberedPlacements.rememberIfNew(repositoryDirectory, LvcProjectSelectionStorage.createSitePlacement(
-                    origin, LvcMinecraftWorldReader.dimensionId(minecraft.level)));
+            LvcRememberedPlacements.rememberIfNew(repositoryDirectory, LvcSitePlacement.of(
+                    LvcMinecraftWorldReader.dimensionId(minecraft.level), LvcPlacementFrames.of(placement)));
         }
     }
 }

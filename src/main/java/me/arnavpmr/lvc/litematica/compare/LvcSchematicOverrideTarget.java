@@ -20,10 +20,12 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import me.arnavpmr.lvc.core.compare.LvcComparePlan;
 import me.arnavpmr.lvc.core.git.LvcGitTreeReader;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
 import me.arnavpmr.lvc.core.model.LvcSitePlacement;
 import me.arnavpmr.lvc.core.storage.LvcChunkStore;
 import me.arnavpmr.lvc.litematica.project.LvcProjectPositions;
 import me.arnavpmr.lvc.litematica.semantic.LvcSemanticSchematicBuilder;
+import me.arnavpmr.lvc.mc.world.LvcBlockPositions;
 import me.arnavpmr.lvc.mc.world.LvcClientWorldOverride;
 
 import fi.dy.masa.litematica.schematic.LitematicaSchematic;
@@ -62,16 +64,17 @@ public final class LvcSchematicOverrideTarget implements LvcClientWorldOverride.
         }
     }
 
-    public static LvcSchematicOverrideTarget build(Path repositoryDirectory, LvcComparePlan.Side side, BlockPos origin)
+    public static LvcSchematicOverrideTarget build(Path repositoryDirectory, LvcComparePlan.Side side, LvcPlacementFrame frame)
             throws IOException
     {
         try (Git git = Git.open(repositoryDirectory.toFile());
              RevWalk walk = new RevWalk(git.getRepository()))
         {
             RevCommit commit = LvcGitTreeReader.resolveCommit(git.getRepository(), walk, side.commitId());
+            BlockPos origin = LvcBlockPositions.of(frame.origin());
             LvcSitePlacement placement = new LvcSitePlacement(side.manifest().site(side.siteId()).dimension(),
-                    LvcProjectPositions.blockPosToList(origin));
-            LitematicaSchematic schematic = LvcSemanticSchematicBuilder.buildSchematic(side.manifest(), side.siteId(), placement,
+                    LvcProjectPositions.blockPosToList(origin), frame.turn());
+            LitematicaSchematic schematic = LvcSemanticSchematicBuilder.buildWorldAlignedSchematic(side.manifest(), side.siteId(), placement,
                     objectId ->
                     {
                         byte[] bytes = LvcGitTreeReader.readCommitFile(git.getRepository(), commit,

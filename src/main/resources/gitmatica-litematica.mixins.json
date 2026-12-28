@@ -28,6 +28,7 @@
     "placement.MixinPlacementManagerTaskRebuild",
     "placement.MixinSchematicPlacement",
     "placement.MixinSchematicPlacementManager",
+    "placement.MixinWorldPlacingUtils",
     "render.MixinChunkRendererSchematicVbo",
     "render.MixinOverlayRenderer",
     "render.MixinToolHud",

@@ -7,8 +7,9 @@ import net.minecraft.server.ServerTickRateManager;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
-import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcBlockBox;
 import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
 import me.arnavpmr.lvc.core.task.LvcOperationHandle;
 
 public final class LvcTickFreezeScope implements AutoCloseable
@@ -46,7 +47,7 @@ public final class LvcTickFreezeScope implements AutoCloseable
         return new LvcTickFreezeScope(world, handle);
     }
 
-    public void clearScheduledActivity(List<LvcManifest.Region> regions, LvcIntPosition origin) throws IOException
+    public void clearScheduledActivity(List<LvcManifest.Region> regions, LvcPlacementFrame frame) throws IOException
     {
         if (this.scheduledActivityCleared)
         {
@@ -61,7 +62,7 @@ public final class LvcTickFreezeScope implements AutoCloseable
         {
             for (LvcManifest.Region region : regions)
             {
-                BoundingBox bounds = trackedWorldBounds(region, origin);
+                BoundingBox bounds = trackedWorldBounds(region, frame);
                 this.world.getBlockTicks().clearArea(bounds);
                 this.world.getFluidTicks().clearArea(bounds);
                 this.world.clearBlockEvents(bounds);
@@ -133,20 +134,12 @@ public final class LvcTickFreezeScope implements AutoCloseable
         }
     }
 
-    private static BoundingBox trackedWorldBounds(LvcManifest.Region region, LvcIntPosition origin) throws IOException
+    private static BoundingBox trackedWorldBounds(LvcManifest.Region region, LvcPlacementFrame frame) throws IOException
     {
-        LvcIntPosition min = LvcIntPosition.fromList(region.min());
-        LvcIntPosition size = LvcIntPosition.fromList(region.size());
-
         try
         {
-            int minX = Math.addExact(origin.x(), min.x());
-            int minY = Math.addExact(origin.y(), min.y());
-            int minZ = Math.addExact(origin.z(), min.z());
-            int maxX = Math.addExact(minX, Math.subtractExact(size.x(), 1));
-            int maxY = Math.addExact(minY, Math.subtractExact(size.y(), 1));
-            int maxZ = Math.addExact(minZ, Math.subtractExact(size.z(), 1));
-            return new BoundingBox(minX, minY, minZ, maxX, maxY, maxZ);
+            LvcBlockBox box = frame.toWorld(region);
+            return new BoundingBox(box.min().x(), box.min().y(), box.min().z(), box.max().x(), box.max().y(), box.max().z());
         }
         catch (ArithmeticException e)
         {
