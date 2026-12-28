@@ -17,7 +17,9 @@ import fi.dy.masa.malilib.gui.wrappers.TextFieldWrapper;
 import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.util.input.ScanCodes;
 import fi.dy.masa.malilib.util.StringUtils;
+import me.arnavpmr.lvc.litematica.gui.LvcCoalescedUpdate;
 import me.arnavpmr.lvc.litematica.gui.LvcGuiText;
+import me.arnavpmr.lvc.litematica.gui.LvcNumberNudge;
 import me.arnavpmr.lvc.litematica.util.LvcGuiTextFields;
 
 public class WidgetLvcBlockPosEditor extends WidgetBase
@@ -33,6 +35,7 @@ public class WidgetLvcBlockPosEditor extends WidgetBase
     private static final int MOVE_BUTTON_OFFSET = ROW_SPACING * 2 + 22;
     private static final int BUTTON_HEIGHT = 20;
     private static final int NUDGE_BUTTON_WIDTH = 16;
+    private static final long SCROLL_APPLY_INTERVAL_MILLIS = 100;
     private static final String PLUS_MINUS_HOVER = "litematica.gui.button.hover.plus_minus_tip_ctrl_alt_shift";
 
     private final String title;
@@ -42,6 +45,9 @@ public class WidgetLvcBlockPosEditor extends WidgetBase
     private final Runnable focusListener;
     private final List<CoordinateField> fields;
     private final ButtonGeneric moveToPlayerButton;
+    private final LvcCoalescedUpdate<BlockPos> scrollUpdates = new LvcCoalescedUpdate<>(
+            SCROLL_APPLY_INTERVAL_MILLIS, System::currentTimeMillis, this::applyValue);
+    private BlockPos appliedValue = BlockPos.ZERO;
     private boolean enabled = true;
 
     public WidgetLvcBlockPosEditor(int x, int y, int width, String title, String moveToPlayerLabel,
@@ -97,6 +103,18 @@ public class WidgetLvcBlockPosEditor extends WidgetBase
     }
 
     public void setValue(BlockPos value)
+    {
+        this.scrollUpdates.cancel();
+        this.appliedValue = value.immutable();
+        this.showValue(value);
+    }
+
+    public void finishScrolling()
+    {
+        this.scrollUpdates.flush();
+    }
+
+    private void showValue(BlockPos value)
     {
         this.fields.get(0).textField().setValueWrapper(String.valueOf(value.getX()));
         this.fields.get(1).textField().setValueWrapper(String.valueOf(value.getY()));
@@ -158,6 +176,35 @@ public class WidgetLvcBlockPosEditor extends WidgetBase
         }
 
         return handled;
+    }
+
+    @Override
+    public boolean onMouseScrolledImpl(double mouseX, double mouseY, double horizontalAmount, double verticalAmount)
+    {
+        if (!this.enabled)
+        {
+            return false;
+        }
+
+        for (int index = 0; index < this.fields.size(); index++)
+        {
+            if (GuiBase.isMouseOver((int) mouseX, (int) mouseY, this.x + FIELD_X_OFFSET, this.getFieldRowY(index) + 2,
+                    FIELD_WIDTH + BUTTON_GAP + NUDGE_BUTTON_WIDTH, FIELD_HEIGHT))
+            {
+                BlockPos updated = this.nudgedValue(this.fields.get(index).axis(),
+                        LvcNumberNudge.wheelAmount(horizontalAmount, verticalAmount));
+
+                if (updated != null)
+                {
+                    this.showValue(updated);
+                    this.scrollUpdates.submit(updated);
+                }
+
+                return true;
+            }
+        }
+
+        return false;
     }
 
     @Override
@@ -241,6 +288,7 @@ public class WidgetLvcBlockPosEditor extends WidgetBase
     {
         int mouseX = ctx.mouseX();
         int mouseY = ctx.mouseY();
+        this.scrollUpdates.tick();
         super.render(ctx, selected);
         int textColor = this.enabled ? 0xFFFFFFFF : 0xFFAAAAAA;
         this.drawString(ctx, this.x, this.y + TITLE_TEXT_OFFSET, textColor,
@@ -311,7 +359,15 @@ public class WidgetLvcBlockPosEditor extends WidgetBase
             return false;
         }
 
-        return this.valueListener.update(value);
+        this.scrollUpdates.cancel();
+
+        if (!this.valueListener.update(value))
+        {
+            return false;
+        }
+
+        this.appliedValue = value;
+        return true;
     }
 
     private void nudge(Axis axis, int mouseButton)
@@ -321,42 +377,36 @@ public class WidgetLvcBlockPosEditor extends WidgetBase
             return;
         }
 
+        BlockPos updated = this.nudgedValue(axis, LvcNumberNudge.buttonAmount(mouseButton));
+
+        if (updated != null)
+        {
+            this.applyValue(updated);
+        }
+    }
+
+    private BlockPos nudgedValue(Axis axis, int amount)
+    {
         BlockPos value = this.parseValue();
 
         if (value == null)
         {
             this.invalidValueListener.run();
-            return;
+            return null;
         }
 
-        int amount = mouseButton == ScanCodes.OFFSET_MOUSE_RIGHT ? -1 : 1;
-
-        if (GuiBase.isCtrlDown())
+        int coordinate = LvcNumberNudge.add(this.fields.get(axis.ordinal()).textField().getValueWrapper(), amount).orElseThrow();
+        return switch (axis)
         {
-            amount *= 100;
-        }
-
-        if (GuiBase.isShiftDown())
-        {
-            amount *= 10;
-        }
-
-        if (GuiBase.isAltDown())
-        {
-            amount *= 5;
-        }
-
-        BlockPos updated = switch (axis)
-        {
-            case X -> value.offset(amount, 0, 0);
-            case Y -> value.offset(0, amount, 0);
-            case Z -> value.offset(0, 0, amount);
+            case X -> new BlockPos(coordinate, value.getY(), value.getZ());
+            case Y -> new BlockPos(value.getX(), coordinate, value.getZ());
+            case Z -> new BlockPos(value.getX(), value.getY(), coordinate);
         };
+    }
 
-        if (this.valueListener.update(updated))
-        {
-            this.setValue(updated);
-        }
+    private void applyValue(BlockPos value)
+    {
+        this.setValue(this.valueListener.update(value) ? value : this.appliedValue);
     }
 
     private BlockPos parseValue()

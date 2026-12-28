@@ -1,5 +1,6 @@
 package me.arnavpmr.lvc;
 
+import me.arnavpmr.lvc.litematica.gui.LvcNumberNudgeIntegrationTest;
 import me.arnavpmr.lvc.litematica.diff.LvcSpatialDiffGroupsIntegrationTest;
 import me.arnavpmr.lvc.mc.preview.LvcChangePreviewIntegrationTest;
 import me.arnavpmr.lvc.core.git.auth.LvcGitHubAuthIntegrationTest;
@@ -34,6 +35,7 @@ final class LvcIntegrationTestSuite
         LvcCoreUiRulesIntegrationTest.runAll();
         LvcPlacementTurnIntegrationTest.runAll();
         LvcTurnedProjectIntegrationTest.runAll();
+        LvcNumberNudgeIntegrationTest.runAll();
         LvcVersionExportIntegrationTest.runAll();
         LvcVersionCompareIntegrationTest.runAll();
         LvcLitematicImportIntegrationTest.runAll();

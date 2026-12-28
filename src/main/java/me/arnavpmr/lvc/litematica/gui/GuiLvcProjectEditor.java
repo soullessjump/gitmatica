@@ -86,6 +86,7 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
     @Override
     public void initGui()
     {
+        this.finishScrolling();
         this.originEditor = null;
         this.manualOriginEditor = null;
         this.refreshState();
@@ -141,6 +142,8 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
     @Override
     public boolean onMouseClicked(MouseButtonEvent click, boolean doubleClick)
     {
+        this.finishScrolling();
+
         if (this.originEditor != null)
         {
             this.originEditor.blurIfOutside(click);
@@ -152,6 +155,26 @@ public class GuiLvcProjectEditor extends GuiListBase<LvcManifest.Region, WidgetL
         }
 
         return super.onMouseClicked(click, doubleClick);
+    }
+
+    @Override
+    public void removed()
+    {
+        this.finishScrolling();
+        super.removed();
+    }
+
+    private void finishScrolling()
+    {
+        if (this.originEditor != null)
+        {
+            this.originEditor.finishScrolling();
+        }
+
+        if (this.manualOriginEditor != null)
+        {
+            this.manualOriginEditor.finishScrolling();
+        }
     }
 
     @Override

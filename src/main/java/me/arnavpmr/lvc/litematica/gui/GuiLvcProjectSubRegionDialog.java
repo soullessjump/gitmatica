@@ -1,6 +1,7 @@
 package me.arnavpmr.lvc.litematica.gui;
 
 import java.util.List;
+import java.util.OptionalInt;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.BlockPos;
@@ -10,7 +11,6 @@ import me.arnavpmr.lvc.mc.world.LvcBlockTurns;
 
 import fi.dy.masa.litematica.gui.Icons;
 import fi.dy.masa.litematica.util.PositionUtils;
-import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.GuiDialogBase;
 import fi.dy.masa.malilib.gui.GuiTextFieldGeneric;
 import fi.dy.masa.malilib.gui.GuiTextFieldInteger;
@@ -119,7 +119,7 @@ final class GuiLvcProjectSubRegionDialog extends GuiDialogBase
                             y,
                             Icons.BUTTON_PLUS_MINUS_16,
                             StringUtils.translate(PLUS_MINUS_HOVER)),
-                    (button, mouseButton) -> { this.nudgeField(field, mouseButton); return true; });
+                    (button, mouseButton) -> { this.nudgeField(field, LvcNumberNudge.buttonAmount(mouseButton)); return true; });
             y += FIELD_GAP;
         }
     }
@@ -153,35 +153,43 @@ final class GuiLvcProjectSubRegionDialog extends GuiDialogBase
                 (button, mouseButton) -> { this.cancel(); return true; });
     }
 
-    private void nudgeField(GuiTextFieldInteger field, int mouseButton)
+    private void nudgeField(GuiTextFieldInteger field, int amount)
     {
-        int amount = mouseButton == ScanCodes.OFFSET_MOUSE_RIGHT ? -1 : 1;
+        OptionalInt updated = LvcNumberNudge.add(field.getValueWrapper(), amount);
 
-        if (GuiBase.isCtrlDown())
+        if (updated.isPresent())
         {
-            amount *= 100;
-        }
-
-        if (GuiBase.isShiftDown())
-        {
-            amount *= 10;
-        }
-
-        if (GuiBase.isAltDown())
-        {
-            amount *= 5;
-        }
-
-        try
-        {
-            int value = Integer.parseInt(field.getValueWrapper().trim());
-            field.setValueWrapper(String.valueOf(value + amount));
+            field.setValueWrapper(String.valueOf(updated.getAsInt()));
             this.errorMessage = "";
         }
-        catch (NumberFormatException e)
+        else
         {
             this.errorMessage = StringUtils.translate("gitmatica.error.lvc_project_editor.invalid_integer");
         }
+    }
+
+    @Override
+    public boolean onMouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount)
+    {
+        return this.scrollFields(this.firstCornerFields, this.dialogLeft + PADDING, mouseX, mouseY, horizontalAmount, verticalAmount) ||
+                this.scrollFields(this.secondCornerFields, this.getSecondCornerColumnX(), mouseX, mouseY, horizontalAmount, verticalAmount) ||
+                super.onMouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+    }
+
+    private boolean scrollFields(GuiTextFieldInteger[] fields, int x, double mouseX, double mouseY,
+                                 double horizontalAmount, double verticalAmount)
+    {
+        for (int index = 0; index < fields.length; index++)
+        {
+            if (isMouseOver((int) mouseX, (int) mouseY, x + AXIS_LABEL_WIDTH, this.dialogTop + COORDINATE_TOP + index * FIELD_GAP,
+                    FIELD_WIDTH + NUDGE_BUTTON_GAP + NUDGE_BUTTON_WIDTH, FIELD_HEIGHT))
+            {
+                this.nudgeField(fields[index], LvcNumberNudge.wheelAmount(horizontalAmount, verticalAmount));
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void moveCornerToPlayer(GuiTextFieldInteger[] fields)
