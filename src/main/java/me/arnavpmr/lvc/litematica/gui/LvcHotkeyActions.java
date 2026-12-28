@@ -1,6 +1,7 @@
 package me.arnavpmr.lvc.litematica.gui;
 
 import java.nio.file.Path;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import me.arnavpmr.lvc.core.LvcDiagnostics;
@@ -61,12 +62,13 @@ public final class LvcHotkeyActions
             return true;
         }
 
+        Consumer<GuiLvcProjectController> versionAction = LvcVersionHotkeys.actionOf(keybind);
         SchematicPlacement placement = DataManager.getSchematicPlacementManager().getSelectedSchematicPlacement();
         Path repositoryDirectory = selectedRepositoryDirectory(placement);
 
         if (placement == null || repositoryDirectory == null)
         {
-            if (keybind == LvcHotkeys.TOGGLE_PLACEMENT_LOCK.getKeybind())
+            if (keybind == LvcHotkeys.TOGGLE_PLACEMENT_LOCK.getKeybind() || versionAction != null)
             {
                 LvcGuiMessages.show(MessageType.INFO, "gitmatica.message.lvc_project.no_project_selected");
                 return true;
@@ -115,10 +117,15 @@ public final class LvcHotkeyActions
             return true;
         }
 
+        if (versionAction != null && LvcBusyOperation.refuses())
+        {
+            return true;
+        }
+
         boolean undoLastSave = keybind == LvcHotkeys.UNDO_LAST_SAVE.getKeybind();
         GuiLvcProjectButtonType action = projectAction(keybind);
 
-        if (!undoLastSave && action == null)
+        if (!undoLastSave && action == null && versionAction == null)
         {
             return false;
         }
@@ -128,9 +135,13 @@ public final class LvcHotkeyActions
             LvcManifest manifest = LvcSemanticRepository.readManifest(repositoryDirectory);
             GuiLvcProjectManager gui = new GuiLvcProjectManager(repositoryDirectory, manifest.name());
 
-            if (undoLastSave)
+            if (versionAction != null)
             {
-                gui.handleHotkeyUndoLastSave();
+                gui.handleHotkey(versionAction);
+            }
+            else if (undoLastSave)
+            {
+                gui.handleHotkey(GuiLvcProjectController::promptDeleteLatestVersion);
             }
             else
             {

@@ -6,6 +6,7 @@ import me.arnavpmr.lvc.core.task.LvcTaskRegistry;
 import net.minecraft.client.Minecraft;
 
 import fi.dy.masa.malilib.gui.GuiBase;
+import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.util.GuiUtils;
 
 public final class LvcBusyOperation
@@ -37,6 +38,19 @@ public final class LvcBusyOperation
         }
 
         open(retry);
+    }
+
+    /** True when something else is running; the person is told, and what they pressed is dropped. */
+    static boolean refuses()
+    {
+        if (isFree())
+        {
+            return false;
+        }
+
+        LvcTaskRegistry.blockingOperation().ifPresent(operation -> LvcGuiMessages.show(MessageType.INFO,
+                "gitmatica.message.busy.ignored", GuiLvcBusyDialog.describe(operation)));
+        return true;
     }
 
     /** Runs what a person already chose to continue with; if something new blocks it, waits without asking again. */

@@ -118,7 +118,7 @@ public final class LvcGitHistoryOps
         return List.copyOf(commits);
     }
 
-    private static LvcCommitInfo commitInfo(Repository repository, RevCommit commit, List<String> refs)
+    static LvcCommitInfo commitInfo(Repository repository, RevCommit commit, List<String> refs)
     {
         String fullMessage = commit.getFullMessage();
         String shortMessage = commit.getShortMessage();
@@ -205,7 +205,7 @@ public final class LvcGitHistoryOps
     }
 
     @Nullable
-    private static ObjectId branchHistoryFloor(Repository repository, String historyBranch, ObjectId historyStart) throws IOException
+    static ObjectId branchHistoryFloor(Repository repository, String historyBranch, ObjectId historyStart) throws IOException
     {
         if (!historyBranch.startsWith(Constants.R_HEADS))
         {

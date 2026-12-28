@@ -90,7 +90,7 @@ final class GuiLvcBusyDialog extends GuiLvcPanelDialog
         this.initGui();
     }
 
-    private static String describe(LvcOperationHandle operation)
+    static String describe(LvcOperationHandle operation)
     {
         String name = operation.name().startsWith("LVC ") ? operation.name().substring(4) : operation.name();
         String key = "gitmatica.gui.label.operation." + name.toLowerCase(Locale.ROOT).replace(' ', '_');

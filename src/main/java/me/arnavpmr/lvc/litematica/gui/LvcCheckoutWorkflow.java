@@ -2,6 +2,7 @@ package me.arnavpmr.lvc.litematica.gui;
 
 import me.arnavpmr.lvc.litematica.overlay.LvcTrackingOverlayService;
 import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
+import me.arnavpmr.lvc.core.git.LvcVersionSteps;
 import me.arnavpmr.lvc.core.git.LvcCommitInfo;
 import me.arnavpmr.lvc.core.semantic.LvcSemanticScanResult;
 import java.io.IOException;
@@ -184,7 +185,7 @@ final class LvcCheckoutWorkflow
             controller.refreshRepositoryState();
             controller.gui.refreshHistory();
             controller.gui.initGui();
-            LvcGuiMessages.show(MessageType.SUCCESS, "gitmatica.message.lvc_project.switched_branch", branchName);
+            showLoaded(controller);
             LvcDiagnostics.debug("LVC branch checkout completed without restore repo='{}' branch='{}'",
                     controller.gui.repositoryDirectory, branchName);
         }
@@ -400,7 +401,7 @@ final class LvcCheckoutWorkflow
                                 }
 
                                 controller.gui.initGui();
-                                target.showSuccess(result.regionCount());
+                                target.showSuccess(controller);
                             },
                             e ->
                             {
@@ -449,7 +450,7 @@ final class LvcCheckoutWorkflow
                                 }
 
                                 controller.gui.initGui();
-                                target.showSuccess(result.regionCount());
+                                target.showSuccess(controller);
                                 showLossyRemoteWarning(result);
                             },
                             e ->
@@ -480,6 +481,20 @@ final class LvcCheckoutWorkflow
         {
             LvcGuiMessages.show(MessageType.WARNING, "gitmatica.message.lvc_project.lossy_command_apply");
         }
+    }
+
+    private static void showLoaded(GuiLvcProjectController controller) throws IOException
+    {
+        LvcVersionSteps.Loaded loaded = LvcVersionSteps.loaded(controller.gui.repositoryDirectory);
+        LvcCommitInfo version = loaded.version();
+
+        if (loaded.branch() == null)
+        {
+            LvcGuiMessages.show(MessageType.SUCCESS, "gitmatica.message.lvc_project.loaded_elsewhere", version.shortId(), version.message());
+            return;
+        }
+
+        LvcGuiMessages.show(MessageType.SUCCESS, "gitmatica.message.lvc_project.loaded", loaded.branch(), version.shortId(), version.message());
     }
 
     private record CheckoutTarget(String commitId, String displayName, @Nullable String branchName, boolean branchSwitch,
@@ -536,17 +551,16 @@ final class LvcCheckoutWorkflow
             }
         }
 
-        private void showSuccess(int regionCount)
+        private void showSuccess(GuiLvcProjectController controller)
         {
-            if (this.branchSwitch)
+            try
             {
-                LvcGuiMessages.show(MessageType.SUCCESS, "gitmatica.message.lvc_project.checked_out_branch",
-                        this.displayName, LvcOperationCoordinator.regionCountText(regionCount));
-                return;
+                showLoaded(controller);
             }
-
-            LvcGuiMessages.show(MessageType.SUCCESS, "gitmatica.message.lvc_project.checked_out",
-                    this.displayName, LvcOperationCoordinator.regionCountText(regionCount));
+            catch (IOException e)
+            {
+                LvcGuiMessages.showTaskError(this.operation(), "gitmatica.error.lvc_project.history_failed", e);
+            }
         }
 
         private void syncBranchDropdownIfNeeded(GuiLvcProjectController controller)

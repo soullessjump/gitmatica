@@ -36,6 +36,7 @@ final class LvcIntegrationTestSuite
         LvcPlacementTurnIntegrationTest.runAll();
         LvcTurnedProjectIntegrationTest.runAll();
         LvcNumberNudgeIntegrationTest.runAll();
+        LvcVersionStepsIntegrationTest.runAll();
         LvcVersionExportIntegrationTest.runAll();
         LvcVersionCompareIntegrationTest.runAll();
         LvcLitematicImportIntegrationTest.runAll();

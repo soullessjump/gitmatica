@@ -67,7 +67,7 @@ final class LvcBranchActions
         }
     }
 
-    private void promptCreateBranch()
+    void promptCreateBranch()
     {
         if (LvcBusyOperation.blocks(this::promptCreateBranch))
         {
@@ -79,7 +79,7 @@ final class LvcBranchActions
                 256,
                 "gitmatica.gui.title.lvc_project.create_branch",
                 "",
-                this.controller.gui,
+                LvcOperationCoordinator.confirmParent(this.controller),
                 this::validateCreateBranchName,
                 (java.util.function.Consumer<String>) this::createBranch,
                 -1

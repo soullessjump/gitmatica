@@ -11,6 +11,7 @@ import me.arnavpmr.lvc.core.git.LvcCommitInfo;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -95,19 +96,15 @@ public class GuiLvcProjectManager
 
     void handleHotkeyAction(GuiLvcProjectButtonType action)
     {
-        if (this.controller.prepareHotkeyAction())
-        {
-            this.controller.focusTrackingOverlay();
-            this.controller.handleButton(action);
-        }
+        this.handleHotkey(controller -> controller.handleButton(action));
     }
 
-    void handleHotkeyUndoLastSave()
+    void handleHotkey(Consumer<GuiLvcProjectController> action)
     {
         if (this.controller.prepareHotkeyAction())
         {
             this.controller.focusTrackingOverlay();
-            this.controller.promptDeleteLatestVersion();
+            action.accept(this.controller);
         }
     }
 
