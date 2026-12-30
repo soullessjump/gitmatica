@@ -1,13 +1,13 @@
 package me.arnavpmr.lvc;
 
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
-import me.arnavpmr.lvc.git.LvcGitRemoteOps;
-import me.arnavpmr.lvc.git.LvcGitHistoryOps;
-import me.arnavpmr.lvc.git.LvcGitBranchOps;
-import me.arnavpmr.lvc.git.LvcCommitInfo;
-import me.arnavpmr.lvc.project.LvcProjectPaths;
-import me.arnavpmr.lvc.project.LvcProjectCatalog;
-import me.arnavpmr.lvc.project.LvcProject;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.git.LvcGitRemoteOps;
+import me.arnavpmr.lvc.core.git.LvcGitHistoryOps;
+import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
+import me.arnavpmr.lvc.core.git.LvcCommitInfo;
+import me.arnavpmr.lvc.litematica.project.LvcProjectPaths;
+import me.arnavpmr.lvc.litematica.project.LvcProjectCatalog;
+import me.arnavpmr.lvc.litematica.project.LvcProject;
 import static me.arnavpmr.lvc.LvcRepositoryTestSupport.*;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -21,7 +21,7 @@ import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
 import org.eclipse.jgit.revwalk.RevWalk;
 import org.eclipse.jgit.storage.file.FileRepositoryBuilder;
-import me.arnavpmr.lvc.storage.LvcRepository;
+import me.arnavpmr.lvc.core.storage.LvcRepository;
 
 final class LvcProjectRepositoryIntegrationTest
 {

@@ -1,6 +1,8 @@
 package me.arnavpmr.lvc;
 
 import java.io.IOException;
+import me.arnavpmr.lvc.core.LvcFriendlyErrors;
+import me.arnavpmr.lvc.core.LvcUserActionException;
 
 final class LvcFriendlyErrorsIntegrationTest
 {

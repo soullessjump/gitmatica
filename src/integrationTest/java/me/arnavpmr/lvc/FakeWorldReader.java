@@ -1,5 +1,7 @@
 package me.arnavpmr.lvc;
 
+import me.arnavpmr.lvc.mc.nbt.LvcMinecraftTrackedInventoryReader;
+import me.arnavpmr.lvc.core.storage.LvcTrackedInventoryReader;
 import java.io.IOException;
 import java.util.BitSet;
 import java.util.HashMap;
@@ -8,11 +10,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.nbt.CompoundTag;
-import me.arnavpmr.lvc.capture.LvcWorldReader;
-import me.arnavpmr.lvc.model.LvcChunk;
-import me.arnavpmr.lvc.model.LvcChunkCoordinate;
-import me.arnavpmr.lvc.model.LvcIntPosition;
-import me.arnavpmr.lvc.storage.LvcCanonicalNbt;
+import me.arnavpmr.lvc.core.capture.LvcWorldReader;
+import me.arnavpmr.lvc.core.model.LvcChunk;
+import me.arnavpmr.lvc.core.model.LvcChunkCoordinate;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcPlacementFrame;
+import me.arnavpmr.lvc.mc.nbt.LvcCanonicalNbt;
 
 final class FakeWorldReader implements LvcWorldReader
 {
@@ -72,6 +75,12 @@ final class FakeWorldReader implements LvcWorldReader
     }
 
     @Override
+    public LvcTrackedInventoryReader trackedInventoryReader()
+    {
+        return LvcMinecraftTrackedInventoryReader.INSTANCE;
+    }
+
+    @Override
     public boolean canReadAt(LvcIntPosition worldPos)
     {
         return !this.unavailablePositions.contains(worldPos);
@@ -93,7 +102,7 @@ final class FakeWorldReader implements LvcWorldReader
     }
 
     @Override
-    public List<LvcChunk.EntityRecord> entityRecordsInChunk(LvcChunkCoordinate coordinate, LvcIntPosition origin,
+    public List<LvcChunk.EntityRecord> entityRecordsInChunk(LvcChunkCoordinate coordinate, LvcPlacementFrame frame,
                                                             BitSet mask, int sizeX, int sizeY, int sizeZ)
     {
         this.entityReadCount++;

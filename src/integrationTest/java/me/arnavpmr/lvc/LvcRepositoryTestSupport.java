@@ -1,20 +1,20 @@
 package me.arnavpmr.lvc;
 
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
-import me.arnavpmr.lvc.git.LvcGitBranchOps;
-import me.arnavpmr.lvc.git.LvcBranchMergeConflictResolution;
-import me.arnavpmr.lvc.project.LvcProjectPaths;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
+import me.arnavpmr.lvc.core.git.LvcBranchMergeConflictResolution;
+import me.arnavpmr.lvc.litematica.project.LvcProjectPaths;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.placementAt;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.player;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.singleLineSite;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import me.arnavpmr.lvc.model.LvcChunk;
-import me.arnavpmr.lvc.model.LvcIntPosition;
-import me.arnavpmr.lvc.model.LvcManifest;
-import me.arnavpmr.lvc.storage.LvcChunkCodec;
-import me.arnavpmr.lvc.storage.LvcChunkStore;
-import me.arnavpmr.lvc.task.LvcOperationJournal;
+import me.arnavpmr.lvc.core.model.LvcChunk;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.storage.LvcChunkCodec;
+import me.arnavpmr.lvc.core.storage.LvcChunkStore;
+import me.arnavpmr.lvc.core.task.LvcOperationJournal;
 
 final class LvcRepositoryTestSupport
 {
@@ -29,6 +29,7 @@ final class LvcRepositoryTestSupport
             case BASE -> "minecraft:stone";
             case INCOMING -> "minecraft:gold_block";
             case YOURS -> "minecraft:dirt";
+            case SLOTS -> throw new IllegalArgumentException("A container merged by slot takes no single side");
         };
     }
 

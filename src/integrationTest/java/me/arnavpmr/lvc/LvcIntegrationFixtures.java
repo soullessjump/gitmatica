@@ -16,11 +16,12 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.server.Bootstrap;
 import fi.dy.masa.litematica.selection.AreaSelection;
 import fi.dy.masa.malilib.util.data.json.JsonUtils;
-import me.arnavpmr.lvc.model.LvcChunk;
-import me.arnavpmr.lvc.model.LvcManifest;
-import me.arnavpmr.lvc.model.LvcSitePlacement;
-import me.arnavpmr.lvc.storage.LvcCanonicalNbt;
-import me.arnavpmr.lvc.storage.LvcChunkStore;
+import me.arnavpmr.lvc.core.model.LvcChunk;
+import me.arnavpmr.lvc.core.model.LvcManifest;
+import me.arnavpmr.lvc.core.model.LvcSitePlacement;
+import me.arnavpmr.lvc.mc.nbt.LvcCanonicalNbt;
+import me.arnavpmr.lvc.core.storage.LvcChunkStore;
+import me.arnavpmr.lvc.core.LvcPlayerIdentity;
 
 final class LvcIntegrationFixtures
 {
@@ -39,7 +40,7 @@ final class LvcIntegrationFixtures
                 "main",
                 "Main",
                 "minecraft:overworld",
-                List.of(new LvcManifest.Region("line", "Line", List.of(0, 0, 0), List.of(sizeX, 1, 1))),
+                List.of(new LvcManifest.Region("Line", List.of(0, 0, 0), List.of(sizeX, 1, 1))),
                 Map.of()
         );
     }
@@ -50,7 +51,7 @@ final class LvcIntegrationFixtures
                 "main",
                 "Main",
                 "minecraft:overworld",
-                List.of(new LvcManifest.Region("line", "Line", List.of(0, 0, 0), List.of(2, 1, 1))),
+                List.of(new LvcManifest.Region("Line", List.of(0, 0, 0), List.of(2, 1, 1))),
                 Map.of()
         );
     }
@@ -58,6 +59,20 @@ final class LvcIntegrationFixtures
     static LvcSitePlacement placementAt(int x, int y, int z)
     {
         return new LvcSitePlacement("minecraft:overworld", List.of(x, y, z));
+    }
+
+    static LvcManifest.Site twoNamedBlockRegions()
+    {
+        return new LvcManifest.Site(
+                "main",
+                "Main",
+                "minecraft:overworld",
+                List.of(
+                        new LvcManifest.Region("Left", List.of(0, 0, 0), List.of(1, 1, 1)),
+                        new LvcManifest.Region("Right", List.of(1, 0, 0), List.of(1, 1, 1))
+                ),
+                Map.of()
+        );
     }
 
     static LvcPlayerIdentity player(String name)

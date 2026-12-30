@@ -1,0 +1,2 @@
+# Cross-layer references that still have to be fixed, as <file> -> <reference>.
+# Only remove lines; never add one (doc/agent/16-layers.md).

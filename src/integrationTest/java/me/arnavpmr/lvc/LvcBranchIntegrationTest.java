@@ -1,12 +1,12 @@
 package me.arnavpmr.lvc;
 
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
-import me.arnavpmr.lvc.git.LvcGitHistoryOps;
-import me.arnavpmr.lvc.git.LvcGitBranchOps;
-import me.arnavpmr.lvc.git.LvcCommitInfo;
-import me.arnavpmr.lvc.project.LvcProjectCatalog;
-import me.arnavpmr.lvc.project.LvcProjectSummary;
-import me.arnavpmr.lvc.project.LvcProject;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.git.LvcGitHistoryOps;
+import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
+import me.arnavpmr.lvc.core.git.LvcCommitInfo;
+import me.arnavpmr.lvc.litematica.project.LvcProjectCatalog;
+import me.arnavpmr.lvc.litematica.project.LvcProjectSummary;
+import me.arnavpmr.lvc.litematica.project.LvcProject;
 import static me.arnavpmr.lvc.LvcRepositoryTestSupport.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -14,7 +14,7 @@ import java.util.List;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.lib.Constants;
 import org.eclipse.jgit.lib.Repository;
-import me.arnavpmr.lvc.storage.LvcRepository;
+import me.arnavpmr.lvc.core.storage.LvcRepository;
 
 final class LvcBranchIntegrationTest
 {
@@ -25,6 +25,9 @@ final class LvcBranchIntegrationTest
     static void runAll() throws Exception
     {
         IntegrationTestSupport.run("commit history remains scoped to the branch after checkout", LvcBranchIntegrationTest::commitHistoryRemainsScopedToBranchAfterCheckout);
+        IntegrationTestSupport.run("a branch can be created at an older version without switching", LvcBranchIntegrationTest::branchCanBeCreatedAtOlderVersion);
+        IntegrationTestSupport.run("history graph lists every branch with parents and branch names", LvcBranchIntegrationTest::historyGraphListsEveryBranch);
+        IntegrationTestSupport.run("history graph lays out a merge in two lanes", LvcBranchIntegrationTest::historyGraphLaysOutMerge);
         IntegrationTestSupport.run("head commit detection compares resolved Git commits", LvcBranchIntegrationTest::headCommitDetectionComparesResolvedGitCommits);
         IntegrationTestSupport.run("head pointer name shows branch or detached commit", LvcBranchIntegrationTest::headPointerNameShowsBranchOrDetachedCommit);
         IntegrationTestSupport.run("detached head at branch tip can reattach without restore", LvcBranchIntegrationTest::detachedHeadAtBranchTipCanReattachWithoutRestore);
@@ -232,5 +235,94 @@ final class LvcBranchIntegrationTest
         assertRenameBranchRejected(repo.path(), LvcGitBranchOps.DEFAULT_BRANCH, "bad branch", "must not contain whitespace");
         assertRenameBranchRejected(repo.path(), LvcGitBranchOps.DEFAULT_BRANCH, "bad..branch", "Invalid branch name");
         assertRenameBranchRejected(repo.path(), LvcGitBranchOps.DEFAULT_BRANCH, LvcGitBranchOps.DEFAULT_BRANCH, "must be different");
+    }
+
+    private static void branchCanBeCreatedAtOlderVersion() throws Exception
+    {
+        SemanticRepo repo = createTwoCommitRepo("Branch At Version");
+        String first = repo.first().commit().getId().name();
+        String headBefore = LvcGitBranchOps.headPointerName(repo.path());
+
+        String created = LvcGitBranchOps.createBranchAt(repo.path(), "from-first", first);
+
+        IntegrationTestSupport.assertEquals("from-first", created, "the branch keeps its name");
+        IntegrationTestSupport.assertEquals(first, LvcGitBranchOps.localBranchTipCommitId(repo.path(), "from-first"), "the branch points at the chosen version");
+        IntegrationTestSupport.assertEquals(headBefore, LvcGitBranchOps.headPointerName(repo.path()), "creating the branch does not switch to it");
+
+        boolean rejected = false;
+
+        try
+        {
+            LvcGitBranchOps.createBranchAt(repo.path(), "from-first", first);
+        }
+        catch (Exception e)
+        {
+            rejected = true;
+        }
+
+        IntegrationTestSupport.assertTrue(rejected, "an existing branch name is rejected");
+    }
+
+    private static void historyGraphListsEveryBranch() throws Exception
+    {
+        SemanticRepo repo = createTwoCommitRepo("History Graph");
+        String first = repo.first().commit().getId().name();
+        LvcGitBranchOps.createBranchAt(repo.path(), "side", first);
+        String sideTip;
+
+        try (org.eclipse.jgit.api.Git git = org.eclipse.jgit.api.Git.open(repo.path().toFile()))
+        {
+            String current = git.getRepository().getFullBranch();
+            git.checkout().setName("side").call();
+            sideTip = git.commit().setAllowEmpty(true).setMessage("side work").setAuthor("t", "t@example.com").setCommitter("t", "t@example.com").call().getName();
+            git.checkout().setName(org.eclipse.jgit.lib.Repository.shortenRefName(current)).call();
+        }
+
+        java.util.List<me.arnavpmr.lvc.core.git.LvcCommitInfo> graph = me.arnavpmr.lvc.core.git.LvcGitHistoryOps.listGraph(repo.path());
+        java.util.Map<String, Integer> order = new java.util.HashMap<>();
+
+        for (int i = 0; i < graph.size(); i++)
+        {
+            order.put(graph.get(i).id(), i);
+        }
+
+        IntegrationTestSupport.assertEquals(3, graph.size(), "the graph holds both branches' versions once each");
+        IntegrationTestSupport.assertTrue(order.containsKey(sideTip), "the other branch's version is listed");
+
+        for (me.arnavpmr.lvc.core.git.LvcCommitInfo commit : graph)
+        {
+            for (String parent : commit.parentIds())
+            {
+                IntegrationTestSupport.assertTrue(order.get(parent) > order.get(commit.id()), "parents come after their children");
+            }
+        }
+
+        me.arnavpmr.lvc.core.git.LvcCommitInfo side = graph.get(order.get(sideTip));
+        IntegrationTestSupport.assertTrue(side.refs().contains("side"), "the branch name is attached to its tip");
+        IntegrationTestSupport.assertEquals(java.util.List.of(first), side.parentIds(), "the branch version records its parent");
+    }
+
+    private static void historyGraphLaysOutMerge()
+    {
+        java.util.List<me.arnavpmr.lvc.core.git.LvcCommitInfo> commits = java.util.List.of(
+                graphCommit("m", "b", "c"),
+                graphCommit("b", "a"),
+                graphCommit("c", "a"),
+                graphCommit("a"));
+        me.arnavpmr.lvc.core.git.LvcCommitGraph graph = me.arnavpmr.lvc.core.git.LvcCommitGraph.layout(commits);
+
+        IntegrationTestSupport.assertEquals(2, graph.laneCount(), "a merge needs two lanes");
+        IntegrationTestSupport.assertEquals(0, graph.row("m").lane(), "the merge sits in the first lane");
+        IntegrationTestSupport.assertTrue(graph.row("m").bottom().contains(new me.arnavpmr.lvc.core.git.LvcCommitGraph.Edge(0, 1)), "the merge opens a lane for its second parent");
+        IntegrationTestSupport.assertEquals(1, graph.row("c").lane(), "the merged branch runs in the second lane");
+        IntegrationTestSupport.assertTrue(graph.row("b").bottom().contains(new me.arnavpmr.lvc.core.git.LvcCommitGraph.Edge(1, 1)), "the second lane passes beside the first branch");
+        IntegrationTestSupport.assertEquals(0, graph.row("a").lane(), "the common ancestor returns to the first lane");
+        IntegrationTestSupport.assertTrue(graph.row("a").top().contains(new me.arnavpmr.lvc.core.git.LvcCommitGraph.Edge(1, 0)), "the second lane joins at the common ancestor");
+        IntegrationTestSupport.assertEquals(1, me.arnavpmr.lvc.core.git.LvcCommitGraph.layout(java.util.List.of(graphCommit("y", "x"), graphCommit("x"))).laneCount(), "a straight history uses one lane");
+    }
+
+    private static me.arnavpmr.lvc.core.git.LvcCommitInfo graphCommit(String id, String... parents)
+    {
+        return new me.arnavpmr.lvc.core.git.LvcCommitInfo(id, id, id, "", "t", "", 0, "", java.util.List.of(parents), java.util.List.of());
     }
 }

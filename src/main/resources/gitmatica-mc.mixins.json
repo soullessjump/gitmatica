@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "me.arnavpmr.lvc.mc.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "MixinClientChunkCache",
+    "MixinClientLevel",
+    "MixinClientPacketListener",
+    "MixinGuiRenderer",
+    "MixinMultiPlayerGameMode"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

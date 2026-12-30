@@ -6,7 +6,7 @@ branches, history, change inspection, and safe restore workflows in singleplayer
 and on compatible Servux servers.
 
 This repository is the standalone-addon migration of Gitmatica. Install it
-alongside the matching Minecraft 26.2 releases of Litematica and MaLiLib.
+alongside the matching Minecraft 26.4 releases of Litematica and MaLiLib.
 
 ## Documentation
 

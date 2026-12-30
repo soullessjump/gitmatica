@@ -16,3 +16,4 @@ bin/
 *.iml
 
 logs/
+/.worktrees/

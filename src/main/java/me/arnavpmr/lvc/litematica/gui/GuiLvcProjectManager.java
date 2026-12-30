@@ -1,0 +1,878 @@
+package me.arnavpmr.lvc.litematica.gui;
+
+import me.arnavpmr.lvc.core.git.LvcVersionRules;
+import me.arnavpmr.lvc.litematica.Gitmatica;
+import me.arnavpmr.lvc.litematica.overlay.LvcTrackingOverlay;
+import me.arnavpmr.lvc.core.git.LvcGitRemoteOps;
+import me.arnavpmr.lvc.core.git.LvcGitHistoryOps;
+import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
+import me.arnavpmr.lvc.core.git.LvcCommitGraph;
+import me.arnavpmr.lvc.core.git.LvcCommitInfo;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+import javax.annotation.Nullable;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import me.arnavpmr.lvc.core.LvcDiagnostics;
+import me.arnavpmr.lvc.litematica.gui.widgets.ButtonLvcExplained;
+import me.arnavpmr.lvc.litematica.gui.widgets.WidgetLvcActionMenu;
+import me.arnavpmr.lvc.litematica.gui.widgets.WidgetLvcBranchControls;
+import me.arnavpmr.lvc.litematica.gui.widgets.WidgetLvcCommitHistoryEntry;
+import me.arnavpmr.lvc.litematica.gui.widgets.WidgetLvcCommitHistoryList;
+import me.arnavpmr.lvc.litematica.gui.widgets.WidgetLvcCommitMetadataPanel;
+import me.arnavpmr.lvc.core.LvcReference;
+import fi.dy.masa.malilib.gui.GuiListBase;
+import fi.dy.masa.malilib.gui.Message.MessageType;
+import fi.dy.masa.malilib.gui.button.ButtonGeneric;
+import fi.dy.masa.malilib.gui.interfaces.IGuiIcon;
+import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
+import fi.dy.masa.malilib.interfaces.ICompletionListener;
+import fi.dy.masa.malilib.render.GuiContext;
+import fi.dy.masa.malilib.render.RenderUtils;
+import fi.dy.masa.malilib.util.StringUtils;
+import fi.dy.masa.malilib.util.input.ScanCodes;
+
+public class GuiLvcProjectManager
+        extends GuiListBase<LvcCommitInfo, WidgetLvcCommitHistoryEntry, WidgetLvcCommitHistoryList>
+        implements ICompletionListener, ISelectionListener<LvcCommitInfo>
+{
+    private static final GuiLvcProjectButtonType[] TOP_ACTIONS = {
+            GuiLvcProjectButtonType.SAVE_VERSION,
+            GuiLvcProjectButtonType.VIEW_CHANGES
+    };
+    private static final GuiLvcProjectButtonType[] SIDEBAR_ACTIONS = {
+            GuiLvcProjectButtonType.PROJECT_EDITOR,
+            GuiLvcProjectButtonType.CLOSE_PROJECT
+    };
+    private static final int BOTTOM_MARGIN = 6;
+    private static final int PANEL_MARGIN = 10;
+    private static final int TOP_BUTTON_Y = 28;
+    private static final int PRIMARY_OUTLINE_COLOR = 0xFF55CC55;
+    private static final int STATUS_LINE_HEIGHT = 10;
+    private static final int CONTEXT_MENU_ANCHOR_OFFSET = 4;
+    private static final int STATUS_LINE_GAP = 6;
+    private static final int BUTTON_ROW_GAP = 4;
+    private static final int CONTENT_BUTTON_GAP = 8;
+    private static final int SIDEBAR_METADATA_BUTTON_GAP = 8;
+    private static final int SIDEBAR_BUTTON_HEIGHT = 20;
+    private static final int SIDEBAR_BUTTON_STEP = 24;
+    private static final int BRANCH_DROPDOWN_LEFT_GAP = 8;
+    private static final int BRANCH_DROPDOWN_WIDTH = 92;
+    private static final int BRANCH_DROPDOWN_VISIBLE_ROWS = 8;
+    final Path repositoryDirectory;
+    final String projectName;
+    List<LvcCommitInfo> history = List.of();
+    private List<LvcCommitInfo> graphHistory = List.of();
+    private LvcCommitGraph graph = LvcCommitGraph.empty();
+    @Nullable LvcCommitInfo selectedCommit;
+    @Nullable LvcTrackingOverlay trackingOverlay;
+    @Nullable String remoteUrl;
+    List<String> branchNames = List.of(LvcGitBranchOps.DEFAULT_BRANCH);
+    @Nullable private WidgetLvcActionMenu<?> actionMenu;
+    private boolean contextMenuOpen;
+    private boolean unsavedChangesSelected;
+    @Nullable private ButtonGeneric saveButton;
+    @Nullable private WidgetLvcBranchControls branchControls;
+    @Nullable private WidgetLvcCommitMetadataPanel commitMetadataPanel;
+    String trackingStatus = "";
+    boolean detachedHead;
+    boolean initialOverlayAttempted;
+    String checkoutBranchName = LvcGitBranchOps.DEFAULT_BRANCH;
+    String headPointerName = LvcGitBranchOps.DEFAULT_BRANCH;
+    private int topActionRows = 1;
+    private final GuiLvcProjectController controller = new GuiLvcProjectController(this);
+    final LvcProjectStatus status = new LvcProjectStatus(this);
+
+    public GuiLvcProjectManager(Path repositoryDirectory, String projectName)
+    {
+        super(PANEL_MARGIN, TOP_BUTTON_Y);
+        this.useTitleHierarchy = false;
+        this.repositoryDirectory = repositoryDirectory;
+        this.projectName = projectName;
+        this.updateTitle();
+    }
+
+    void handleHotkeyAction(GuiLvcProjectButtonType action)
+    {
+        this.handleHotkey(controller -> controller.handleButton(action));
+    }
+
+    void handleHotkey(Consumer<GuiLvcProjectController> action)
+    {
+        if (this.controller.prepareHotkeyAction())
+        {
+            this.controller.focusTrackingOverlay();
+            action.accept(this.controller);
+        }
+    }
+
+    @Override
+    public void initGui()
+    {
+        this.controller.refreshRepositoryState();
+        this.status.readRepository();
+        this.branchControls = this.createBranchControls();
+        this.topActionRows = this.calculateButtonRows(TOP_ACTIONS, true);
+        this.setListPosition(this.getHistoryPanelX(), this.getContentTopY() + WidgetLvcUnsavedChangesRow.HEIGHT);
+        super.initGui();
+        this.refreshHistory();
+        this.closeActionMenu();
+        this.saveButton = null;
+        this.commitMetadataPanel = this.addWidget(new WidgetLvcCommitMetadataPanel(
+                this.getSidebarX(),
+                this.getContentTopY(),
+                this.getSidebarWidth(),
+                this.getInfoPanelHeight(),
+                () -> this.selectedCommit,
+                () -> this.unsavedChangesSelected ? this.status.summaryLines() : List.of()
+        ));
+        this.addWidget(new WidgetLvcUnsavedChangesRow(this.getHistoryPanelX(), this.getContentTopY(), this.getBrowserWidth(), this));
+        this.createWrappedButtonRow(TOP_BUTTON_Y, TOP_ACTIONS, true);
+
+        this.createSidebarButtons();
+        this.controller.loadInitialTrackingOverlay();
+        this.status.refresh();
+    }
+
+    @Override
+    protected WidgetLvcCommitHistoryList createListWidget(int listX, int listY)
+    {
+        return new WidgetLvcCommitHistoryList(
+                listX,
+                listY,
+                this.getBrowserWidth(),
+                this.getBrowserHeight(),
+                () -> this.graphHistory,
+                () -> this.selectedCommit,
+                this::onSelectionChange,
+                this::canUndoCommit,
+                this.controller::promptDeleteLatestVersion
+        );
+    }
+
+    @Override
+    protected int getBrowserWidth()
+    {
+        return this.getHistoryPanelWidth();
+    }
+
+    @Override
+    protected int getBrowserHeight()
+    {
+        return Math.max(0, this.getContentBottomY() - this.getContentTopY() - WidgetLvcUnsavedChangesRow.HEIGHT);
+    }
+
+    @Override
+    protected ISelectionListener<LvcCommitInfo> getSelectionListener()
+    {
+        return this;
+    }
+
+    @Override
+    public void onSelectionChange(@Nullable LvcCommitInfo commit)
+    {
+        boolean changed = this.selectedCommit == null || commit == null ||
+                !this.selectedCommit.id().equals(commit.id());
+        this.selectedCommit = commit;
+
+        if (commit != null)
+        {
+            this.unsavedChangesSelected = false;
+        }
+
+        if (changed && this.commitMetadataPanel != null)
+        {
+            this.commitMetadataPanel.resetScroll();
+        }
+    }
+
+    @Override
+    public boolean onMouseClicked(MouseButtonEvent click, boolean doubleClick)
+    {
+
+        if (this.actionMenu == null && click.isRightMouse() &&
+                this.openVersionMenuAt((int) click.x(), (int) click.y()))
+        {
+            return true;
+        }
+
+        if (this.actionMenu != null)
+        {
+            int mouseX = (int) click.x();
+            int mouseY = (int) click.y();
+
+            if (this.actionMenu.isMouseOver(mouseX, mouseY))
+            {
+                return this.actionMenu.onMouseClicked(click, doubleClick);
+            }
+
+            boolean overBranchDropdown = !this.contextMenuOpen && this.isMouseOverBranchDropdownButton(mouseX, mouseY);
+            this.closeActionMenu();
+
+            if (!overBranchDropdown)
+            {
+                return true;
+            }
+        }
+
+        if (this.branchControls != null && this.branchControls.handleModalClick(click, doubleClick))
+        {
+            return true;
+        }
+
+        return super.onMouseClicked(click, doubleClick);
+    }
+
+    @Override
+    protected void drawWidgets(GuiContext ctx)
+    {
+        super.drawWidgets(this.actionMenu != null ? LvcGuiMouse.offScreen(ctx) : ctx);
+
+        if (this.saveButton != null && !this.status.nothingToSave())
+        {
+            RenderUtils.drawOutline(ctx, this.saveButton.getX() - 1, this.saveButton.getY() - 1,
+                    this.saveButton.getWidth() + 2, this.saveButton.getHeight() + 2, PRIMARY_OUTLINE_COLOR);
+        }
+    }
+
+    @Override
+    protected void drawTitle(GuiContext ctx)
+    {
+        super.drawTitle(ctx);
+        this.status.retryIfWaiting();
+        this.header().draw(ctx);
+    }
+
+    @Override
+    public boolean onKeyTyped(KeyEvent input)
+    {
+        if (this.actionMenu != null && input.key() == ScanCodes.SCAN_ESCAPE)
+        {
+            this.closeActionMenu();
+            return true;
+        }
+
+        return super.onKeyTyped(input);
+    }
+
+    // A new screen is used on the way back, because the editor and the Change Viewer can replace the overlay.
+    GuiLvcProjectManager reopened()
+    {
+        GuiLvcProjectManager manager = new GuiLvcProjectManager(this.repositoryDirectory, this.projectName);
+        manager.setParent(this.getParent());
+        return manager;
+    }
+
+    @Override
+    protected boolean shouldRenderHoverStuff()
+    {
+        return this.actionMenu == null && super.shouldRenderHoverStuff();
+    }
+
+    @Override
+    protected void drawHoveredWidget(GuiContext ctx)
+    {
+        int mouseX = ctx.mouseX();
+        int mouseY = ctx.mouseY();
+        super.drawHoveredWidget(ctx);
+        this.header().drawHover(ctx, mouseX, mouseY);
+    }
+
+    private LvcManagerHeader header()
+    {
+        return new LvcManagerHeader(this.remoteUrl, this.status.text(), this::getStringWidth, this.fontHeight,
+                LEFT + this.getStringWidth(this.getTitleString()), TOP, this.getScreenWidth() - PANEL_MARGIN,
+                this.getHistoryPanelVisibleLeftX(), this.getStatusLineY());
+    }
+
+    @Override
+    public void drawContents(GuiContext ctx)
+    {
+        int mouseX = ctx.mouseX();
+        int mouseY = ctx.mouseY();
+        super.drawContents(ctx);
+
+        if (this.branchControls != null)
+        {
+            this.branchControls.renderPopup(ctx, mouseX, mouseY);
+        }
+
+        if (this.actionMenu != null)
+        {
+            this.actionMenu.render(ctx, false);
+        }
+    }
+
+    private int createButton(int x, int y, GuiLvcProjectButtonType type)
+    {
+        ButtonGeneric button = this.createButtonWidget(x, y, -1, type);
+
+        this.addButton(button, this.controller.buttonListener(type));
+
+        if (type == GuiLvcProjectButtonType.SAVE_VERSION)
+        {
+            this.saveButton = button;
+        }
+
+        return button.getWidth() + BUTTON_ROW_GAP;
+    }
+
+    void selectUnsavedChanges()
+    {
+        this.unsavedChangesSelected = true;
+        this.getListWidget().clearCommitSelection();
+    }
+
+    boolean isUnsavedChangesSelected()
+    {
+        return this.unsavedChangesSelected;
+    }
+
+    void runProjectAction(GuiLvcProjectButtonType type)
+    {
+        this.controller.handleButton(type);
+    }
+
+    private boolean openVersionMenuAt(int mouseX, int mouseY)
+    {
+        WidgetLvcCommitHistoryList historyList = this.getListWidget();
+        LvcCommitInfo commit = historyList != null ? historyList.entryAt(mouseX, mouseY) : null;
+
+        if (commit == null)
+        {
+            return false;
+        }
+
+        historyList.selectCommit(commit);
+        this.openContextMenu(mouseX, mouseY, LvcVersionMenuAction.entries(commit, this.canUndoCommit(commit)),
+                action -> action.run(this.controller, commit));
+        return true;
+    }
+
+    <T> void openContextMenu(int mouseX, int mouseY, List<WidgetLvcActionMenu.Entry<T>> entries, java.util.function.Consumer<T> handler)
+    {
+        this.blurBranchOverlayInputs();
+        this.closeBranchDropdown();
+        this.actionMenu = new WidgetLvcActionMenu<>(mouseX, mouseY - CONTEXT_MENU_ANCHOR_OFFSET, 0, 0,
+                this.getScreenWidth(), this.getScreenHeight(), entries,
+                value ->
+                {
+                    this.closeActionMenu();
+                    handler.accept(value);
+                });
+        this.contextMenuOpen = true;
+    }
+
+    private void openBranchActionMenuFromDropdown()
+    {
+        this.closeActionMenu();
+
+        WidgetLvcBranchControls controls = this.branchControls;
+
+        if (controls == null)
+        {
+            return;
+        }
+
+        this.blurBranchOverlayInputs();
+        this.actionMenu = new WidgetLvcActionMenu<>(
+                controls.getDropdownX(),
+                controls.getDropdownY(),
+                controls.getDropdownWidth(),
+                controls.getDropdownHeight(),
+                this.getScreenWidth(),
+                this.getScreenHeight(),
+                LvcBranchMenuAction.menuEntries(),
+                this.controller.branchActions::handleBranchMenuAction
+        );
+        this.closeBranchDropdown();
+    }
+
+    void closeActionMenu()
+    {
+        this.actionMenu = null;
+        this.contextMenuOpen = false;
+    }
+
+    private void closeBranchDropdown()
+    {
+        if (this.branchControls != null)
+        {
+            this.branchControls.closePopup();
+        }
+    }
+
+    void blurBranchOverlayInputs()
+    {
+        WidgetLvcCommitHistoryList historyList = this.getListWidget();
+
+        if (historyList != null)
+        {
+            historyList.blurSearch();
+        }
+    }
+
+    private boolean isMouseOverBranchDropdownButton(int mouseX, int mouseY)
+    {
+        return this.branchControls != null && this.branchControls.isMouseOverDropdownButton(mouseX, mouseY);
+    }
+
+    private static String withCount(String label, String prefix, int count)
+    {
+        return count > 0 ? label + " " + prefix + count : label;
+    }
+
+    private ButtonGeneric createButtonWidget(int x, int y, int width, GuiLvcProjectButtonType type)
+    {
+        String label = type.getLabel(this.checkoutBranchName);
+
+        if (type == GuiLvcProjectButtonType.SAVE_VERSION && this.status.dirtyChunks() > 0)
+        {
+            label = label + " (" + this.status.dirtyChunks() + ")";
+        }
+
+        IGuiIcon icon = type.icon();
+        ButtonGeneric button = icon != null ?
+                new ButtonGeneric(x, y, width, SIDEBAR_BUTTON_HEIGHT, label, icon) :
+                new ButtonLvcExplained(x, y, width, SIDEBAR_BUTTON_HEIGHT, label);
+
+        if (type == GuiLvcProjectButtonType.SAVE_VERSION && this.status.nothingToSave())
+        {
+            button.setEnabled(false);
+            button.setHoverStrings("gitmatica.gui.label.project_status.no_changes");
+        }
+
+        if (type == GuiLvcProjectButtonType.CLOSE_PROJECT)
+        {
+            button.setTextCentered(false);
+        }
+
+        if (type == GuiLvcProjectButtonType.CHECKOUT_VERSION)
+        {
+            button.setHoverStrings("gitmatica.gui.button.hover.lvc_project.load_version_soft");
+        }
+
+        if (this.isDulledAction(type))
+        {
+            button.setEnabled(false);
+        }
+
+        return button;
+    }
+
+    private int calculateButtonRows(GuiLvcProjectButtonType[] types, boolean includeBranchControls)
+    {
+        int startX = this.getHistoryPanelVisibleLeftX();
+        int maxRightX = this.getScreenWidth() - PANEL_MARGIN;
+        int x = startX;
+        int rows = 1;
+
+        for (GuiLvcProjectButtonType type : types)
+        {
+            int width = this.getButtonWidth(type);
+
+            if (x > startX && x + width > maxRightX)
+            {
+                rows++;
+                x = startX;
+            }
+
+            x += width + BUTTON_ROW_GAP;
+        }
+
+        if (includeBranchControls && this.branchControls != null)
+        {
+            int alignedX = this.getRightAlignedActionX(this.branchControls.getWidth());
+
+            if (x > startX && x + BRANCH_DROPDOWN_LEFT_GAP > alignedX)
+            {
+                rows++;
+            }
+        }
+
+        return rows;
+    }
+
+    private void createWrappedButtonRow(int startY, GuiLvcProjectButtonType[] types,
+                                        boolean includeBranchControls)
+    {
+        int startX = this.getHistoryPanelVisibleLeftX();
+        int maxRightX = this.getScreenWidth() - PANEL_MARGIN;
+        int x = startX;
+        int y = startY;
+
+        for (GuiLvcProjectButtonType type : types)
+        {
+            int width = this.getButtonWidth(type);
+
+            if (x > startX && x + width > maxRightX)
+            {
+                x = startX;
+                y += SIDEBAR_BUTTON_HEIGHT + BUTTON_ROW_GAP;
+            }
+
+            x += this.createButton(x, y, type);
+        }
+
+        if (includeBranchControls && this.branchControls != null)
+        {
+            int alignedX = this.getRightAlignedActionX(this.branchControls.getWidth());
+
+            if (x > startX && x + BRANCH_DROPDOWN_LEFT_GAP > alignedX)
+            {
+                y += SIDEBAR_BUTTON_HEIGHT + BUTTON_ROW_GAP;
+            }
+
+            this.branchControls.setPosition(alignedX, y);
+            this.addWidget(this.branchControls);
+        }
+    }
+
+    private int getButtonWidth(GuiLvcProjectButtonType type)
+    {
+        return this.createButtonWidget(0, 0, -1, type).getWidth();
+    }
+
+    private WidgetLvcBranchControls createBranchControls()
+    {
+        WidgetLvcBranchControls controls = new WidgetLvcBranchControls(
+                0,
+                0,
+                SIDEBAR_BUTTON_HEIGHT,
+                BUTTON_ROW_GAP,
+                BRANCH_DROPDOWN_WIDTH,
+                BRANCH_DROPDOWN_VISIBLE_ROWS,
+                withCount(GuiLvcProjectButtonType.PUSH.getLabel(this.checkoutBranchName), "\u2191", this.status.ahead()),
+                withCount(GuiLvcProjectButtonType.PULL.getLabel(this.checkoutBranchName), "\u2193", this.status.behind()),
+                this.branchNames,
+                this.currentBranchDropdownName(),
+                this.currentCheckedBranchName(),
+                this.controller.buttonListener(GuiLvcProjectButtonType.PUSH),
+                this.controller.buttonListener(GuiLvcProjectButtonType.PULL),
+                this.controller::handleBranchDropdownSelection,
+                this::openBranchActionMenuFromDropdown,
+                () -> this.controller.branchActions.handleBranchMenuAction(LvcBranchMenuAction.MERGE)
+        );
+        LvcVersionRules.PushAvailability push = this.status.pushAvailability();
+        controls.setPushEnabled(() -> push == LvcVersionRules.PushAvailability.AVAILABLE || GuiLvcProjectController.isLeftShiftDown());
+
+        switch (push)
+        {
+            case AVAILABLE -> controls.setPushHover("gitmatica.gui.button.hover.lvc_project.push_edit_remote");
+            case NO_REMOTE -> controls.setPushHover("gitmatica.gui.button.hover.lvc_project.push_no_remote");
+            case NOTHING_TO_PUSH -> controls.setPushHover("gitmatica.gui.button.hover.lvc_project.push_nothing",
+                    "gitmatica.gui.button.hover.lvc_project.push_edit_remote");
+        }
+
+        controls.setDetachedHead(this.detachedHead, this.headPointerName);
+        return controls;
+    }
+
+    private boolean isDulledAction(GuiLvcProjectButtonType type)
+    {
+        return type == GuiLvcProjectButtonType.VIEW_DIFFS ||
+                type == GuiLvcProjectButtonType.REVERT_CHANGES;
+    }
+
+    private int getRightAlignedActionX(int width)
+    {
+        int rightX = this.getSidebarX() + this.getSidebarWidth();
+        return Math.max(this.getHistoryPanelVisibleLeftX(), rightX - width);
+    }
+
+    private void createSidebarButtons()
+    {
+        int y = this.getSidebarActionsY();
+        int width = 0;
+        int x = this.getSidebarX() - 1;
+
+        for (GuiLvcProjectButtonType type : SIDEBAR_ACTIONS)
+        {
+            width = Math.max(width, this.getButtonWidth(type));
+        }
+
+        for (GuiLvcProjectButtonType type : SIDEBAR_ACTIONS)
+        {
+            this.addButton(this.createButtonWidget(x, y, width, type), this.controller.buttonListener(type));
+            y += SIDEBAR_BUTTON_STEP;
+        }
+    }
+
+    int getContentBottomY()
+    {
+        return this.getScreenHeight() - BOTTOM_MARGIN;
+    }
+
+    int getContentTopY()
+    {
+        return this.getStatusLineY() + STATUS_LINE_HEIGHT + CONTENT_BUTTON_GAP;
+    }
+
+    private int getStatusLineY()
+    {
+        return TOP_BUTTON_Y + this.getButtonRowsHeight(this.topActionRows) + STATUS_LINE_GAP;
+    }
+
+    private int getButtonRowsHeight(int rows)
+    {
+        return rows * SIDEBAR_BUTTON_HEIGHT + Math.max(0, rows - 1) * BUTTON_ROW_GAP;
+    }
+
+    int getHistoryPanelX()
+    {
+        return PANEL_MARGIN;
+    }
+
+    private int getHistoryPanelVisibleLeftX()
+    {
+        return this.getHistoryPanelX() - 1;
+    }
+
+    int getHistoryPanelWidth()
+    {
+        return Math.max(40, this.getSidebarX() - this.getHistoryPanelX() - 8);
+    }
+
+    int getSidebarWidth()
+    {
+        int availableWidth = Math.max(0, this.getScreenWidth() - PANEL_MARGIN * 2);
+
+        if (availableWidth < 380)
+        {
+            return Math.max(96, availableWidth / 2);
+        }
+
+        return Math.clamp(this.getScreenWidth() / 3, 190, 260);
+    }
+
+    int getSidebarX()
+    {
+        return this.getScreenWidth() - this.getSidebarWidth() - PANEL_MARGIN;
+    }
+
+    private int getSidebarActionsY()
+    {
+        int actionY = this.getContentBottomY() - SIDEBAR_BUTTON_HEIGHT - SIDEBAR_BUTTON_STEP * (SIDEBAR_ACTIONS.length - 1) + 1;
+        return Math.max(this.getContentTopY(), actionY);
+    }
+
+    int getInfoPanelHeight()
+    {
+        return Math.max(0, this.getSidebarActionsY() - this.getContentTopY() - SIDEBAR_METADATA_BUTTON_GAP);
+    }
+
+    private void refreshRepositoryState()
+    {
+        this.detachedHead = false;
+        this.checkoutBranchName = LvcGitBranchOps.DEFAULT_BRANCH;
+        this.headPointerName = LvcGitBranchOps.DEFAULT_BRANCH;
+        this.remoteUrl = null;
+        this.branchNames = List.of(LvcGitBranchOps.DEFAULT_BRANCH);
+
+        try
+        {
+            this.detachedHead = LvcGitBranchOps.isDetachedHead(this.repositoryDirectory);
+            this.remoteUrl = LvcGitRemoteOps.remoteOriginUrl(this.repositoryDirectory);
+            this.checkoutBranchName = LvcGitBranchOps.preferredCheckoutBranchName(this.repositoryDirectory);
+            this.headPointerName = LvcGitBranchOps.headPointerName(this.repositoryDirectory);
+            this.setBranchNames(LvcGitBranchOps.listLocalBranches(this.repositoryDirectory));
+        }
+        catch (Exception e)
+        {
+            this.addMessage(MessageType.ERROR, "gitmatica.error.lvc_project.history_failed", e.getMessage());
+        }
+
+        this.updateTitle();
+    }
+
+    void setBranchNames(List<String> branchNames)
+    {
+        List<String> normalizedBranches = new ArrayList<>();
+
+        for (String branchName : branchNames)
+        {
+            if (branchName != null && !branchName.isBlank() && !normalizedBranches.contains(branchName))
+            {
+                normalizedBranches.add(branchName);
+            }
+        }
+
+        if (!this.detachedHead)
+        {
+            this.addFallbackBranchName(normalizedBranches, this.headPointerName);
+        }
+
+        this.addFallbackBranchName(normalizedBranches, this.checkoutBranchName);
+
+        if (normalizedBranches.isEmpty())
+        {
+            normalizedBranches.add(LvcGitBranchOps.DEFAULT_BRANCH);
+        }
+
+        this.branchNames = List.copyOf(normalizedBranches);
+        this.syncBranchDropdownSelection();
+    }
+
+    private void addFallbackBranchName(List<String> branchNames, String branchName)
+    {
+        if (branchName != null && !branchName.isBlank() && !"unknown".equals(branchName) && !branchNames.contains(branchName))
+        {
+            branchNames.add(branchName);
+        }
+    }
+
+    String currentBranchDropdownName()
+    {
+        if (!this.detachedHead && this.branchNames.contains(this.headPointerName))
+        {
+            return this.headPointerName;
+        }
+
+        if (this.branchNames.contains(this.checkoutBranchName))
+        {
+            return this.checkoutBranchName;
+        }
+
+        return this.branchNames.isEmpty() ? LvcGitBranchOps.DEFAULT_BRANCH : this.branchNames.get(0);
+    }
+
+    private String currentCheckedBranchName()
+    {
+        if (!this.detachedHead && this.branchNames.contains(this.headPointerName))
+        {
+            return this.headPointerName;
+        }
+
+        return this.currentBranchDropdownName();
+    }
+
+    void syncBranchDropdownSelection()
+    {
+        if (this.branchControls != null)
+        {
+            this.branchControls.setBranches(this.branchNames);
+            this.branchControls.setSelectedBranch(this.currentBranchDropdownName());
+            this.branchControls.setHeadBranch(this.currentCheckedBranchName());
+            this.branchControls.setDetachedHead(this.detachedHead, this.headPointerName);
+        }
+    }
+
+    void updateTitle()
+    {
+        String displayedProjectName = this.ellipsizeTitleProjectName(this.projectName);
+        this.title = StringUtils.translate("gitmatica.gui.title.lvc_project", Gitmatica.MOD_VERSION, displayedProjectName);
+
+        if (!displayedProjectName.equals(this.projectName))
+        {
+            LvcDiagnostics.debug("GuiLvcProjectManager: clipped title project name repo='{}' project='{}' displayed='{}'",
+                    this.repositoryDirectory, this.projectName, displayedProjectName);
+        }
+    }
+
+    private String ellipsizeTitleProjectName(String projectName)
+    {
+        int maxTitleWidth = this.getScreenWidth() - PANEL_MARGIN * 2;
+
+        if (maxTitleWidth <= 0 || this.getStringWidth(this.projectTitle(projectName)) <= maxTitleWidth)
+        {
+            return projectName;
+        }
+
+        String suffix = "...";
+        int suffixWidth = this.getStringWidth(suffix);
+
+        if (suffixWidth > maxTitleWidth)
+        {
+            return "";
+        }
+
+        for (int length = projectName.length(); length > 0; length--)
+        {
+            String candidate = projectName.substring(0, length) + suffix;
+
+            if (this.getStringWidth(this.projectTitle(candidate)) <= maxTitleWidth)
+            {
+                return candidate;
+            }
+        }
+
+        return suffix;
+    }
+
+    private String projectTitle(String projectName)
+    {
+        return StringUtils.translate("gitmatica.gui.title.lvc_project", Gitmatica.MOD_VERSION, projectName);
+    }
+
+    void refreshHistory()
+    {
+        WidgetLvcCommitHistoryList historyList = this.getListWidget();
+
+        try
+        {
+            this.history = LvcGitHistoryOps.listCommits(this.repositoryDirectory);
+            this.graphHistory = LvcGitHistoryOps.listGraph(this.repositoryDirectory);
+            this.graph = LvcCommitGraph.layout(this.graphHistory);
+            historyList.setGraph(() -> this.graph, this.status::headId);
+            historyList.refreshHistory();
+        }
+        catch (Exception e)
+        {
+            this.history = List.of();
+            this.graphHistory = List.of();
+            this.graph = LvcCommitGraph.empty();
+            this.selectedCommit = null;
+            historyList.refreshHistory();
+
+            if (this.commitMetadataPanel != null)
+            {
+                this.commitMetadataPanel.resetScroll();
+            }
+
+            this.addMessage(MessageType.ERROR, "gitmatica.error.lvc_project.history_failed", e.getMessage());
+        }
+    }
+
+    void focusHistoryCommitAfterNextRefresh(String commitId)
+    {
+        this.getListWidget().focusCommitAfterNextRefresh(commitId);
+    }
+
+    List<LvcCommitInfo> historyForLookup()
+    {
+        return this.graphHistory.isEmpty() ? this.history : this.graphHistory;
+    }
+
+    boolean hasHistory()
+    {
+        return !this.history.isEmpty();
+    }
+
+    @Override
+    public void onTaskCompleted()
+    {
+        if (this.trackingOverlay == null)
+        {
+            return;
+        }
+
+        int errors = this.trackingOverlay.verifier().getTotalErrors();
+        this.trackingStatus = errors == 0 ?
+                StringUtils.translate("gitmatica.gui.label.lvc_project.tracking_clean") :
+                StringUtils.translate("gitmatica.gui.label.lvc_project.tracking_dirty", errors);
+    }
+
+    @Override
+    public void onTaskAborted()
+    {
+        this.trackingStatus = StringUtils.translate("gitmatica.gui.label.lvc_project.tracking_aborted");
+    }
+
+    private boolean canUndoCommit(LvcCommitInfo commit)
+    {
+        return LvcVersionRules.canDeleteLatest(this.history, this.detachedHead, commit);
+    }
+
+}

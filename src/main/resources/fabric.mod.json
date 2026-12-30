@@ -21,19 +21,20 @@
   "environment": "client",
   "entrypoints": {
     "main": [
-      "me.arnavpmr.lvc.Gitmatica"
+      "me.arnavpmr.lvc.litematica.Gitmatica"
     ],
     "modmenu": [
-      "me.arnavpmr.lvc.integration.modmenu.GitmaticaModMenuIntegration"
+      "me.arnavpmr.lvc.litematica.modmenu.GitmaticaModMenuIntegration"
     ]
   },
   "mixins": [
-    "gitmatica.mixins.json"
+    "gitmatica-mc.mixins.json",
+    "gitmatica-litematica.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=${fabric_loader_version}",
     "minecraft": "~${minecraft_version}-",
-    "malilib": ">=${malilib_version}- <0.30.0-",
-    "litematica": ">=${litematica_version}- <0.29.0-"
+    "malilib": ">=${malilib_version}- <0.32.0-",
+    "litematica": ">=${litematica_version}- <0.31.0-"
   }
 }

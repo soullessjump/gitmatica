@@ -12,6 +12,11 @@ public class LvcRepositoryIntegrationTest
         LvcProjectRepositoryIntegrationTest.runAll();
         LvcBranchIntegrationTest.runAll();
         LvcMergeIntegrationTest.runAll();
+        LvcMergeConflictListIntegrationTest.runAll();
+        LvcMergeSessionIntegrationTest.runAll();
+        LvcContainerMergeIntegrationTest.runAll();
+        LvcPullIntegrationTest.runAll();
+        LvcCloneIntegrationTest.runAll();
         LvcCheckoutUndoIntegrationTest.runAll();
     }
 }

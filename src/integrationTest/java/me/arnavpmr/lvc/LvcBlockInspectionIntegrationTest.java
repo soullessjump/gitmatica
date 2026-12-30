@@ -3,7 +3,7 @@ package me.arnavpmr.lvc;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
-import me.arnavpmr.lvc.overlay.LvcBlockInspectionPolicy;
+import me.arnavpmr.lvc.litematica.overlay.LvcBlockInspectionPolicy;
 
 final class LvcBlockInspectionIntegrationTest
 {

@@ -1,11 +1,11 @@
 package me.arnavpmr.lvc;
 
-import me.arnavpmr.lvc.storage.LvcSemanticRepository;
-import me.arnavpmr.lvc.git.LvcGitHistoryOps;
-import me.arnavpmr.lvc.git.LvcGitBranchOps;
-import me.arnavpmr.lvc.git.LvcGitUndoOps;
-import me.arnavpmr.lvc.git.LvcLatestCommitUndoResult;
-import me.arnavpmr.lvc.git.LvcCommitInfo;
+import me.arnavpmr.lvc.core.storage.LvcSemanticRepository;
+import me.arnavpmr.lvc.core.git.LvcGitHistoryOps;
+import me.arnavpmr.lvc.core.git.LvcGitBranchOps;
+import me.arnavpmr.lvc.core.git.LvcGitUndoOps;
+import me.arnavpmr.lvc.core.git.LvcLatestCommitUndoResult;
+import me.arnavpmr.lvc.core.git.LvcCommitInfo;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.placementAt;
 import static me.arnavpmr.lvc.LvcIntegrationFixtures.player;
 import static me.arnavpmr.lvc.LvcRepositoryTestSupport.*;
@@ -19,8 +19,8 @@ import org.eclipse.jgit.lib.Constants;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
 import org.eclipse.jgit.revwalk.RevWalk;
-import me.arnavpmr.lvc.model.LvcIntPosition;
-import me.arnavpmr.lvc.storage.LvcRepository;
+import me.arnavpmr.lvc.core.model.LvcIntPosition;
+import me.arnavpmr.lvc.core.storage.LvcRepository;
 
 final class LvcCheckoutUndoIntegrationTest
 {
