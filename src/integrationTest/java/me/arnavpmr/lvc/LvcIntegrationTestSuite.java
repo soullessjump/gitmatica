@@ -17,6 +17,7 @@ final class LvcIntegrationTestSuite
 
     static void runAll() throws Exception
     {
+        LvcIntegrationFixtures.bootstrapMinecraft();
         LvcSpatialDiffGroupsIntegrationTest.runAll();
         LvcChangePreviewIntegrationTest.runAll();
         LvcTransientSubRegionSelectionIntegrationTest.runAll();
